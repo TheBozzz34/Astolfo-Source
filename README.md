@@ -189,29 +189,25 @@ parent folder of the game folder. With the run configuration of this project, th
 CAUTION: `alts.json` and `altening.json` keep account data as plain text. Do not put real
 account data in these files if you share the folder.
 
-## 7. Safety
+## 7. Network
 
-The client has code that downloads and runs other code. Read this section before you run the
-client.
-
-WARNING: The client can download JavaScript from `astolfo.lgbt` and run it when the game stops.
+The client can download JavaScript from `astolfo.lgbt` and run it when the game stops.
 The name of the file is the MD5 hash of the game jar. This code is in
 `net.minecraft.util.MathHelper`. The client registers it the first time that `floor_double` runs.
 Remove this code before you run the client.
 
-WARNING: The Lua function `http.load` downloads Lua code from a URL and runs it. It also sends
+The Lua function `http.load` downloads Lua code from a URL and runs it. It also sends
 the hardware ID of the computer. The function works only when the **Unsafe Functions** setting
-is on. The code is in `bypass.lua.HttpLibrary.LoadUrlFunction`. Do not turn on this setting for
-scripts that you do not trust.
+is on. The code is in `bypass.lua.HttpLibrary.LoadUrlFunction`. 
 
-CAUTION: The client sends the MD5 hash of the game jar to `security.astolfo.lgbt`. The code is in
+The client sends the MD5 hash of the game jar to `security.astolfo.lgbt`. The code is in
 `bypass.loader.IntegrityCheck`.
 
 NOTE: The code that sends the hardware ID of the computer to the authentication server is in
 `bypass.auth`. The release does not use this code. See
 [Login and authentication](#login-and-authentication).
 
-CAUTION: At start-up, the client examines the computer. It looks for virtual machines, debug
+Integrity: At start-up, the client examines the computer. It looks for virtual machines, debug
 options of the JVM, Java agents and some programs (for example Wireshark and Process Hacker). The
 code is in `bypass.loader.check`.
 
