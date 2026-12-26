@@ -71,9 +71,9 @@ public class StatList {
       .registerStat();
    public static StatBase jumpStat = new StatBasic("stat.jump", new ChatComponentTranslation("stat.jump")).initIndependentStat().registerStat();
    public static StatBase dropStat = new StatBasic("stat.drop", new ChatComponentTranslation("stat.drop")).initIndependentStat().registerStat();
-   public static StatBase damageDealtStat = new StatBasic("stat.damageDealt", new ChatComponentTranslation("stat.damageDealt"), StatBase.field_111202_k)
+   public static StatBase damageDealtStat = new StatBasic("stat.damageDealt", new ChatComponentTranslation("stat.damageDealt"), StatBase.divideByTen)
       .registerStat();
-   public static StatBase damageTakenStat = new StatBasic("stat.damageTaken", new ChatComponentTranslation("stat.damageTaken"), StatBase.field_111202_k)
+   public static StatBase damageTakenStat = new StatBasic("stat.damageTaken", new ChatComponentTranslation("stat.damageTaken"), StatBase.divideByTen)
       .registerStat();
    public static StatBase deathsStat = new StatBasic("stat.deaths", new ChatComponentTranslation("stat.deaths")).registerStat();
    public static StatBase mobKillsStat = new StatBasic("stat.mobKills", new ChatComponentTranslation("stat.mobKills")).registerStat();
@@ -120,7 +120,7 @@ public class StatList {
       initItemDepleteStats();
       initCraftableStats();
       AchievementList.init();
-      EntityList.func_151514_a();
+      EntityList.init();
    }
 
    private static void initCraftableStats() {
@@ -140,7 +140,7 @@ public class StatList {
          Item item = (Item)object;
          if (item != null) {
             int i = Item.getIdFromItem(item);
-            String string = func_180204_a(item);
+            String string = getItemName(item);
             if (string != null) {
                objectCraftStats[i] = new StatCrafting(
                      "stat.craftItem.", string, new ChatComponentTranslation("stat.craftItem", new ItemStack(item).getChatComponent()), item
@@ -158,7 +158,7 @@ public class StatList {
          Item item = Item.getItemFromBlock(block);
          if (item != null) {
             int i = Block.getIdFromBlock(block);
-            String string = func_180204_a(item);
+            String string = getItemName(item);
             if (string != null && block.getEnableStats()) {
                mineBlockStatArray[i] = new StatCrafting(
                      "stat.mineBlock.", string, new ChatComponentTranslation("stat.mineBlock", new ItemStack(block).getChatComponent()), item
@@ -176,7 +176,7 @@ public class StatList {
       for (Item item : Item.itemRegistry) {
          if (item != null) {
             int i = Item.getIdFromItem(item);
-            String string = func_180204_a(item);
+            String string = getItemName(item);
             if (string != null) {
                objectUseStats[i] = new StatCrafting(
                      "stat.useItem.", string, new ChatComponentTranslation("stat.useItem", new ItemStack(item).getChatComponent()), item
@@ -196,7 +196,7 @@ public class StatList {
       for (Item item : Item.itemRegistry) {
          if (item != null) {
             int i = Item.getIdFromItem(item);
-            String string = func_180204_a(item);
+            String string = getItemName(item);
             if (string != null && item.isDamageable()) {
                objectBreakStats[i] = new StatCrafting(
                      "stat.breakItem.", string, new ChatComponentTranslation("stat.breakItem", new ItemStack(item).getChatComponent()), item
@@ -209,7 +209,7 @@ public class StatList {
       replaceAllSimilarBlocks(objectBreakStats);
    }
 
-   private static String func_180204_a(Item item) {
+   private static String getItemName(Item item) {
       ResourceLocation resourceLocation = Item.itemRegistry.getNameForObject(item);
       return resourceLocation != null ? resourceLocation.toString().replace(':', '.') : null;
    }

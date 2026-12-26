@@ -77,18 +77,18 @@ public class ServerList {
       this.saveServerList();
    }
 
-   public void func_147413_a(int index, ServerData server) {
+   public void set(int index, ServerData server) {
       this.servers.set(index, server);
    }
 
-   public static void func_147414_b(ServerData serverData) {
+   public static void saveSingleServer(ServerData serverData) {
       ServerList serverList = new ServerList(Minecraft.getMinecraft());
       serverList.loadServerList();
 
       for (int i = 0; i < serverList.countServers(); i++) {
          ServerData serverData2 = serverList.getServerData(i);
          if (serverData2.serverName.equals(serverData.serverName) && serverData2.serverIP.equals(serverData.serverIP)) {
-            serverList.func_147413_a(i, serverData);
+            serverList.set(i, serverData);
             break;
          }
       }

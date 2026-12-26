@@ -18,7 +18,7 @@ public class RenderGuardian extends RenderLiving<EntityGuardian> {
    private static final ResourceLocation GUARDIAN_TEXTURE = new ResourceLocation("textures/entity/guardian.png");
    private static final ResourceLocation GUARDIAN_ELDER_TEXTURE = new ResourceLocation("textures/entity/guardian_elder.png");
    private static final ResourceLocation GUARDIAN_BEAM_TEXTURE = new ResourceLocation("textures/entity/guardian_beam.png");
-   public int field_177115_a = ((ModelGuardian)this.mainModel).func_178706_a();
+   public int lastModelVersion = ((ModelGuardian)this.mainModel).getModelVersion();
 
    public RenderGuardian(RenderManager renderManagerIn) {
       super(renderManagerIn, new ModelGuardian(), 0.5F);
@@ -32,8 +32,8 @@ public class RenderGuardian extends RenderLiving<EntityGuardian> {
       if (livingEntity.hasTargetedEntity()) {
          EntityLivingBase entityLivingBase = livingEntity.getTargetedEntity();
          if (entityLivingBase != null) {
-            Vec3 vec3 = this.func_177110_a(entityLivingBase, entityLivingBase.height * 0.5, 1.0F);
-            Vec3 vec32 = this.func_177110_a(livingEntity, livingEntity.getEyeHeight(), 1.0F);
+            Vec3 vec3 = this.getPosition(entityLivingBase, entityLivingBase.height * 0.5, 1.0F);
+            Vec3 vec32 = this.getPosition(livingEntity, livingEntity.getEyeHeight(), 1.0F);
             if (camera.isBoundingBoxInFrustum(AxisAlignedBB.fromBounds(vec32.xCoord, vec32.yCoord, vec32.zCoord, vec3.xCoord, vec3.yCoord, vec3.zCoord))) {
                return true;
             }
@@ -43,7 +43,7 @@ public class RenderGuardian extends RenderLiving<EntityGuardian> {
       return false;
    }
 
-   private Vec3 func_177110_a(EntityLivingBase entityLivingBaseIn, double d, float g) {
+   private Vec3 getPosition(EntityLivingBase entityLivingBaseIn, double d, float g) {
       double e = entityLivingBaseIn.lastTickPosX + (entityLivingBaseIn.posX - entityLivingBaseIn.lastTickPosX) * g;
       double d2 = d + entityLivingBaseIn.lastTickPosY + (entityLivingBaseIn.posY - entityLivingBaseIn.lastTickPosY) * g;
       double d3 = entityLivingBaseIn.lastTickPosZ + (entityLivingBaseIn.posZ - entityLivingBaseIn.lastTickPosZ) * g;
@@ -51,15 +51,15 @@ public class RenderGuardian extends RenderLiving<EntityGuardian> {
    }
 
    public void doRender(EntityGuardian entity, double x, double y, double z, float entityYaw, float partialTicks) {
-      if (this.field_177115_a != ((ModelGuardian)this.mainModel).func_178706_a()) {
+      if (this.lastModelVersion != ((ModelGuardian)this.mainModel).getModelVersion()) {
          this.mainModel = new ModelGuardian();
-         this.field_177115_a = ((ModelGuardian)this.mainModel).func_178706_a();
+         this.lastModelVersion = ((ModelGuardian)this.mainModel).getModelVersion();
       }
 
       super.doRender(entity, x, y, z, entityYaw, partialTicks);
       EntityLivingBase entityLivingBase = entity.getTargetedEntity();
       if (entityLivingBase != null) {
-         float f = entity.func_175477_p(partialTicks);
+         float f = entity.getAttackAnimationScale(partialTicks);
          Tessellator tessellator = Tessellator.getInstance();
          WorldRenderer worldRenderer = tessellator.getWorldRenderer();
          this.bindTexture(GUARDIAN_BEAM_TEXTURE);
@@ -77,8 +77,8 @@ public class RenderGuardian extends RenderLiving<EntityGuardian> {
          float f3 = entity.getEyeHeight();
          GlStateManager.pushMatrix();
          GlStateManager.translate((float)x, (float)y + f3, (float)z);
-         Vec3 vec3 = this.func_177110_a(entityLivingBase, entityLivingBase.height * 0.5, partialTicks);
-         Vec3 vec32 = this.func_177110_a(entity, f3, partialTicks);
+         Vec3 vec3 = this.getPosition(entityLivingBase, entityLivingBase.height * 0.5, partialTicks);
+         Vec3 vec32 = this.getPosition(entity, f3, partialTicks);
          Vec3 vec33 = vec3.subtract(vec32);
          double d = vec33.lengthVector() + 1.0;
          vec33 = vec33.normalize();

@@ -28,7 +28,7 @@ public class ShaderManager {
    private static final ShaderDefault defaultShaderUniform = new ShaderDefault();
    private static ShaderManager staticShaderManager = null;
    private static int currentProgram = -1;
-   private static boolean field_148000_e = true;
+   private static boolean lastCull = true;
    private final Map<String, Object> shaderSamplers = Maps.newHashMap();
    private final List<String> samplerNames = Lists.newArrayList();
    private final List<Integer> shaderSamplerLocations = Lists.newArrayList();
@@ -39,7 +39,7 @@ public class ShaderManager {
    private final String programFilename;
    private final boolean useFaceCulling;
    private boolean isDirty;
-   private final JsonBlendingMode field_148016_p;
+   private final JsonBlendingMode blendingMode;
    private final List<Integer> attribLocations;
    private final List<String> attributes;
    private final ShaderLoader vertexShaderLoader;
@@ -64,8 +64,8 @@ public class ShaderManager {
                try {
                   this.parseSampler(jsonElement);
                } catch (Exception exception) {
-                  JsonException jsonException = JsonException.func_151379_a(exception);
-                  jsonException.func_151380_a("samplers[" + i + "]");
+                  JsonException jsonException = JsonException.forException(exception);
+                  jsonException.prependJsonKey("samplers[" + i + "]");
                   throw jsonException;
                }
 
@@ -83,8 +83,8 @@ public class ShaderManager {
                try {
                   this.attributes.add(JsonUtils.getString(jsonElement2, "attribute"));
                } catch (Exception exception2) {
-                  JsonException jsonException2 = JsonException.func_151379_a(exception2);
-                  jsonException2.func_151380_a("attributes[" + j + "]");
+                  JsonException jsonException2 = JsonException.forException(exception2);
+                  jsonException2.prependJsonKey("attributes[" + j + "]");
                   throw jsonException2;
                }
 
@@ -103,8 +103,8 @@ public class ShaderManager {
                try {
                   this.parseUniform(jsonElement3);
                } catch (Exception exception3) {
-                  JsonException jsonException3 = JsonException.func_151379_a(exception3);
-                  jsonException3.func_151380_a("uniforms[" + k + "]");
+                  JsonException jsonException3 = JsonException.forException(exception3);
+                  jsonException3.prependJsonKey("uniforms[" + k + "]");
                   throw jsonException3;
                }
 
@@ -112,7 +112,7 @@ public class ShaderManager {
             }
          }
 
-         this.field_148016_p = JsonBlendingMode.func_148110_a(JsonUtils.getJsonObject(jsonObject, "blend", (JsonObject)null));
+         this.blendingMode = JsonBlendingMode.parseBlendNode(JsonUtils.getJsonObject(jsonObject, "blend", (JsonObject)null));
          this.useFaceCulling = JsonUtils.getBoolean(jsonObject, "cull", true);
          this.vertexShaderLoader = ShaderLoader.loadShader(resourceManager, ShaderLoader.ShaderType.VERTEX, string);
          this.fragmentShaderLoader = ShaderLoader.loadShader(resourceManager, ShaderLoader.ShaderType.FRAGMENT, string2);
@@ -126,8 +126,8 @@ public class ShaderManager {
             }
          }
       } catch (Exception exception4) {
-         JsonException jsonException4 = JsonException.func_151379_a(exception4);
-         jsonException4.func_151381_b(resourceLocation.getResourcePath());
+         JsonException jsonException4 = JsonException.forException(exception4);
+         jsonException4.setFilenameAndFlush(resourceLocation.getResourcePath());
          throw jsonException4;
       } finally {
          IOUtils.closeQuietly(inputStream);
@@ -144,7 +144,7 @@ public class ShaderManager {
       OpenGlHelper.glUseProgram(0);
       currentProgram = -1;
       staticShaderManager = null;
-      field_148000_e = true;
+      lastCull = true;
 
       for (int i = 0; i < this.shaderSamplerLocations.size(); i++) {
          if (this.shaderSamplers.get(this.samplerNames.get(i)) != null) {
@@ -157,7 +157,7 @@ public class ShaderManager {
    public void useShader() {
       this.isDirty = false;
       staticShaderManager = this;
-      this.field_148016_p.func_148109_a();
+      this.blendingMode.apply();
       if (this.program != currentProgram) {
          OpenGlHelper.glUseProgram(this.program);
          currentProgram = this.program;
@@ -275,8 +275,8 @@ public class ShaderManager {
          try {
             floats[k] = JsonUtils.getFloat(jsonElement2, "value");
          } catch (Exception exception) {
-            JsonException jsonException = JsonException.func_151379_a(exception);
-            jsonException.func_151380_a("values[" + k + "]");
+            JsonException jsonException = JsonException.forException(exception);
+            jsonException.prependJsonKey("values[" + k + "]");
             throw jsonException;
          }
 
@@ -295,7 +295,7 @@ public class ShaderManager {
       if (i <= 3) {
          shaderUniform.set((int)floats[0], (int)floats[1], (int)floats[2], (int)floats[3]);
       } else if (i <= 7) {
-         shaderUniform.func_148092_b(floats[0], floats[1], floats[2], floats[3]);
+         shaderUniform.setSafe(floats[0], floats[1], floats[2], floats[3]);
       } else {
          shaderUniform.set(floats);
       }

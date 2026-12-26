@@ -14,9 +14,9 @@ import net.minecraft.util.ResourceLocation;
 
 public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListEntry {
    private static final ResourceLocation RESOURCE_PACKS_TEXTURE = new ResourceLocation("textures/gui/resource_packs.png");
-   private static final IChatComponent field_183020_d = new ChatComponentTranslation("resourcePack.incompatible");
-   private static final IChatComponent field_183021_e = new ChatComponentTranslation("resourcePack.incompatible.old");
-   private static final IChatComponent field_183022_f = new ChatComponentTranslation("resourcePack.incompatible.new");
+   private static final IChatComponent INCOMPATIBLE = new ChatComponentTranslation("resourcePack.incompatible");
+   private static final IChatComponent INCOMPATIBLE_OLD = new ChatComponentTranslation("resourcePack.incompatible.old");
+   private static final IChatComponent INCOMPATIBLE_NEW = new ChatComponentTranslation("resourcePack.incompatible.new");
    public final Minecraft mc;
    public final GuiScreenResourcePacks resourcePacksGUI;
 
@@ -27,39 +27,39 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
 
    @Override
    public void drawEntry(int slotIndex, int x, int y, int listWidth, int slotHeight, int mouseX, int mouseY, boolean isSelected) {
-      int i = this.func_183019_a();
+      int i = this.getResourcePackFormat();
       if (i != 1) {
          GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
          Gui.drawRect(x - 1, y - 1, x + listWidth - 9, y + slotHeight + 1, -8978432);
       }
 
-      this.func_148313_c();
+      this.bindResourcePackIcon();
       GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
       Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
-      String string = this.func_148312_b();
-      String string2 = this.func_148311_a();
-      if ((this.mc.gameSettings.touchscreen || isSelected) && this.func_148310_d()) {
+      String string = this.getResourcePackName();
+      String string2 = this.getResourcePackDescription();
+      if ((this.mc.gameSettings.touchscreen || isSelected) && this.showHoverOverlay()) {
          this.mc.getTextureManager().bindTexture(RESOURCE_PACKS_TEXTURE);
          Gui.drawRect(x, y, x + 32, y + 32, -1601138544);
          GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
          int j = mouseX - x;
          int k = mouseY - y;
          if (i < 1) {
-            string = field_183020_d.getFormattedText();
-            string2 = field_183021_e.getFormattedText();
+            string = INCOMPATIBLE.getFormattedText();
+            string2 = INCOMPATIBLE_OLD.getFormattedText();
          } else if (i > 1) {
-            string = field_183020_d.getFormattedText();
-            string2 = field_183022_f.getFormattedText();
+            string = INCOMPATIBLE.getFormattedText();
+            string2 = INCOMPATIBLE_NEW.getFormattedText();
          }
 
-         if (this.func_148309_e()) {
+         if (this.canMoveRight()) {
             if (j < 32) {
                Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
             } else {
                Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
             }
          } else {
-            if (this.func_148308_f()) {
+            if (this.canMoveLeft()) {
                if (j < 16) {
                   Gui.drawModalRectWithCustomSizedTexture(x, y, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                } else {
@@ -67,7 +67,7 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
                }
             }
 
-            if (this.func_148314_g()) {
+            if (this.canMoveUp()) {
                if (j < 32 && j > 16 && k < 16) {
                   Gui.drawModalRectWithCustomSizedTexture(x, y, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                } else {
@@ -75,7 +75,7 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
                }
             }
 
-            if (this.func_148307_h()) {
+            if (this.canMoveDown()) {
                if (j < 32 && j > 16 && k > 16) {
                   Gui.drawModalRectWithCustomSizedTexture(x, y, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                } else {
@@ -98,44 +98,44 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
       }
    }
 
-   public abstract int func_183019_a();
+   public abstract int getResourcePackFormat();
 
-   public abstract String func_148311_a();
+   public abstract String getResourcePackDescription();
 
-   public abstract String func_148312_b();
+   public abstract String getResourcePackName();
 
-   public abstract void func_148313_c();
+   public abstract void bindResourcePackIcon();
 
-   public boolean func_148310_d() {
+   public boolean showHoverOverlay() {
       return true;
    }
 
-   public boolean func_148309_e() {
+   public boolean canMoveRight() {
       return !this.resourcePacksGUI.hasResourcePackEntry(this);
    }
 
-   public boolean func_148308_f() {
+   public boolean canMoveLeft() {
       return this.resourcePacksGUI.hasResourcePackEntry(this);
    }
 
-   public boolean func_148314_g() {
+   public boolean canMoveUp() {
       List list = this.resourcePacksGUI.getListContaining(this);
       int i = list.indexOf(this);
-      return i > 0 && ((ResourcePackListEntry)list.get(i - 1)).func_148310_d();
+      return i > 0 && ((ResourcePackListEntry)list.get(i - 1)).showHoverOverlay();
    }
 
-   public boolean func_148307_h() {
+   public boolean canMoveDown() {
       List list = this.resourcePacksGUI.getListContaining(this);
       int i = list.indexOf(this);
-      return i >= 0 && i < list.size() - 1 && ((ResourcePackListEntry)list.get(i + 1)).func_148310_d();
+      return i >= 0 && i < list.size() - 1 && ((ResourcePackListEntry)list.get(i + 1)).showHoverOverlay();
    }
 
    @Override
    public boolean mousePressed(int slotIndex, int i, int j, int k, int l, int m) {
-      if (this.func_148310_d() && l <= 32) {
-         if (this.func_148309_e()) {
+      if (this.showHoverOverlay() && l <= 32) {
+         if (this.canMoveRight()) {
             this.resourcePacksGUI.markChanged();
-            int n = this.func_183019_a();
+            int n = this.getResourcePackFormat();
             if (n != 1) {
                String string = I18n.format("resourcePack.incompatible.confirm.title");
                String string2 = I18n.format("resourcePack.incompatible.confirm." + (n > 1 ? "new" : "old"));
@@ -158,14 +158,14 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
             return true;
          }
 
-         if (l < 16 && this.func_148308_f()) {
+         if (l < 16 && this.canMoveLeft()) {
             this.resourcePacksGUI.getListContaining(this).remove(this);
             this.resourcePacksGUI.getAvailableResourcePacks().add(0, this);
             this.resourcePacksGUI.markChanged();
             return true;
          }
 
-         if (l > 16 && m < 16 && this.func_148314_g()) {
+         if (l > 16 && m < 16 && this.canMoveUp()) {
             List list2 = this.resourcePacksGUI.getListContaining(this);
             int i2 = list2.indexOf(this);
             list2.remove(this);
@@ -174,7 +174,7 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
             return true;
          }
 
-         if (l > 16 && m > 16 && this.func_148307_h()) {
+         if (l > 16 && m > 16 && this.canMoveDown()) {
             List list3 = this.resourcePacksGUI.getListContaining(this);
             int i3 = list3.indexOf(this);
             list3.remove(this);

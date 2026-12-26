@@ -6,39 +6,39 @@ import net.minecraft.realms.Tezzelator;
 import org.lwjgl.input.Mouse;
 
 public class GuiClickableScrolledSelectionListProxy extends GuiSlot {
-   private final RealmsClickableScrolledSelectionList field_178046_u;
+   private final RealmsClickableScrolledSelectionList proxy;
 
    public GuiClickableScrolledSelectionListProxy(RealmsClickableScrolledSelectionList selectionList, int i, int j, int k, int l, int m) {
       super(Minecraft.getMinecraft(), i, j, k, l, m);
-      this.field_178046_u = selectionList;
+      this.proxy = selectionList;
    }
 
    @Override
    public int getSize() {
-      return this.field_178046_u.getItemCount();
+      return this.proxy.getItemCount();
    }
 
    @Override
    public void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
-      this.field_178046_u.selectItem(slotIndex, isDoubleClick, mouseX, mouseY);
+      this.proxy.selectItem(slotIndex, isDoubleClick, mouseX, mouseY);
    }
 
    @Override
    public boolean isSelected(int slotIndex) {
-      return this.field_178046_u.isSelectedItem(slotIndex);
+      return this.proxy.isSelectedItem(slotIndex);
    }
 
    @Override
    public void drawBackground() {
-      this.field_178046_u.renderBackground();
+      this.proxy.renderBackground();
    }
 
    @Override
    public void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn) {
-      this.field_178046_u.renderItem(entryID, i, j, k, mouseXIn, mouseYIn);
+      this.proxy.renderItem(entryID, i, j, k, mouseXIn, mouseYIn);
    }
 
-   public int func_178044_e() {
+   public int width() {
       return super.width;
    }
 
@@ -52,24 +52,24 @@ public class GuiClickableScrolledSelectionListProxy extends GuiSlot {
 
    @Override
    public int getContentHeight() {
-      return this.field_178046_u.getMaxPosition();
+      return this.proxy.getMaxPosition();
    }
 
    @Override
    public int getScrollBarX() {
-      return this.field_178046_u.getScrollbarPosition();
+      return this.proxy.getScrollbarPosition();
    }
 
    @Override
    public void handleMouseInput() {
       super.handleMouseInput();
       if (this.scrollMultiplier > 0.0F && Mouse.getEventButtonState()) {
-         this.field_178046_u.customMouseEvent(this.top, this.bottom, this.headerPadding, this.amountScrolled, this.slotHeight);
+         this.proxy.customMouseEvent(this.top, this.bottom, this.headerPadding, this.amountScrolled, this.slotHeight);
       }
    }
 
-   public void func_178043_a(int i, int j, int k, Tezzelator tezzelator) {
-      this.field_178046_u.renderSelected(i, j, k, tezzelator);
+   public void renderSelected(int i, int j, int k, Tezzelator tezzelator) {
+      this.proxy.renderSelected(i, j, k, tezzelator);
    }
 
    @Override
@@ -80,11 +80,11 @@ public class GuiClickableScrolledSelectionListProxy extends GuiSlot {
          int m = j + l * this.slotHeight + this.headerPadding;
          int n = this.slotHeight - 4;
          if (m > this.bottom || m + n < this.top) {
-            this.func_178040_a(l, i, m);
+            this.updateItemPos(l, i, m);
          }
 
          if (this.showSelectionBox && this.isSelected(l)) {
-            this.func_178043_a(this.width, m, n, Tezzelator.instance);
+            this.renderSelected(this.width, m, n, Tezzelator.instance);
          }
 
          this.drawSlot(l, i, m, n, mouseXIn, mouseYIn);

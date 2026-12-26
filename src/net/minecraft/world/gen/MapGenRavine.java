@@ -9,9 +9,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkPrimer;
 
 public class MapGenRavine extends MapGenBase {
-   private float[] field_75046_d = new float[1024];
+   private float[] rs = new float[1024];
 
-   public void func_180707_a(long l, int i, int j, ChunkPrimer chunkPrimer, double d, double e, double d2, float f, float g, float h, int k, int m, double d3) {
+   public void addTunnel(long l, int i, int j, ChunkPrimer chunkPrimer, double d, double e, double d2, float f, float g, float h, int k, int m, double d3) {
       Random random = new Random(l);
       double d4 = i * 16 + 8;
       double d5 = j * 16 + 8;
@@ -35,7 +35,7 @@ public class MapGenRavine extends MapGenBase {
             f4 = 1.0F + random.nextFloat() * random.nextFloat() * 1.0F;
          }
 
-         this.field_75046_d[i2] = f4 * f4;
+         this.rs[i2] = f4 * f4;
       }
 
       for (; k < m; k++) {
@@ -126,7 +126,7 @@ public class MapGenRavine extends MapGenBase {
                         if (d12 * d12 + d13 * d13 < 1.0) {
                            for (int i14 = i6; i14 > i5; i14--) {
                               double d14 = (i14 - 1 + 0.5 - e) / d7;
-                              if ((d12 * d12 + d13 * d13) * this.field_75046_d[i14 - 1] + d14 * d14 / 6.0 < 1.0) {
+                              if ((d12 * d12 + d13 * d13) * this.rs[i14 - 1] + d14 * d14 / 6.0 < 1.0) {
                                  IBlockState iBlockState2 = chunkPrimer.getBlockState(i12, i14, i13);
                                  if (iBlockState2.getBlock() == Blocks.grass) {
                                     bl3 = true;
@@ -170,7 +170,7 @@ public class MapGenRavine extends MapGenBase {
             float f = this.rand.nextFloat() * (float) Math.PI * 2.0F;
             float g = (this.rand.nextFloat() - 0.5F) * 2.0F / 8.0F;
             float h = (this.rand.nextFloat() * 2.0F + this.rand.nextFloat()) * 2.0F;
-            this.func_180707_a(this.rand.nextLong(), i, j, chunkPrimerIn, d, e, d2, h, f, g, 0, 0, 3.0);
+            this.addTunnel(this.rand.nextLong(), i, j, chunkPrimerIn, d, e, d2, h, f, g, 0, 0, 3.0);
          }
       }
    }

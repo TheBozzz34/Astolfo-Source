@@ -12,14 +12,14 @@ import net.minecraft.world.World;
 
 public class VillageSiege {
    private World worldObj;
-   private boolean field_75535_b;
-   private int field_75536_c = -1;
-   private int field_75533_d;
-   private int field_75534_e;
+   private boolean hasSetupSiege;
+   private int siegeState = -1;
+   private int siegeCount;
+   private int nextSpawnTime;
    private Village theVillage;
-   private int field_75532_g;
-   private int field_75538_h;
-   private int field_75539_i;
+   private int spawnX;
+   private int spawnY;
+   private int spawnZ;
 
    public VillageSiege(World worldIn) {
       this.worldObj = worldIn;
@@ -27,46 +27,46 @@ public class VillageSiege {
 
    public void tick() {
       if (this.worldObj.isDaytime()) {
-         this.field_75536_c = 0;
-      } else if (this.field_75536_c != 2) {
-         if (this.field_75536_c == 0) {
+         this.siegeState = 0;
+      } else if (this.siegeState != 2) {
+         if (this.siegeState == 0) {
             float f = this.worldObj.getCelestialAngle(0.0F);
             if (f < 0.5 || f > 0.501) {
                return;
             }
 
-            this.field_75536_c = this.worldObj.rand.nextInt(10) == 0 ? 1 : 2;
-            this.field_75535_b = false;
-            if (this.field_75536_c == 2) {
+            this.siegeState = this.worldObj.rand.nextInt(10) == 0 ? 1 : 2;
+            this.hasSetupSiege = false;
+            if (this.siegeState == 2) {
                return;
             }
          }
 
-         if (this.field_75536_c != -1) {
-            if (!this.field_75535_b) {
-               if (!this.func_75529_b()) {
+         if (this.siegeState != -1) {
+            if (!this.hasSetupSiege) {
+               if (!this.trySetupSiege()) {
                   return;
                }
 
-               this.field_75535_b = true;
+               this.hasSetupSiege = true;
             }
 
-            if (this.field_75534_e > 0) {
-               this.field_75534_e--;
+            if (this.nextSpawnTime > 0) {
+               this.nextSpawnTime--;
             } else {
-               this.field_75534_e = 2;
-               if (this.field_75533_d > 0) {
+               this.nextSpawnTime = 2;
+               if (this.siegeCount > 0) {
                   this.spawnZombie();
-                  this.field_75533_d--;
+                  this.siegeCount--;
                } else {
-                  this.field_75536_c = 2;
+                  this.siegeState = 2;
                }
             }
          }
       }
    }
 
-   private boolean func_75529_b() {
+   private boolean trySetupSiege() {
       for (EntityPlayer entityPlayer : this.worldObj.playerEntities) {
          if (!entityPlayer.isSpectator()) {
             this.theVillage = this.worldObj.getVillageCollection().getNearestVillage(new BlockPos(entityPlayer), 1);
@@ -80,13 +80,13 @@ public class VillageSiege {
 
                for (int i = 0; i < 10; i++) {
                   float g = this.worldObj.rand.nextFloat() * (float) Math.PI * 2.0F;
-                  this.field_75532_g = blockPos.getX() + (int)(MathHelper.cos(g) * f * 0.9);
-                  this.field_75538_h = blockPos.getY();
-                  this.field_75539_i = blockPos.getZ() + (int)(MathHelper.sin(g) * f * 0.9);
+                  this.spawnX = blockPos.getX() + (int)(MathHelper.cos(g) * f * 0.9);
+                  this.spawnY = blockPos.getY();
+                  this.spawnZ = blockPos.getZ() + (int)(MathHelper.sin(g) * f * 0.9);
                   bl = false;
 
                   for (Village village : this.worldObj.getVillageCollection().getVillageList()) {
-                     if (village != this.theVillage && village.func_179866_a(new BlockPos(this.field_75532_g, this.field_75538_h, this.field_75539_i))) {
+                     if (village != this.theVillage && village.isBlockPosWithinSqVillageRadius(new BlockPos(this.spawnX, this.spawnY, this.spawnZ))) {
                         bl = true;
                         break;
                      }
@@ -101,10 +101,10 @@ public class VillageSiege {
                   return false;
                }
 
-               Vec3 vec3 = this.func_179867_a(new BlockPos(this.field_75532_g, this.field_75538_h, this.field_75539_i));
+               Vec3 vec3 = this.findRandomSpawnPos(new BlockPos(this.spawnX, this.spawnY, this.spawnZ));
                if (vec3 != null) {
-                  this.field_75534_e = 0;
-                  this.field_75533_d = 20;
+                  this.nextSpawnTime = 0;
+                  this.siegeCount = 20;
                   return true;
                }
             }
@@ -115,7 +115,7 @@ public class VillageSiege {
    }
 
    private boolean spawnZombie() {
-      Vec3 vec3 = this.func_179867_a(new BlockPos(this.field_75532_g, this.field_75538_h, this.field_75539_i));
+      Vec3 vec3 = this.findRandomSpawnPos(new BlockPos(this.spawnX, this.spawnY, this.spawnZ));
       if (vec3 == null) {
          return false;
       }
@@ -137,10 +137,10 @@ public class VillageSiege {
       return true;
    }
 
-   private Vec3 func_179867_a(BlockPos blockPos) {
+   private Vec3 findRandomSpawnPos(BlockPos blockPos) {
       for (int i = 0; i < 10; i++) {
          BlockPos blockPos2 = blockPos.add(this.worldObj.rand.nextInt(16) - 8, this.worldObj.rand.nextInt(6) - 3, this.worldObj.rand.nextInt(16) - 8);
-         if (this.theVillage.func_179866_a(blockPos2)
+         if (this.theVillage.isBlockPosWithinSqVillageRadius(blockPos2)
             && SpawnerAnimals.canCreatureTypeSpawnAtLocation(EntityLiving.SpawnPlacementType.ON_GROUND, this.worldObj, blockPos2)) {
             return new Vec3(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
          }

@@ -13,8 +13,8 @@ import net.minecraft.world.biome.BiomeGenBase;
 public class MapGenVillage extends MapGenStructure {
    public static final List<BiomeGenBase> villageSpawnBiomes = Arrays.asList(BiomeGenBase.plains, BiomeGenBase.desert, BiomeGenBase.savanna);
    private int terrainType;
-   private int field_82665_g = 32;
-   private int field_82666_h = 8;
+   private int distance = 32;
+   private int minTownSeparation = 8;
 
    public MapGenVillage() {
    }
@@ -26,7 +26,7 @@ public class MapGenVillage extends MapGenStructure {
          if (((String)entry.getKey()).equals("size")) {
             this.terrainType = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.terrainType, 0);
          } else if (((String)entry.getKey()).equals("distance")) {
-            this.field_82665_g = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.field_82665_g, this.field_82666_h + 1);
+            this.distance = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.distance, this.minTownSeparation + 1);
          }
       }
    }
@@ -41,20 +41,20 @@ public class MapGenVillage extends MapGenStructure {
       int i = chunkX;
       int j = chunkZ;
       if (chunkX < 0) {
-         chunkX -= this.field_82665_g - 1;
+         chunkX -= this.distance - 1;
       }
 
       if (chunkZ < 0) {
-         chunkZ -= this.field_82665_g - 1;
+         chunkZ -= this.distance - 1;
       }
 
-      int k = chunkX / this.field_82665_g;
-      int l = chunkZ / this.field_82665_g;
+      int k = chunkX / this.distance;
+      int l = chunkZ / this.distance;
       Random random = this.worldObj.setRandomSeed(k, l, 10387312);
-      k *= this.field_82665_g;
-      l *= this.field_82665_g;
-      k += random.nextInt(this.field_82665_g - this.field_82666_h);
-      l += random.nextInt(this.field_82665_g - this.field_82666_h);
+      k *= this.distance;
+      l *= this.distance;
+      k += random.nextInt(this.distance - this.minTownSeparation);
+      l += random.nextInt(this.distance - this.minTownSeparation);
       if (i == k && j == l) {
          boolean bl = this.worldObj.getWorldChunkManager().areBiomesViable(i * 16 + 8, j * 16 + 8, 0, villageSpawnBiomes);
          if (bl) {
@@ -84,8 +84,8 @@ public class MapGenVillage extends MapGenStructure {
          );
          this.components.add(start);
          start.buildComponent(start, this.components, randIn);
-         List list2 = start.field_74930_j;
-         List list3 = start.field_74932_i;
+         List list2 = start.pendingRoads;
+         List list3 = start.pendingHouses;
 
          while (!list2.isEmpty() || !list3.isEmpty()) {
             if (list2.isEmpty()) {

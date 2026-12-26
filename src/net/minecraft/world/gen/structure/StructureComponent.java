@@ -489,7 +489,7 @@ public abstract class StructureComponent {
       }
    }
 
-   public void func_175805_a(
+   public void fillWithBlocksRandomly(
       World worldIn,
       StructureBoundingBox boundingboxIn,
       Random rand,
@@ -624,7 +624,7 @@ public abstract class StructureComponent {
       }
    }
 
-   public void func_181138_a(int i, int j, int k) {
+   public void offset(int i, int j, int k) {
       this.boundingBox.offset(i, j, k);
    }
 

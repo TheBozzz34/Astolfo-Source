@@ -86,7 +86,7 @@ public class BlockTripWireHook extends Block {
 
    @Override
    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
-      this.func_176260_a(worldIn, pos, state, false, false, -1, (IBlockState)null);
+      this.calculateState(worldIn, pos, state, false, false, -1, (IBlockState)null);
    }
 
    @Override
@@ -100,7 +100,7 @@ public class BlockTripWireHook extends Block {
       }
    }
 
-   public void func_176260_a(World worldIn, BlockPos pos, IBlockState hookState, boolean bl, boolean bl2, int i, IBlockState iBlockState) {
+   public void calculateState(World worldIn, BlockPos pos, IBlockState hookState, boolean bl, boolean bl2, int i, IBlockState iBlockState) {
       EnumFacing enumFacing = hookState.getValue(FACING);
       boolean bl3 = hookState.getValue(ATTACHED);
       boolean bl4 = hookState.getValue(POWERED);
@@ -148,15 +148,15 @@ public class BlockTripWireHook extends Block {
          BlockPos blockPos2 = pos.offset(enumFacing, j);
          EnumFacing enumFacing2 = enumFacing.getOpposite();
          worldIn.setBlockState(blockPos2, iBlockState3.withProperty(FACING, enumFacing2), 3);
-         this.func_176262_b(worldIn, blockPos2, enumFacing2);
-         this.func_180694_a(worldIn, blockPos2, bl6, bl7, bl3, bl4);
+         this.notifyNeighbors(worldIn, blockPos2, enumFacing2);
+         this.playSound(worldIn, blockPos2, bl6, bl7, bl3, bl4);
       }
 
-      this.func_180694_a(worldIn, pos, bl6, bl7, bl3, bl4);
+      this.playSound(worldIn, pos, bl6, bl7, bl3, bl4);
       if (!bl) {
          worldIn.setBlockState(pos, iBlockState3.withProperty(FACING, enumFacing), 3);
          if (bl2) {
-            this.func_176262_b(worldIn, pos, enumFacing);
+            this.notifyNeighbors(worldIn, pos, enumFacing);
          }
       }
 
@@ -177,10 +177,10 @@ public class BlockTripWireHook extends Block {
 
    @Override
    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
-      this.func_176260_a(worldIn, pos, state, false, true, -1, (IBlockState)null);
+      this.calculateState(worldIn, pos, state, false, true, -1, (IBlockState)null);
    }
 
-   private void func_180694_a(World worldIn, BlockPos pos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+   private void playSound(World worldIn, BlockPos pos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
       if (bl2 && !bl4) {
          worldIn.playSoundEffect(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, "random.click", 0.4F, 0.6F);
       } else if (!bl2 && bl4) {
@@ -192,7 +192,7 @@ public class BlockTripWireHook extends Block {
       }
    }
 
-   private void func_176262_b(World worldIn, BlockPos blockPos, EnumFacing enumFacing) {
+   private void notifyNeighbors(World worldIn, BlockPos blockPos, EnumFacing enumFacing) {
       worldIn.notifyNeighborsOfStateChange(blockPos, this);
       worldIn.notifyNeighborsOfStateChange(blockPos.offset(enumFacing.getOpposite()), this);
    }
@@ -230,7 +230,7 @@ public class BlockTripWireHook extends Block {
       boolean bl = state.getValue(ATTACHED);
       boolean bl2 = state.getValue(POWERED);
       if (bl || bl2) {
-         this.func_176260_a(worldIn, pos, state, true, false, -1, (IBlockState)null);
+         this.calculateState(worldIn, pos, state, true, false, -1, (IBlockState)null);
       }
 
       if (bl2) {

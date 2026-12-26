@@ -517,7 +517,7 @@ public class GlStateManager {
    public static class ClearState {
       public double depth = 1.0;
       public GlStateManager.Color color = new GlStateManager.Color(0.0F, 0.0F, 0.0F, 0.0F);
-      public int field_179204_c = 0;
+      public int stencil = 0;
 
       public ClearState() {
       }
@@ -606,20 +606,20 @@ public class GlStateManager {
    }
 
    public static class StencilFunc {
-      public int field_179081_a = 519;
-      public int field_179079_b = 0;
-      public int field_179080_c = -1;
+      public int func = 519;
+      public int ref = 0;
+      public int mask = -1;
 
       public StencilFunc() {
       }
    }
 
    public static class StencilState {
-      public GlStateManager.StencilFunc field_179078_a = new GlStateManager.StencilFunc();
-      public int field_179076_b = -1;
-      public int field_179077_c = 7680;
-      public int field_179074_d = 7680;
-      public int field_179075_e = 7680;
+      public GlStateManager.StencilFunc func = new GlStateManager.StencilFunc();
+      public int mask = -1;
+      public int fail = 7680;
+      public int zfail = 7680;
+      public int zpass = 7680;
 
       public StencilState() {
       }

@@ -45,7 +45,7 @@ public class RecipesBanners {
             }
          }
 
-         return !bl ? false : this.func_179533_c(inv) != null;
+         return !bl ? false : this.matchPatterns(inv) != null;
       }
 
       @Override
@@ -61,7 +61,7 @@ public class RecipesBanners {
             }
          }
 
-         TileEntityBanner.EnumBannerPattern enumBannerPattern = this.func_179533_c(inv);
+         TileEntityBanner.EnumBannerPattern enumBannerPattern = this.matchPatterns(inv);
          if (enumBannerPattern != null) {
             int j = 0;
 
@@ -115,7 +115,7 @@ public class RecipesBanners {
          return itemStacks;
       }
 
-      private TileEntityBanner.EnumBannerPattern func_179533_c(InventoryCrafting inventoryCrafting) {
+      private TileEntityBanner.EnumBannerPattern matchPatterns(InventoryCrafting inventoryCrafting) {
          for (TileEntityBanner.EnumBannerPattern enumBannerPattern : TileEntityBanner.EnumBannerPattern.values()) {
             if (enumBannerPattern.hasValidCrafting()) {
                boolean bl = true;

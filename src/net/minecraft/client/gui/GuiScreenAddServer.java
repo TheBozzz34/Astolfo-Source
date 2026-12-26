@@ -13,7 +13,7 @@ public class GuiScreenAddServer extends GuiScreen {
    private GuiTextField serverIPField;
    private GuiTextField serverNameField;
    private GuiButton serverResourcePacks;
-   private Predicate<String> field_181032_r = new Predicate<String>() {
+   private Predicate<String> addressFilter = new Predicate<String>() {
       public boolean apply(String string) {
          if (string.length() == 0) {
             return true;
@@ -65,7 +65,7 @@ public class GuiScreenAddServer extends GuiScreen {
       this.serverIPField = new GuiTextField(1, this.fontRendererObj, this.width / 2 - 100, 106, 200, 20);
       this.serverIPField.setMaxStringLength(128);
       this.serverIPField.setText(this.serverData.serverIP);
-      this.serverIPField.setValidator(this.field_181032_r);
+      this.serverIPField.setValidator(this.addressFilter);
       this.buttonList.get(0).enabled = this.serverIPField.getText().length() > 0
          && this.serverIPField.getText().split(":").length > 0
          && this.serverNameField.getText().length() > 0;

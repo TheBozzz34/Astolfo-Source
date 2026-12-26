@@ -69,8 +69,8 @@ public class EntityMinecartFurnace extends EntityMinecart {
    }
 
    @Override
-   public void func_180460_a(BlockPos blockPos, IBlockState iBlockState) {
-      super.func_180460_a(blockPos, iBlockState);
+   public void moveAlongTrack(BlockPos blockPos, IBlockState iBlockState) {
+      super.moveAlongTrack(blockPos, iBlockState);
       double d = this.pushX * this.pushX + this.pushZ * this.pushZ;
       if (d > 1.0E-4 && this.motionX * this.motionX + this.motionZ * this.motionZ > 0.001) {
          d = MathHelper.sqrt_double(d);

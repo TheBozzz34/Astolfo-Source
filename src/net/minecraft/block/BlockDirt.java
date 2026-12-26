@@ -28,7 +28,7 @@ public class BlockDirt extends Block {
 
    @Override
    public MapColor getMapColor(IBlockState state) {
-      return state.getValue(VARIANT).func_181066_d();
+      return state.getValue(VARIANT).getColor();
    }
 
    @Override
@@ -88,7 +88,7 @@ public class BlockDirt extends Block {
       private final int metadata;
       private final String name;
       private final String unlocalizedName;
-      private final MapColor field_181067_h;
+      private final MapColor color;
 
       DirtType(int j, String string2, MapColor mapColor) {
          this(j, string2, string2, mapColor);
@@ -98,7 +98,7 @@ public class BlockDirt extends Block {
          this.metadata = j;
          this.name = string2;
          this.unlocalizedName = string3;
-         this.field_181067_h = mapColor;
+         this.color = mapColor;
       }
 
       public int getMetadata() {
@@ -109,8 +109,8 @@ public class BlockDirt extends Block {
          return this.unlocalizedName;
       }
 
-      public MapColor func_181066_d() {
-         return this.field_181067_h;
+      public MapColor getColor() {
+         return this.color;
       }
 
       @Override

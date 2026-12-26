@@ -184,18 +184,18 @@ public class EntitySlime extends EntityLiving implements IMob {
    public void applyEntityCollision(Entity entityIn) {
       super.applyEntityCollision(entityIn);
       if (entityIn instanceof EntityIronGolem && this.canDamagePlayer()) {
-         this.func_175451_e((EntityLivingBase)entityIn);
+         this.dealDamage((EntityLivingBase)entityIn);
       }
    }
 
    @Override
    public void onCollideWithPlayer(EntityPlayer entityIn) {
       if (this.canDamagePlayer()) {
-         this.func_175451_e(entityIn);
+         this.dealDamage(entityIn);
       }
    }
 
-   public void func_175451_e(EntityLivingBase entityLivingBase) {
+   public void dealDamage(EntityLivingBase entityLivingBase) {
       int i = this.getSlimeSize();
       if (this.canEntityBeSeen(entityLivingBase)
          && this.getDistanceSqToEntity(entityLivingBase) < 0.6 * i * 0.6 * i
@@ -298,7 +298,7 @@ public class EntitySlime extends EntityLiving implements IMob {
 
    public static class AISlimeAttack extends EntityAIBase {
       private EntitySlime slime;
-      private int field_179465_b;
+      private int growTieredTimer;
 
       public AISlimeAttack(EntitySlime slimeIn) {
          this.slime = slimeIn;
@@ -313,7 +313,7 @@ public class EntitySlime extends EntityLiving implements IMob {
 
       @Override
       public void startExecuting() {
-         this.field_179465_b = 300;
+         this.growTieredTimer = 300;
          super.startExecuting();
       }
 
@@ -325,21 +325,21 @@ public class EntitySlime extends EntityLiving implements IMob {
             : (
                !entityLivingBase.isEntityAlive()
                   ? false
-                  : (entityLivingBase instanceof EntityPlayer && ((EntityPlayer)entityLivingBase).capabilities.disableDamage ? false : --this.field_179465_b > 0)
+                  : (entityLivingBase instanceof EntityPlayer && ((EntityPlayer)entityLivingBase).capabilities.disableDamage ? false : --this.growTieredTimer > 0)
             );
       }
 
       @Override
       public void updateTask() {
          this.slime.faceEntity(this.slime.getAttackTarget(), 10.0F, 10.0F);
-         ((EntitySlime.SlimeMoveHelper)this.slime.getMoveHelper()).func_179920_a(this.slime.rotationYaw, this.slime.canDamagePlayer());
+         ((EntitySlime.SlimeMoveHelper)this.slime.getMoveHelper()).setDirection(this.slime.rotationYaw, this.slime.canDamagePlayer());
       }
    }
 
    public static class AISlimeFaceRandom extends EntityAIBase {
       private EntitySlime slime;
-      private float field_179459_b;
-      private int field_179460_c;
+      private float chosenDegrees;
+      private int nextRandomizeTime;
 
       public AISlimeFaceRandom(EntitySlime slimeIn) {
          this.slime = slimeIn;
@@ -353,12 +353,12 @@ public class EntitySlime extends EntityLiving implements IMob {
 
       @Override
       public void updateTask() {
-         if (--this.field_179460_c <= 0) {
-            this.field_179460_c = 40 + this.slime.getRNG().nextInt(60);
-            this.field_179459_b = this.slime.getRNG().nextInt(360);
+         if (--this.nextRandomizeTime <= 0) {
+            this.nextRandomizeTime = 40 + this.slime.getRNG().nextInt(60);
+            this.chosenDegrees = this.slime.getRNG().nextInt(360);
          }
 
-         ((EntitySlime.SlimeMoveHelper)this.slime.getMoveHelper()).func_179920_a(this.field_179459_b, false);
+         ((EntitySlime.SlimeMoveHelper)this.slime.getMoveHelper()).setDirection(this.chosenDegrees, false);
       }
    }
 
@@ -406,19 +406,19 @@ public class EntitySlime extends EntityLiving implements IMob {
    }
 
    public static class SlimeMoveHelper extends EntityMoveHelper {
-      private float field_179922_g;
-      private int field_179924_h;
+      private float yRot;
+      private int jumpDelay;
       private EntitySlime slime;
-      private boolean field_179923_j;
+      private boolean isAggressive;
 
       public SlimeMoveHelper(EntitySlime slimeIn) {
          super(slimeIn);
          this.slime = slimeIn;
       }
 
-      public void func_179920_a(float f, boolean bl) {
-         this.field_179922_g = f;
-         this.field_179923_j = bl;
+      public void setDirection(float f, boolean bl) {
+         this.yRot = f;
+         this.isAggressive = bl;
       }
 
       public void setSpeed(double speedIn) {
@@ -428,7 +428,7 @@ public class EntitySlime extends EntityLiving implements IMob {
 
       @Override
       public void onUpdateMoveHelper() {
-         this.entity.rotationYaw = this.limitAngle(this.entity.rotationYaw, this.field_179922_g, 30.0F);
+         this.entity.rotationYaw = this.limitAngle(this.entity.rotationYaw, this.yRot, 30.0F);
          this.entity.rotationYawHead = this.entity.rotationYaw;
          this.entity.renderYawOffset = this.entity.rotationYaw;
          if (!this.update) {
@@ -437,10 +437,10 @@ public class EntitySlime extends EntityLiving implements IMob {
             this.update = false;
             if (this.entity.onGround) {
                this.entity.setAIMoveSpeed((float)(this.speed * this.entity.getEntityAttribute(SharedMonsterAttributes.movementSpeed).getAttributeValue()));
-               if (this.field_179924_h-- <= 0) {
-                  this.field_179924_h = this.slime.getJumpDelay();
-                  if (this.field_179923_j) {
-                     this.field_179924_h /= 3;
+               if (this.jumpDelay-- <= 0) {
+                  this.jumpDelay = this.slime.getJumpDelay();
+                  if (this.isAggressive) {
+                     this.jumpDelay /= 3;
                   }
 
                   this.slime.getJumpHelper().setJumping();

@@ -75,24 +75,24 @@ public class ScoreboardSaveData extends WorldSavedData {
          }
 
          if (nbtTagCompound.hasKey("NameTagVisibility", 8)) {
-            Team.EnumVisible enumVisible = Team.EnumVisible.func_178824_a(nbtTagCompound.getString("NameTagVisibility"));
+            Team.EnumVisible enumVisible = Team.EnumVisible.getByName(nbtTagCompound.getString("NameTagVisibility"));
             if (enumVisible != null) {
                scorePlayerTeam.setNameTagVisibility(enumVisible);
             }
          }
 
          if (nbtTagCompound.hasKey("DeathMessageVisibility", 8)) {
-            Team.EnumVisible enumVisible2 = Team.EnumVisible.func_178824_a(nbtTagCompound.getString("DeathMessageVisibility"));
+            Team.EnumVisible enumVisible2 = Team.EnumVisible.getByName(nbtTagCompound.getString("DeathMessageVisibility"));
             if (enumVisible2 != null) {
                scorePlayerTeam.setDeathMessageVisibility(enumVisible2);
             }
          }
 
-         this.func_96502_a(scorePlayerTeam, nbtTagCompound.getTagList("Players", 8));
+         this.loadTeamPlayers(scorePlayerTeam, nbtTagCompound.getTagList("Players", 8));
       }
    }
 
-   public void func_96502_a(ScorePlayerTeam scorePlayerTeam, NBTTagList nbtTagList) {
+   public void loadTeamPlayers(ScorePlayerTeam scorePlayerTeam, NBTTagList nbtTagList) {
       for (int i = 0; i < nbtTagList.tagCount(); i++) {
          this.theScoreboard.addPlayerToTeam(nbtTagList.getStringTagAt(i), scorePlayerTeam.getRegisteredName());
       }
@@ -120,7 +120,7 @@ public class ScoreboardSaveData extends WorldSavedData {
 
             ScoreObjective scoreObjective = this.theScoreboard.addScoreObjective(string, iScoreObjectiveCriteria);
             scoreObjective.setDisplayName(nbtTagCompound.getString("DisplayName"));
-            scoreObjective.setRenderType(IScoreObjectiveCriteria.EnumRenderType.func_178795_a(nbtTagCompound.getString("RenderType")));
+            scoreObjective.setRenderType(IScoreObjectiveCriteria.EnumRenderType.getByName(nbtTagCompound.getString("RenderType")));
          }
       }
    }
@@ -149,12 +149,12 @@ public class ScoreboardSaveData extends WorldSavedData {
       } else {
          nbt.setTag("Objectives", this.objectivesToNbt());
          nbt.setTag("PlayerScores", this.scoresToNbt());
-         nbt.setTag("Teams", this.func_96496_a());
-         this.func_96497_d(nbt);
+         nbt.setTag("Teams", this.teamsToNbt());
+         this.fillInDisplaySlots(nbt);
       }
    }
 
-   public NBTTagList func_96496_a() {
+   public NBTTagList teamsToNbt() {
       NBTTagList nbtTagList = new NBTTagList();
 
       for (ScorePlayerTeam scorePlayerTeam : this.theScoreboard.getTeams()) {
@@ -184,7 +184,7 @@ public class ScoreboardSaveData extends WorldSavedData {
       return nbtTagList;
    }
 
-   public void func_96497_d(NBTTagCompound nbtTagCompound) {
+   public void fillInDisplaySlots(NBTTagCompound nbtTagCompound) {
       NBTTagCompound nbtTagCompound2 = new NBTTagCompound();
       boolean bl = false;
 
@@ -210,7 +210,7 @@ public class ScoreboardSaveData extends WorldSavedData {
             nbtTagCompound.setString("Name", scoreObjective.getName());
             nbtTagCompound.setString("CriteriaName", scoreObjective.getCriteria().getName());
             nbtTagCompound.setString("DisplayName", scoreObjective.getDisplayName());
-            nbtTagCompound.setString("RenderType", scoreObjective.getRenderType().func_178796_a());
+            nbtTagCompound.setString("RenderType", scoreObjective.getRenderType().getRenderType());
             nbtTagList.appendTag(nbtTagCompound);
          }
       }

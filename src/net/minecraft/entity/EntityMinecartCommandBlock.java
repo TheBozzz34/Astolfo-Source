@@ -21,12 +21,12 @@ public class EntityMinecartCommandBlock extends EntityMinecart {
       }
 
       @Override
-      public int func_145751_f() {
+      public int getCommandBlockType() {
          return 1;
       }
 
       @Override
-      public void func_145757_a(ByteBuf byteBuf) {
+      public void fillInInfo(ByteBuf byteBuf) {
          byteBuf.writeInt(EntityMinecartCommandBlock.this.getEntityId());
       }
 

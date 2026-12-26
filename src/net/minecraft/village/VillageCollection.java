@@ -130,7 +130,7 @@ public class VillageCollection extends WorldSavedData {
                   if (villageDoorInfo == null) {
                      this.addToNewDoorsList(blockPos);
                   } else {
-                     villageDoorInfo.func_179849_a(this.tickCounter);
+                     villageDoorInfo.setLastActivityTimestamp(this.tickCounter);
                   }
                }
             }

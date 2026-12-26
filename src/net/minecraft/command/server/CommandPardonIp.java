@@ -34,7 +34,7 @@ public class CommandPardonIp extends CommandBase {
    @Override
    public void processCommand(ICommandSender sender, String[] args) throws CommandException {
       if (args.length == 1 && args[0].length() > 1) {
-         Matcher matcher2 = CommandBanIp.field_147211_a.matcher(args[0]);
+         Matcher matcher2 = CommandBanIp.IP_PATTERN.matcher(args[0]);
          if (matcher2.matches()) {
             MinecraftServer.getServer().getConfigurationManager().getBannedIPs().removeEntry(args[0]);
             notifyOperators(sender, this, "commands.unbanip.success", args[0]);

@@ -26,7 +26,7 @@ import net.minecraft.world.gen.feature.WorldGenerator;
 public class BiomeDecorator {
    public World currentWorld;
    public Random randomGenerator;
-   public BlockPos field_180294_c;
+   public BlockPos chunkPos;
    public ChunkProviderSettings chunkProviderSettings;
    public WorldGenerator clayGen = new WorldGenClay(4);
    public WorldGenerator sandGen = new WorldGenSand(Blocks.sand, 7);
@@ -71,13 +71,13 @@ public class BiomeDecorator {
       this.currentWorld = worldIn;
       String string = worldIn.getWorldInfo().getGeneratorOptions();
       if (string != null) {
-         this.chunkProviderSettings = ChunkProviderSettings.Factory.jsonToFactory(string).func_177864_b();
+         this.chunkProviderSettings = ChunkProviderSettings.Factory.jsonToFactory(string).build();
       } else {
-         this.chunkProviderSettings = ChunkProviderSettings.Factory.jsonToFactory("").func_177864_b();
+         this.chunkProviderSettings = ChunkProviderSettings.Factory.jsonToFactory("").build();
       }
 
       this.randomGenerator = randomIn;
-      this.field_180294_c = blockPos;
+      this.chunkPos = blockPos;
       this.dirtGen = new WorldGenMinable(Blocks.dirt.getDefaultState(), this.chunkProviderSettings.dirtSize);
       this.gravelGen = new WorldGenMinable(Blocks.gravel.getDefaultState(), this.chunkProviderSettings.gravelSize);
       this.graniteGen = new WorldGenMinable(
@@ -106,20 +106,19 @@ public class BiomeDecorator {
       for (int i = 0; i < this.sandPerChunk2; i++) {
          int j = this.randomGenerator.nextInt(16) + 8;
          int k = this.randomGenerator.nextInt(16) + 8;
-         this.sandGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getTopSolidOrLiquidBlock(this.field_180294_c.add(j, 0, k)));
+         this.sandGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getTopSolidOrLiquidBlock(this.chunkPos.add(j, 0, k)));
       }
 
       for (int l = 0; l < this.clayPerChunk; l++) {
          int m = this.randomGenerator.nextInt(16) + 8;
          int n = this.randomGenerator.nextInt(16) + 8;
-         this.clayGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getTopSolidOrLiquidBlock(this.field_180294_c.add(m, 0, n)));
+         this.clayGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getTopSolidOrLiquidBlock(this.chunkPos.add(m, 0, n)));
       }
 
       for (int i2 = 0; i2 < this.sandPerChunk; i2++) {
          int i3 = this.randomGenerator.nextInt(16) + 8;
          int i4 = this.randomGenerator.nextInt(16) + 8;
-         this.gravelAsSandGen
-            .generate(this.currentWorld, this.randomGenerator, this.currentWorld.getTopSolidOrLiquidBlock(this.field_180294_c.add(i3, 0, i4)));
+         this.gravelAsSandGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getTopSolidOrLiquidBlock(this.chunkPos.add(i3, 0, i4)));
       }
 
       int i5 = this.treesPerChunk;
@@ -131,26 +130,26 @@ public class BiomeDecorator {
          int i7 = this.randomGenerator.nextInt(16) + 8;
          int i8 = this.randomGenerator.nextInt(16) + 8;
          WorldGenAbstractTree worldGenAbstractTree = biomeGenBaseIn.genBigTreeChance(this.randomGenerator);
-         worldGenAbstractTree.func_175904_e();
-         BlockPos blockPos = this.currentWorld.getHeight(this.field_180294_c.add(i7, 0, i8));
+         worldGenAbstractTree.setDecorationDefaults();
+         BlockPos blockPos = this.currentWorld.getHeight(this.chunkPos.add(i7, 0, i8));
          if (worldGenAbstractTree.generate(this.currentWorld, this.randomGenerator, blockPos)) {
-            worldGenAbstractTree.func_180711_a(this.currentWorld, this.randomGenerator, blockPos);
+            worldGenAbstractTree.generateSaplings(this.currentWorld, this.randomGenerator, blockPos);
          }
       }
 
       for (int i9 = 0; i9 < this.bigMushroomsPerChunk; i9++) {
          int i10 = this.randomGenerator.nextInt(16) + 8;
          int i11 = this.randomGenerator.nextInt(16) + 8;
-         this.bigMushroomGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getHeight(this.field_180294_c.add(i10, 0, i11)));
+         this.bigMushroomGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getHeight(this.chunkPos.add(i10, 0, i11)));
       }
 
       for (int i12 = 0; i12 < this.flowersPerChunk; i12++) {
          int i13 = this.randomGenerator.nextInt(16) + 8;
          int i14 = this.randomGenerator.nextInt(16) + 8;
-         int i15 = this.currentWorld.getHeight(this.field_180294_c.add(i13, 0, i14)).getY() + 32;
+         int i15 = this.currentWorld.getHeight(this.chunkPos.add(i13, 0, i14)).getY() + 32;
          if (i15 > 0) {
             int i16 = this.randomGenerator.nextInt(i15);
-            BlockPos blockPos2 = this.field_180294_c.add(i13, i16, i14);
+            BlockPos blockPos2 = this.chunkPos.add(i13, i16, i14);
             BlockFlower.EnumFlowerType enumFlowerType = biomeGenBaseIn.pickRandomFlower(this.randomGenerator, blockPos2);
             BlockFlower blockFlower = enumFlowerType.getBlockType().getBlock();
             if (blockFlower.getMaterial() != Material.air) {
@@ -163,31 +162,31 @@ public class BiomeDecorator {
       for (int i17 = 0; i17 < this.grassPerChunk; i17++) {
          int i18 = this.randomGenerator.nextInt(16) + 8;
          int i19 = this.randomGenerator.nextInt(16) + 8;
-         int i20 = this.currentWorld.getHeight(this.field_180294_c.add(i18, 0, i19)).getY() * 2;
+         int i20 = this.currentWorld.getHeight(this.chunkPos.add(i18, 0, i19)).getY() * 2;
          if (i20 > 0) {
             int i21 = this.randomGenerator.nextInt(i20);
             biomeGenBaseIn.getRandomWorldGenForGrass(this.randomGenerator)
-               .generate(this.currentWorld, this.randomGenerator, this.field_180294_c.add(i18, i21, i19));
+               .generate(this.currentWorld, this.randomGenerator, this.chunkPos.add(i18, i21, i19));
          }
       }
 
       for (int i22 = 0; i22 < this.deadBushPerChunk; i22++) {
          int i23 = this.randomGenerator.nextInt(16) + 8;
          int i24 = this.randomGenerator.nextInt(16) + 8;
-         int i25 = this.currentWorld.getHeight(this.field_180294_c.add(i23, 0, i24)).getY() * 2;
+         int i25 = this.currentWorld.getHeight(this.chunkPos.add(i23, 0, i24)).getY() * 2;
          if (i25 > 0) {
             int i26 = this.randomGenerator.nextInt(i25);
-            new WorldGenDeadBush().generate(this.currentWorld, this.randomGenerator, this.field_180294_c.add(i23, i26, i24));
+            new WorldGenDeadBush().generate(this.currentWorld, this.randomGenerator, this.chunkPos.add(i23, i26, i24));
          }
       }
 
       for (int i27 = 0; i27 < this.waterlilyPerChunk; i27++) {
          int i28 = this.randomGenerator.nextInt(16) + 8;
          int i29 = this.randomGenerator.nextInt(16) + 8;
-         int i30 = this.currentWorld.getHeight(this.field_180294_c.add(i28, 0, i29)).getY() * 2;
+         int i30 = this.currentWorld.getHeight(this.chunkPos.add(i28, 0, i29)).getY() * 2;
          if (i30 > 0) {
             int i31 = this.randomGenerator.nextInt(i30);
-            BlockPos blockPos3 = this.field_180294_c.add(i28, i31, i29);
+            BlockPos blockPos3 = this.chunkPos.add(i28, i31, i29);
 
             while (blockPos3.getY() > 0) {
                BlockPos blockPos4 = blockPos3.down();
@@ -206,17 +205,17 @@ public class BiomeDecorator {
          if (this.randomGenerator.nextInt(4) == 0) {
             int i33 = this.randomGenerator.nextInt(16) + 8;
             int i34 = this.randomGenerator.nextInt(16) + 8;
-            BlockPos blockPos5 = this.currentWorld.getHeight(this.field_180294_c.add(i33, 0, i34));
+            BlockPos blockPos5 = this.currentWorld.getHeight(this.chunkPos.add(i33, 0, i34));
             this.mushroomBrownGen.generate(this.currentWorld, this.randomGenerator, blockPos5);
          }
 
          if (this.randomGenerator.nextInt(8) == 0) {
             int i35 = this.randomGenerator.nextInt(16) + 8;
             int i36 = this.randomGenerator.nextInt(16) + 8;
-            int i37 = this.currentWorld.getHeight(this.field_180294_c.add(i35, 0, i36)).getY() * 2;
+            int i37 = this.currentWorld.getHeight(this.chunkPos.add(i35, 0, i36)).getY() * 2;
             if (i37 > 0) {
                int i38 = this.randomGenerator.nextInt(i37);
-               BlockPos blockPos6 = this.field_180294_c.add(i35, i38, i36);
+               BlockPos blockPos6 = this.chunkPos.add(i35, i38, i36);
                this.mushroomRedGen.generate(this.currentWorld, this.randomGenerator, blockPos6);
             }
          }
@@ -225,60 +224,60 @@ public class BiomeDecorator {
       if (this.randomGenerator.nextInt(4) == 0) {
          int i39 = this.randomGenerator.nextInt(16) + 8;
          int i40 = this.randomGenerator.nextInt(16) + 8;
-         int i41 = this.currentWorld.getHeight(this.field_180294_c.add(i39, 0, i40)).getY() * 2;
+         int i41 = this.currentWorld.getHeight(this.chunkPos.add(i39, 0, i40)).getY() * 2;
          if (i41 > 0) {
             int i42 = this.randomGenerator.nextInt(i41);
-            this.mushroomBrownGen.generate(this.currentWorld, this.randomGenerator, this.field_180294_c.add(i39, i42, i40));
+            this.mushroomBrownGen.generate(this.currentWorld, this.randomGenerator, this.chunkPos.add(i39, i42, i40));
          }
       }
 
       if (this.randomGenerator.nextInt(8) == 0) {
          int i43 = this.randomGenerator.nextInt(16) + 8;
          int i44 = this.randomGenerator.nextInt(16) + 8;
-         int i45 = this.currentWorld.getHeight(this.field_180294_c.add(i43, 0, i44)).getY() * 2;
+         int i45 = this.currentWorld.getHeight(this.chunkPos.add(i43, 0, i44)).getY() * 2;
          if (i45 > 0) {
             int i46 = this.randomGenerator.nextInt(i45);
-            this.mushroomRedGen.generate(this.currentWorld, this.randomGenerator, this.field_180294_c.add(i43, i46, i44));
+            this.mushroomRedGen.generate(this.currentWorld, this.randomGenerator, this.chunkPos.add(i43, i46, i44));
          }
       }
 
       for (int i47 = 0; i47 < this.reedsPerChunk; i47++) {
          int i48 = this.randomGenerator.nextInt(16) + 8;
          int i49 = this.randomGenerator.nextInt(16) + 8;
-         int i50 = this.currentWorld.getHeight(this.field_180294_c.add(i48, 0, i49)).getY() * 2;
+         int i50 = this.currentWorld.getHeight(this.chunkPos.add(i48, 0, i49)).getY() * 2;
          if (i50 > 0) {
             int i51 = this.randomGenerator.nextInt(i50);
-            this.reedGen.generate(this.currentWorld, this.randomGenerator, this.field_180294_c.add(i48, i51, i49));
+            this.reedGen.generate(this.currentWorld, this.randomGenerator, this.chunkPos.add(i48, i51, i49));
          }
       }
 
       for (int i52 = 0; i52 < 10; i52++) {
          int i53 = this.randomGenerator.nextInt(16) + 8;
          int i54 = this.randomGenerator.nextInt(16) + 8;
-         int i55 = this.currentWorld.getHeight(this.field_180294_c.add(i53, 0, i54)).getY() * 2;
+         int i55 = this.currentWorld.getHeight(this.chunkPos.add(i53, 0, i54)).getY() * 2;
          if (i55 > 0) {
             int i56 = this.randomGenerator.nextInt(i55);
-            this.reedGen.generate(this.currentWorld, this.randomGenerator, this.field_180294_c.add(i53, i56, i54));
+            this.reedGen.generate(this.currentWorld, this.randomGenerator, this.chunkPos.add(i53, i56, i54));
          }
       }
 
       if (this.randomGenerator.nextInt(32) == 0) {
          int i57 = this.randomGenerator.nextInt(16) + 8;
          int i58 = this.randomGenerator.nextInt(16) + 8;
-         int i59 = this.currentWorld.getHeight(this.field_180294_c.add(i57, 0, i58)).getY() * 2;
+         int i59 = this.currentWorld.getHeight(this.chunkPos.add(i57, 0, i58)).getY() * 2;
          if (i59 > 0) {
             int i60 = this.randomGenerator.nextInt(i59);
-            new WorldGenPumpkin().generate(this.currentWorld, this.randomGenerator, this.field_180294_c.add(i57, i60, i58));
+            new WorldGenPumpkin().generate(this.currentWorld, this.randomGenerator, this.chunkPos.add(i57, i60, i58));
          }
       }
 
       for (int i61 = 0; i61 < this.cactiPerChunk; i61++) {
          int i62 = this.randomGenerator.nextInt(16) + 8;
          int i63 = this.randomGenerator.nextInt(16) + 8;
-         int i64 = this.currentWorld.getHeight(this.field_180294_c.add(i62, 0, i63)).getY() * 2;
+         int i64 = this.currentWorld.getHeight(this.chunkPos.add(i62, 0, i63)).getY() * 2;
          if (i64 > 0) {
             int i65 = this.randomGenerator.nextInt(i64);
-            this.cactusGen.generate(this.currentWorld, this.randomGenerator, this.field_180294_c.add(i62, i65, i63));
+            this.cactusGen.generate(this.currentWorld, this.randomGenerator, this.chunkPos.add(i62, i65, i63));
          }
       }
 
@@ -289,7 +288,7 @@ public class BiomeDecorator {
             int i69 = this.randomGenerator.nextInt(248) + 8;
             if (i69 > 0) {
                int i70 = this.randomGenerator.nextInt(i69);
-               BlockPos blockPos7 = this.field_180294_c.add(i67, i70, i68);
+               BlockPos blockPos7 = this.chunkPos.add(i67, i70, i68);
                new WorldGenLiquids(Blocks.flowing_water).generate(this.currentWorld, this.randomGenerator, blockPos7);
             }
          }
@@ -298,7 +297,7 @@ public class BiomeDecorator {
             int i72 = this.randomGenerator.nextInt(16) + 8;
             int i73 = this.randomGenerator.nextInt(16) + 8;
             int i74 = this.randomGenerator.nextInt(this.randomGenerator.nextInt(this.randomGenerator.nextInt(240) + 8) + 8);
-            BlockPos blockPos8 = this.field_180294_c.add(i72, i74, i73);
+            BlockPos blockPos8 = this.chunkPos.add(i72, i74, i73);
             new WorldGenLiquids(Blocks.flowing_lava).generate(this.currentWorld, this.randomGenerator, blockPos8);
          }
       }
@@ -318,7 +317,7 @@ public class BiomeDecorator {
       }
 
       for (int j = 0; j < blockCount; j++) {
-         BlockPos blockPos = this.field_180294_c
+         BlockPos blockPos = this.chunkPos
             .add(this.randomGenerator.nextInt(16), this.randomGenerator.nextInt(maxHeight - minHeight) + minHeight, this.randomGenerator.nextInt(16));
          generator.generate(this.currentWorld, this.randomGenerator, blockPos);
       }
@@ -326,7 +325,7 @@ public class BiomeDecorator {
 
    public void genStandardOre2(int blockCount, WorldGenerator generator, int centerHeight, int spread) {
       for (int i = 0; i < blockCount; i++) {
-         BlockPos blockPos = this.field_180294_c
+         BlockPos blockPos = this.chunkPos
             .add(
                this.randomGenerator.nextInt(16),
                this.randomGenerator.nextInt(spread) + this.randomGenerator.nextInt(spread) + centerHeight - spread,

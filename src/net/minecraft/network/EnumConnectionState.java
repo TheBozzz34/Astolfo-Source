@@ -240,9 +240,9 @@ public enum EnumConnectionState {
       }
    };
 
-   private static int field_181136_e = -1;
-   private static int field_181137_f = 2;
-   private static final EnumConnectionState[] STATES_BY_ID = new EnumConnectionState[field_181137_f - field_181136_e + 1];
+   private static int MIN_PROTOCOL_ID = -1;
+   private static int MAX_PROTOCOL_ID = 2;
+   private static final EnumConnectionState[] STATES_BY_ID = new EnumConnectionState[MAX_PROTOCOL_ID - MIN_PROTOCOL_ID + 1];
    private static final Map<Class<? extends Packet>, EnumConnectionState> STATES_BY_CLASS = Maps.newHashMap();
    private final int id;
    private final Map<EnumPacketDirection, BiMap<Integer, Class<? extends Packet>>> directionMaps = Maps.newEnumMap(EnumPacketDirection.class);
@@ -282,7 +282,7 @@ public enum EnumConnectionState {
    }
 
    public static EnumConnectionState getById(int stateId) {
-      return stateId >= field_181136_e && stateId <= field_181137_f ? STATES_BY_ID[stateId - field_181136_e] : null;
+      return stateId >= MIN_PROTOCOL_ID && stateId <= MAX_PROTOCOL_ID ? STATES_BY_ID[stateId - MIN_PROTOCOL_ID] : null;
    }
 
    public static EnumConnectionState getFromPacket(Packet packetIn) {
@@ -292,11 +292,11 @@ public enum EnumConnectionState {
    static {
       for (EnumConnectionState enumConnectionState : values()) {
          int i = enumConnectionState.getId();
-         if (i < field_181136_e || i > field_181137_f) {
+         if (i < MIN_PROTOCOL_ID || i > MAX_PROTOCOL_ID) {
             throw new Error("Invalid protocol ID " + Integer.toString(i));
          }
 
-         STATES_BY_ID[i - field_181136_e] = enumConnectionState;
+         STATES_BY_ID[i - MIN_PROTOCOL_ID] = enumConnectionState;
 
          for (EnumPacketDirection enumPacketDirection : enumConnectionState.directionMaps.keySet()) {
             for (Class class2 : enumConnectionState.directionMaps.get(enumPacketDirection).values()) {

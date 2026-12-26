@@ -416,7 +416,7 @@ public class PlayerControllerMP {
       }
    }
 
-   public EntityPlayerSP func_178892_a(World worldIn, StatFileWriter statWriter) {
+   public EntityPlayerSP createClientPlayer(World worldIn, StatFileWriter statWriter) {
       return new EntityPlayerSP(this.mc, worldIn, this.netClientHandler, statWriter);
    }
 

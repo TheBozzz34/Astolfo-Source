@@ -63,8 +63,8 @@ public class ModelIronGolem extends ModelBase {
    ) {
       this.ironGolemHead.rotateAngleY = netHeadYaw / (180.0F / (float)Math.PI);
       this.ironGolemHead.rotateAngleX = headPitch / (180.0F / (float)Math.PI);
-      this.ironGolemLeftLeg.rotateAngleX = -1.5F * this.func_78172_a(limbSwing, 13.0F) * limbSwingAmount;
-      this.ironGolemRightLeg.rotateAngleX = 1.5F * this.func_78172_a(limbSwing, 13.0F) * limbSwingAmount;
+      this.ironGolemLeftLeg.rotateAngleX = -1.5F * this.triangleWave(limbSwing, 13.0F) * limbSwingAmount;
+      this.ironGolemRightLeg.rotateAngleX = 1.5F * this.triangleWave(limbSwing, 13.0F) * limbSwingAmount;
       this.ironGolemLeftLeg.rotateAngleY = 0.0F;
       this.ironGolemRightLeg.rotateAngleY = 0.0F;
    }
@@ -74,21 +74,21 @@ public class ModelIronGolem extends ModelBase {
       EntityIronGolem entityIronGolem = (EntityIronGolem)entitylivingbaseIn;
       int i = entityIronGolem.getAttackTimer();
       if (i > 0) {
-         this.ironGolemRightArm.rotateAngleX = -2.0F + 1.5F * this.func_78172_a(i - partialTickTime, 10.0F);
-         this.ironGolemLeftArm.rotateAngleX = -2.0F + 1.5F * this.func_78172_a(i - partialTickTime, 10.0F);
+         this.ironGolemRightArm.rotateAngleX = -2.0F + 1.5F * this.triangleWave(i - partialTickTime, 10.0F);
+         this.ironGolemLeftArm.rotateAngleX = -2.0F + 1.5F * this.triangleWave(i - partialTickTime, 10.0F);
       } else {
          int j = entityIronGolem.getHoldRoseTick();
          if (j > 0) {
-            this.ironGolemRightArm.rotateAngleX = -0.8F + 0.025F * this.func_78172_a(j, 70.0F);
+            this.ironGolemRightArm.rotateAngleX = -0.8F + 0.025F * this.triangleWave(j, 70.0F);
             this.ironGolemLeftArm.rotateAngleX = 0.0F;
          } else {
-            this.ironGolemRightArm.rotateAngleX = (-0.2F + 1.5F * this.func_78172_a(f, 13.0F)) * g;
-            this.ironGolemLeftArm.rotateAngleX = (-0.2F - 1.5F * this.func_78172_a(f, 13.0F)) * g;
+            this.ironGolemRightArm.rotateAngleX = (-0.2F + 1.5F * this.triangleWave(f, 13.0F)) * g;
+            this.ironGolemLeftArm.rotateAngleX = (-0.2F - 1.5F * this.triangleWave(f, 13.0F)) * g;
          }
       }
    }
 
-   private float func_78172_a(float f, float g) {
+   private float triangleWave(float f, float g) {
       return (Math.abs(f % g - g * 0.5F) - g * 0.25F) / (g * 0.25F);
    }
 }

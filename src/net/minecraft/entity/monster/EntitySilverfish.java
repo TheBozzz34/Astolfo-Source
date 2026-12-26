@@ -80,7 +80,7 @@ public class EntitySilverfish extends EntityMob {
       }
 
       if (source instanceof EntityDamageSource || source == DamageSource.magic) {
-         this.summonSilverfish.func_179462_f();
+         this.summonSilverfish.notifyHurt();
       }
 
       return super.attackEntityFrom(source, amount);
@@ -130,7 +130,7 @@ public class EntitySilverfish extends EntityMob {
    public static class AIHideInStone extends EntityAIWander {
       private final EntitySilverfish silverfish;
       private EnumFacing facing;
-      private boolean field_179484_c;
+      private boolean doMerge;
 
       public AIHideInStone(EntitySilverfish silverfishIn) {
          super(silverfishIn, 1.0, 10);
@@ -154,23 +154,23 @@ public class EntitySilverfish extends EntityMob {
             BlockPos blockPos = new BlockPos(this.silverfish.posX, this.silverfish.posY + 0.5, this.silverfish.posZ).offset(this.facing);
             IBlockState iBlockState = this.silverfish.worldObj.getBlockState(blockPos);
             if (BlockSilverfish.canContainSilverfish(iBlockState)) {
-               this.field_179484_c = true;
+               this.doMerge = true;
                return true;
             }
          }
 
-         this.field_179484_c = false;
+         this.doMerge = false;
          return super.shouldExecute();
       }
 
       @Override
       public boolean continueExecuting() {
-         return this.field_179484_c ? false : super.continueExecuting();
+         return this.doMerge ? false : super.continueExecuting();
       }
 
       @Override
       public void startExecuting() {
-         if (!this.field_179484_c) {
+         if (!this.doMerge) {
             super.startExecuting();
          } else {
             World world = this.silverfish.worldObj;
@@ -189,27 +189,27 @@ public class EntitySilverfish extends EntityMob {
 
    public static class AISummonSilverfish extends EntityAIBase {
       private EntitySilverfish silverfish;
-      private int field_179463_b;
+      private int lookForFriends;
 
       public AISummonSilverfish(EntitySilverfish silverfishIn) {
          this.silverfish = silverfishIn;
       }
 
-      public void func_179462_f() {
-         if (this.field_179463_b == 0) {
-            this.field_179463_b = 20;
+      public void notifyHurt() {
+         if (this.lookForFriends == 0) {
+            this.lookForFriends = 20;
          }
       }
 
       @Override
       public boolean shouldExecute() {
-         return this.field_179463_b > 0;
+         return this.lookForFriends > 0;
       }
 
       @Override
       public void updateTask() {
-         this.field_179463_b--;
-         if (this.field_179463_b <= 0) {
+         this.lookForFriends--;
+         if (this.lookForFriends <= 0) {
             World world = this.silverfish.worldObj;
             Random random = this.silverfish.getRNG();
             BlockPos blockPos = new BlockPos(this.silverfish);

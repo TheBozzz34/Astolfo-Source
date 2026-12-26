@@ -12,11 +12,11 @@ public class NpcMerchant implements IMerchant {
    private InventoryMerchant theMerchantInventory;
    private EntityPlayer customer;
    private MerchantRecipeList recipeList;
-   private IChatComponent field_175548_d;
+   private IChatComponent name;
 
    public NpcMerchant(EntityPlayer entityPlayer, IChatComponent iChatComponent) {
       this.customer = entityPlayer;
-      this.field_175548_d = iChatComponent;
+      this.name = iChatComponent;
       this.theMerchantInventory = new InventoryMerchant(entityPlayer, this);
    }
 
@@ -50,6 +50,6 @@ public class NpcMerchant implements IMerchant {
 
    @Override
    public IChatComponent getDisplayName() {
-      return this.field_175548_d != null ? this.field_175548_d : new ChatComponentTranslation("entity.Villager.name");
+      return this.name != null ? this.name : new ChatComponentTranslation("entity.Villager.name");
    }
 }

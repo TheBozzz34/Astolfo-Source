@@ -30,7 +30,7 @@ public class S00PacketDisconnect implements Packet<INetHandlerLoginClient> {
       handler.handleDisconnect(this);
    }
 
-   public IChatComponent func_149603_c() {
+   public IChatComponent getReason() {
       return this.reason;
    }
 }

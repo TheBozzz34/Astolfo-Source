@@ -16,7 +16,7 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.util.IChatComponent;
 
 public class CommandBanIp extends CommandBase {
-   public static final Pattern field_147211_a = Pattern.compile(
+   public static final Pattern IP_PATTERN = Pattern.compile(
       "^([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])$"
    );
 
@@ -44,7 +44,7 @@ public class CommandBanIp extends CommandBase {
    public void processCommand(ICommandSender sender, String[] args) throws CommandException {
       if (args.length >= 1 && args[0].length() > 1) {
          IChatComponent iChatComponent = args.length >= 2 ? getChatComponentFromNthArg(sender, args, 1) : null;
-         Matcher matcher2 = field_147211_a.matcher(args[0]);
+         Matcher matcher2 = IP_PATTERN.matcher(args[0]);
          if (matcher2.matches()) {
             this.func_147210_a(sender, args[0], iChatComponent == null ? null : iChatComponent.getUnformattedText());
          } else {

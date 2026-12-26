@@ -14,10 +14,10 @@ public class BiomeEndDecorator extends BiomeDecorator {
       if (this.randomGenerator.nextInt(5) == 0) {
          int i = this.randomGenerator.nextInt(16) + 8;
          int j = this.randomGenerator.nextInt(16) + 8;
-         this.spikeGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getTopSolidOrLiquidBlock(this.field_180294_c.add(i, 0, j)));
+         this.spikeGen.generate(this.currentWorld, this.randomGenerator, this.currentWorld.getTopSolidOrLiquidBlock(this.chunkPos.add(i, 0, j)));
       }
 
-      if (this.field_180294_c.getX() == 0 && this.field_180294_c.getZ() == 0) {
+      if (this.chunkPos.getX() == 0 && this.chunkPos.getZ() == 0) {
          EntityDragon entityDragon = new EntityDragon(this.currentWorld);
          entityDragon.setLocationAndAngles(0.0, 128.0, 0.0, this.randomGenerator.nextFloat() * 360.0F, 0.0F);
          this.currentWorld.spawnEntityInWorld(entityDragon);

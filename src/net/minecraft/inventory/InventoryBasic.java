@@ -65,7 +65,7 @@ public class InventoryBasic implements IInventory {
       }
    }
 
-   public ItemStack func_174894_a(ItemStack stack) {
+   public ItemStack addItem(ItemStack stack) {
       ItemStack itemStack = stack.copy();
 
       for (int i = 0; i < this.slotsCount; i++) {

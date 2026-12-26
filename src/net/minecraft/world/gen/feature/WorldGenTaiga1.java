@@ -13,8 +13,8 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 
 public class WorldGenTaiga1 extends WorldGenAbstractTree {
-   private static final IBlockState field_181636_a = Blocks.log.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.SPRUCE);
-   private static final IBlockState field_181637_b = Blocks.leaves
+   private static final IBlockState TRUNK = Blocks.log.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.SPRUCE);
+   private static final IBlockState LEAF = Blocks.leaves
       .getDefaultState()
       .withProperty(BlockOldLeaf.VARIANT, BlockPlanks.EnumType.SPRUCE)
       .withProperty(BlockLeaves.CHECK_DECAY, false);
@@ -45,7 +45,7 @@ public class WorldGenTaiga1 extends WorldGenAbstractTree {
                for (int i3 = position.getZ() - n; i3 <= position.getZ() + n && bl; i3++) {
                   if (m < 0 || m >= 256) {
                      bl = false;
-                  } else if (!this.func_150523_a(worldIn.getBlockState(mutableBlockPos.set(i2, m, i3)).getBlock())) {
+                  } else if (!this.canGrowInto(worldIn.getBlockState(mutableBlockPos.set(i2, m, i3)).getBlock())) {
                      bl = false;
                   }
                }
@@ -58,7 +58,7 @@ public class WorldGenTaiga1 extends WorldGenAbstractTree {
 
          Block block = worldIn.getBlockState(position.down()).getBlock();
          if ((block == Blocks.grass || block == Blocks.dirt) && position.getY() < 256 - i - 1) {
-            this.func_175921_a(worldIn, position.down());
+            this.setDirtAt(worldIn, position.down());
             int i4 = 0;
 
             for (int i5 = position.getY() + i; i5 >= position.getY() + j; i5--) {
@@ -70,7 +70,7 @@ public class WorldGenTaiga1 extends WorldGenAbstractTree {
                      if (Math.abs(i7) != i4 || Math.abs(i9) != i4 || i4 <= 0) {
                         BlockPos blockPos = new BlockPos(i6, i5, i8);
                         if (!worldIn.getBlockState(blockPos).getBlock().isFullBlock()) {
-                           this.setBlockAndNotifyAdequately(worldIn, blockPos, field_181637_b);
+                           this.setBlockAndNotifyAdequately(worldIn, blockPos, LEAF);
                         }
                      }
                   }
@@ -86,7 +86,7 @@ public class WorldGenTaiga1 extends WorldGenAbstractTree {
             for (int i10 = 0; i10 < i - 1; i10++) {
                Block block2 = worldIn.getBlockState(position.up(i10)).getBlock();
                if (block2.getMaterial() == Material.air || block2.getMaterial() == Material.leaves) {
-                  this.setBlockAndNotifyAdequately(worldIn, position.up(i10), field_181636_a);
+                  this.setBlockAndNotifyAdequately(worldIn, position.up(i10), TRUNK);
                }
             }
 

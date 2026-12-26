@@ -39,7 +39,7 @@ public enum EnumChatFormatting {
    private final String controlString;
    private final int colorIndex;
 
-   private static String func_175745_c(String string) {
+   private static String lowercaseAlpha(String string) {
       return string.toLowerCase().replaceAll("[^a-z]", "");
    }
 
@@ -85,10 +85,10 @@ public enum EnumChatFormatting {
    }
 
    public static EnumChatFormatting getValueByName(String friendlyName) {
-      return friendlyName == null ? null : nameMapping.get(func_175745_c(friendlyName));
+      return friendlyName == null ? null : nameMapping.get(lowercaseAlpha(friendlyName));
    }
 
-   public static EnumChatFormatting func_175744_a(int i) {
+   public static EnumChatFormatting fromColorIndex(int i) {
       if (i < 0) {
          return RESET;
       }
@@ -116,7 +116,7 @@ public enum EnumChatFormatting {
 
    static {
       for (EnumChatFormatting enumChatFormatting : values()) {
-         nameMapping.put(func_175745_c(enumChatFormatting.name), enumChatFormatting);
+         nameMapping.put(lowercaseAlpha(enumChatFormatting.name), enumChatFormatting);
       }
    }
 }

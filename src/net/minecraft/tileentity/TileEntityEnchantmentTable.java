@@ -17,13 +17,13 @@ public class TileEntityEnchantmentTable extends TileEntity implements ITickable,
    public int tickCount;
    public float pageFlip;
    public float pageFlipPrev;
-   public float field_145932_k;
-   public float field_145929_l;
+   public float flipT;
+   public float flipA;
    public float bookSpread;
    public float bookSpreadPrev;
    public float bookRotation;
    public float bookRotationPrev;
-   public float field_145924_q;
+   public float tRot;
    private static Random rand = new Random();
    private String customName;
 
@@ -51,17 +51,17 @@ public class TileEntityEnchantmentTable extends TileEntity implements ITickable,
       if (entityPlayer != null) {
          double d = entityPlayer.posX - (this.pos.getX() + 0.5F);
          double e = entityPlayer.posZ - (this.pos.getZ() + 0.5F);
-         this.field_145924_q = (float)MathHelper.atan2(e, d);
+         this.tRot = (float)MathHelper.atan2(e, d);
          this.bookSpread += 0.1F;
          if (this.bookSpread < 0.5F || rand.nextInt(40) == 0) {
-            float f = this.field_145932_k;
+            float f = this.flipT;
 
             do {
-               this.field_145932_k = this.field_145932_k + (rand.nextInt(4) - rand.nextInt(4));
-            } while (f == this.field_145932_k);
+               this.flipT = this.flipT + (rand.nextInt(4) - rand.nextInt(4));
+            } while (f == this.flipT);
          }
       } else {
-         this.field_145924_q += 0.02F;
+         this.tRot += 0.02F;
          this.bookSpread -= 0.1F;
       }
 
@@ -73,15 +73,15 @@ public class TileEntityEnchantmentTable extends TileEntity implements ITickable,
          this.bookRotation += (float) (Math.PI * 2);
       }
 
-      while (this.field_145924_q >= (float) Math.PI) {
-         this.field_145924_q -= (float) (Math.PI * 2);
+      while (this.tRot >= (float) Math.PI) {
+         this.tRot -= (float) (Math.PI * 2);
       }
 
-      while (this.field_145924_q < (float) -Math.PI) {
-         this.field_145924_q += (float) (Math.PI * 2);
+      while (this.tRot < (float) -Math.PI) {
+         this.tRot += (float) (Math.PI * 2);
       }
 
-      float g = this.field_145924_q - this.bookRotation;
+      float g = this.tRot - this.bookRotation;
 
       while (g >= (float) Math.PI) {
          g -= (float) (Math.PI * 2);
@@ -95,11 +95,11 @@ public class TileEntityEnchantmentTable extends TileEntity implements ITickable,
       this.bookSpread = MathHelper.clamp_float(this.bookSpread, 0.0F, 1.0F);
       this.tickCount++;
       this.pageFlipPrev = this.pageFlip;
-      float h = (this.field_145932_k - this.pageFlip) * 0.4F;
+      float h = (this.flipT - this.pageFlip) * 0.4F;
       float f2 = 0.2F;
       h = MathHelper.clamp_float(h, -f2, f2);
-      this.field_145929_l = this.field_145929_l + (h - this.field_145929_l) * 0.9F;
-      this.pageFlip = this.pageFlip + this.field_145929_l;
+      this.flipA = this.flipA + (h - this.flipA) * 0.9F;
+      this.pageFlip = this.pageFlip + this.flipA;
    }
 
    @Override

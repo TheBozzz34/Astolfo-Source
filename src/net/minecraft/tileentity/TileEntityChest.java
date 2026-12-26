@@ -161,7 +161,7 @@ public class TileEntityChest extends TileEntityLockable implements ITickable, II
       this.adjacentChestChecked = false;
    }
 
-   private void func_174910_a(TileEntityChest chestTe, EnumFacing side) {
+   private void setNeighbor(TileEntityChest chestTe, EnumFacing side) {
       if (chestTe.isInvalid()) {
          this.adjacentChestChecked = false;
       } else if (this.adjacentChestChecked) {
@@ -205,7 +205,7 @@ public class TileEntityChest extends TileEntityLockable implements ITickable, II
          TileEntity tileEntity = this.worldObj.getTileEntity(blockPos);
          if (tileEntity instanceof TileEntityChest) {
             TileEntityChest tileEntityChest = (TileEntityChest)tileEntity;
-            tileEntityChest.func_174910_a(this, side.getOpposite());
+            tileEntityChest.setNeighbor(this, side.getOpposite());
             return tileEntityChest;
          }
       }

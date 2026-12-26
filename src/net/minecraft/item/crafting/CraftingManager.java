@@ -455,7 +455,7 @@ public class CraftingManager {
       return null;
    }
 
-   public ItemStack[] func_180303_b(InventoryCrafting inventoryCrafting, World worldIn) {
+   public ItemStack[] getRemainingItems(InventoryCrafting inventoryCrafting, World worldIn) {
       for (IRecipe iRecipe : this.recipes) {
          if (iRecipe.matches(inventoryCrafting, worldIn)) {
             return iRecipe.getRemainingItems(inventoryCrafting);

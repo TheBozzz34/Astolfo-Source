@@ -12,7 +12,7 @@ public class ServerData {
    public long pingToServer;
    public int version = 47;
    public String gameVersion = "1.8.8";
-   public boolean field_78841_f;
+   public boolean pinged;
    public String playerList;
    private ServerData.ServerResourceMode resourceMode = ServerData.ServerResourceMode.PROMPT;
    private String serverIcon;

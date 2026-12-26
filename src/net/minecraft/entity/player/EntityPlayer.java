@@ -549,7 +549,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
       }
 
       this.triggerAchievement(StatList.deathsStat);
-      this.func_175145_a(StatList.timeSinceDeathStat);
+      this.takeStat(StatList.timeSinceDeathStat);
    }
 
    @Override
@@ -569,7 +569,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
       if (entityIn instanceof EntityPlayer) {
          this.triggerAchievement(StatList.playerKillsStat);
          collection.addAll(this.getWorldScoreboard().getObjectivesFromCriteria(IScoreObjectiveCriteria.playerKillCount));
-         collection.addAll(this.func_175137_e(entityIn));
+         collection.addAll(this.giveTeamKillScores(entityIn));
       } else {
          this.triggerAchievement(StatList.mobKillsStat);
       }
@@ -577,18 +577,18 @@ public abstract class EntityPlayer extends EntityLivingBase {
       for (Object object : collection) {
          ScoreObjective scoreObjective = (ScoreObjective)object;
          Score score = this.getWorldScoreboard().getValueFromObjective(this.getName(), scoreObjective);
-         score.func_96648_a();
+         score.incrementScore();
       }
    }
 
-   private Collection<ScoreObjective> func_175137_e(Entity entity) {
+   private Collection<ScoreObjective> giveTeamKillScores(Entity entity) {
       ScorePlayerTeam scorePlayerTeam = this.getWorldScoreboard().getPlayersTeam(this.getName());
       if (scorePlayerTeam != null) {
          int i = scorePlayerTeam.getChatFormat().getColorIndex();
-         if (i >= 0 && i < IScoreObjectiveCriteria.field_178793_i.length) {
-            for (ScoreObjective scoreObjective : this.getWorldScoreboard().getObjectivesFromCriteria(IScoreObjectiveCriteria.field_178793_i[i])) {
+         if (i >= 0 && i < IScoreObjectiveCriteria.KILLED_BY_TEAM.length) {
+            for (ScoreObjective scoreObjective : this.getWorldScoreboard().getObjectivesFromCriteria(IScoreObjectiveCriteria.KILLED_BY_TEAM[i])) {
                Score score = this.getWorldScoreboard().getValueFromObjective(entity.getName(), scoreObjective);
-               score.func_96648_a();
+               score.incrementScore();
             }
          }
       }
@@ -596,8 +596,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
       ScorePlayerTeam scorePlayerTeam2 = this.getWorldScoreboard().getPlayersTeam(entity.getName());
       if (scorePlayerTeam2 != null) {
          int j = scorePlayerTeam2.getChatFormat().getColorIndex();
-         if (j >= 0 && j < IScoreObjectiveCriteria.field_178792_h.length) {
-            return this.getWorldScoreboard().getObjectivesFromCriteria(IScoreObjectiveCriteria.field_178792_h[j]);
+         if (j >= 0 && j < IScoreObjectiveCriteria.TEAM_KILL.length) {
+            return this.getWorldScoreboard().getObjectivesFromCriteria(IScoreObjectiveCriteria.TEAM_KILL[j]);
          }
       }
 
@@ -1149,7 +1149,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
                f = 0.9F;
          }
 
-         this.func_175139_a(enumFacing);
+         this.setRenderOffsetForSleep(enumFacing);
          this.setPosition(bedLocation.getX() + f, bedLocation.getY() + 0.6875F, bedLocation.getZ() + g);
       } else {
          this.setPosition(bedLocation.getX() + 0.5F, bedLocation.getY() + 0.6875F, bedLocation.getZ() + 0.5F);
@@ -1166,7 +1166,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
       return EntityPlayer.EnumStatus.OK;
    }
 
-   private void func_175139_a(EnumFacing enumFacing) {
+   private void setRenderOffsetForSleep(EnumFacing enumFacing) {
       this.renderOffsetX = 0.0F;
       this.renderOffsetZ = 0.0F;
       switch (enumFacing) {
@@ -1286,7 +1286,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
    public void addStat(StatBase stat, int amount) {
    }
 
-   public void func_175145_a(StatBase statBase) {
+   public void takeStat(StatBase statBase) {
    }
 
    @Override
@@ -1426,7 +1426,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
       EntityList.EntityEggInfo entityEggInfo = EntityList.entityEggs.get(EntityList.getEntityID(entityLivingIn));
       if (entityEggInfo != null) {
-         this.triggerAchievement(entityEggInfo.field_151512_d);
+         this.triggerAchievement(entityEggInfo.killEntityStat);
       }
    }
 

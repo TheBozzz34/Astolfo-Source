@@ -5,7 +5,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.ResourceLocation;
 
 public class FlatLayerInfo {
-   private final int field_175902_a;
+   private final int version;
    private IBlockState layerMaterial;
    private int layerCount = 1;
    private int layerMinimumY;
@@ -15,7 +15,7 @@ public class FlatLayerInfo {
    }
 
    public FlatLayerInfo(int i, int height, Block layerMaterialIn) {
-      this.field_175902_a = i;
+      this.version = i;
       this.layerCount = height;
       this.layerMaterial = layerMaterialIn.getDefaultState();
    }
@@ -52,7 +52,7 @@ public class FlatLayerInfo {
    @Override
    public String toString() {
       String string;
-      if (this.field_175902_a >= 3) {
+      if (this.version >= 3) {
          ResourceLocation resourceLocation = Block.blockRegistry.getNameForObject(this.getLayerMaterialBlock());
          string = resourceLocation == null ? "null" : resourceLocation.toString();
          if (this.layerCount > 1) {

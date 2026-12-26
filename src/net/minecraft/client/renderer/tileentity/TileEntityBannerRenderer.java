@@ -57,7 +57,7 @@ public class TileEntityBannerRenderer extends TileEntitySpecialRenderer<TileEnti
       float f2 = blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + (float)l + partialTicks;
       this.bannerModel.bannerSlate.rotateAngleX = (-0.0125F + 0.01F * MathHelper.cos(f2 * (float) Math.PI * 0.02F)) * (float) Math.PI;
       GlStateManager.enableRescaleNormal();
-      ResourceLocation resourceLocation = this.func_178463_a(te);
+      ResourceLocation resourceLocation = this.getBannerResourceLocation(te);
       if (resourceLocation != null) {
          this.bindTexture(resourceLocation);
          GlStateManager.pushMatrix();
@@ -70,7 +70,7 @@ public class TileEntityBannerRenderer extends TileEntitySpecialRenderer<TileEnti
       GlStateManager.popMatrix();
    }
 
-   private ResourceLocation func_178463_a(TileEntityBanner bannerObj) {
+   private ResourceLocation getBannerResourceLocation(TileEntityBanner bannerObj) {
       String string = bannerObj.getPatternResourceLocation();
       if (string.isEmpty()) {
          return null;

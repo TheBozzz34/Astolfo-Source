@@ -103,12 +103,12 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
    private int field_175090_f;
    private int floatingTickCount;
    private boolean field_147366_g;
-   private int field_147378_h;
+   private int keepAliveId;
    private long lastPingTime;
    private long lastSentPingPacket;
    private int chatSpamThresholdCount;
    private int itemDropThreshold;
-   private IntHashMap<Short> field_147372_n = new IntHashMap<>();
+   private IntHashMap<Short> pendingTransactions = new IntHashMap<>();
    private double lastPosX;
    private double lastPosY;
    private double lastPosZ;
@@ -130,8 +130,8 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
       if (this.networkTickCount - this.lastSentPingPacket > 40L) {
          this.lastSentPingPacket = this.networkTickCount;
          this.lastPingTime = this.currentTimeMillis();
-         this.field_147378_h = (int)this.lastPingTime;
-         this.sendPacket(new S00PacketKeepAlive(this.field_147378_h));
+         this.keepAliveId = (int)this.lastPingTime;
+         this.sendPacket(new S00PacketKeepAlive(this.keepAliveId));
       }
 
       this.serverController.theProfiler.endSection();
@@ -177,7 +177,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
       this.playerEntity.setEntityActionState(packetIn.getStrafeSpeed(), packetIn.getForwardSpeed(), packetIn.isJumping(), packetIn.isSneaking());
    }
 
-   private boolean func_183006_b(C03PacketPlayer c03PacketPlayer) {
+   private boolean isMovePlayerPacketInvalid(C03PacketPlayer c03PacketPlayer) {
       return !Doubles.isFinite(c03PacketPlayer.getPositionX())
          || !Doubles.isFinite(c03PacketPlayer.getPositionY())
          || !Doubles.isFinite(c03PacketPlayer.getPositionZ())
@@ -188,7 +188,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
    @Override
    public void processPlayer(C03PacketPlayer packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.playerEntity.getServerForPlayer());
-      if (this.func_183006_b(packetIn)) {
+      if (this.isMovePlayerPacketInvalid(packetIn)) {
          this.kickPlayerFromServer("Invalid move packet received");
       } else {
          WorldServer worldServer = this.serverController.worldServerForDimension(this.playerEntity.dimension);
@@ -793,7 +793,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
             }
             break;
          case REQUEST_STATS:
-            this.playerEntity.getStatFile().func_150876_a(this.playerEntity);
+            this.playerEntity.getStatFile().sendStats(this.playerEntity);
             break;
          case OPEN_INVENTORY_ACHIEVEMENT:
             this.playerEntity.triggerAchievement(AchievementList.openInventory);
@@ -828,7 +828,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
                this.playerEntity.updateHeldItem();
                this.playerEntity.isChangingQuantityOnly = false;
             } else {
-               this.field_147372_n.addKey(this.playerEntity.openContainer.windowId, packetIn.getActionNumber());
+               this.pendingTransactions.addKey(this.playerEntity.openContainer.windowId, packetIn.getActionNumber());
                this.playerEntity.playerNetServerHandler.sendPacket(new S32PacketConfirmTransaction(packetIn.getWindowId(), packetIn.getActionNumber(), false));
                this.playerEntity.openContainer.setCanCraft(this.playerEntity, false);
                ArrayList arrayList2 = Lists.newArrayList();
@@ -901,7 +901,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
    @Override
    public void processConfirmTransaction(C0FPacketConfirmTransaction packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.playerEntity.getServerForPlayer());
-      Short short2 = this.field_147372_n.lookup(this.playerEntity.openContainer.windowId);
+      Short short2 = this.pendingTransactions.lookup(this.playerEntity.openContainer.windowId);
       if (short2 != null
          && packetIn.getUid() == short2
          && this.playerEntity.openContainer.windowId == packetIn.getWindowId()
@@ -942,7 +942,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 
    @Override
    public void processKeepAlive(C00PacketKeepAlive packetIn) {
-      if (packetIn.getKey() == this.field_147378_h) {
+      if (packetIn.getKey() == this.keepAliveId) {
          int i = (int)(this.currentTimeMillis() - this.lastPingTime);
          this.playerEntity.ping = (this.playerEntity.ping * 3 + i) / 4;
       }
@@ -1098,7 +1098,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
                   Slot slot = containerBeacon.getSlot(0);
                   if (slot.getHasStack()) {
                      slot.decrStackSize(1);
-                     IInventory iInventory = containerBeacon.func_180611_e();
+                     IInventory iInventory = containerBeacon.getTileEntity();
                      iInventory.setField(1, j);
                      iInventory.setField(2, k);
                      iInventory.markDirty();

@@ -42,12 +42,12 @@ public class TileEntityCommandBlock extends TileEntity {
       }
 
       @Override
-      public int func_145751_f() {
+      public int getCommandBlockType() {
          return 0;
       }
 
       @Override
-      public void func_145757_a(ByteBuf byteBuf) {
+      public void fillInInfo(ByteBuf byteBuf) {
          byteBuf.writeInt(TileEntityCommandBlock.this.pos.getX());
          byteBuf.writeInt(TileEntityCommandBlock.this.pos.getY());
          byteBuf.writeInt(TileEntityCommandBlock.this.pos.getZ());
@@ -79,7 +79,7 @@ public class TileEntityCommandBlock extends TileEntity {
    }
 
    @Override
-   public boolean func_183000_F() {
+   public boolean onlyOpsCanSetNbt() {
       return true;
    }
 

@@ -79,7 +79,7 @@ public class StructureVillagePieces {
       return arrayList;
    }
 
-   private static int func_75079_a(List<StructureVillagePieces.PieceWeight> list) {
+   private static int updatePieceWeight(List<StructureVillagePieces.PieceWeight> list) {
       boolean bl = false;
       int i = 0;
 
@@ -94,7 +94,7 @@ public class StructureVillagePieces {
       return bl ? i : -1;
    }
 
-   private static StructureVillagePieces.Village func_176065_a(
+   private static StructureVillagePieces.Village findAndCreateComponentFactory(
       StructureVillagePieces.Start startIn,
       StructureVillagePieces.PieceWeight weight,
       List<StructureComponent> list,
@@ -108,32 +108,32 @@ public class StructureVillagePieces {
       Class class2 = weight.villagePieceClass;
       StructureVillagePieces.Village village = null;
       if (class2 == StructureVillagePieces.House4Garden.class) {
-         village = StructureVillagePieces.House4Garden.func_175858_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.House4Garden.createPiece(startIn, list, rand, i, j, k, facing, l);
       } else if (class2 == StructureVillagePieces.Church.class) {
-         village = StructureVillagePieces.Church.func_175854_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.Church.createPiece(startIn, list, rand, i, j, k, facing, l);
       } else if (class2 == StructureVillagePieces.House1.class) {
-         village = StructureVillagePieces.House1.func_175850_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.House1.createPiece(startIn, list, rand, i, j, k, facing, l);
       } else if (class2 == StructureVillagePieces.WoodHut.class) {
-         village = StructureVillagePieces.WoodHut.func_175853_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.WoodHut.createPiece(startIn, list, rand, i, j, k, facing, l);
       } else if (class2 == StructureVillagePieces.Hall.class) {
-         village = StructureVillagePieces.Hall.func_175857_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.Hall.createPiece(startIn, list, rand, i, j, k, facing, l);
       } else if (class2 == StructureVillagePieces.Field1.class) {
-         village = StructureVillagePieces.Field1.func_175851_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.Field1.createPiece(startIn, list, rand, i, j, k, facing, l);
       } else if (class2 == StructureVillagePieces.Field2.class) {
-         village = StructureVillagePieces.Field2.func_175852_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.Field2.createPiece(startIn, list, rand, i, j, k, facing, l);
       } else if (class2 == StructureVillagePieces.House2.class) {
-         village = StructureVillagePieces.House2.func_175855_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.House2.createPiece(startIn, list, rand, i, j, k, facing, l);
       } else if (class2 == StructureVillagePieces.House3.class) {
-         village = StructureVillagePieces.House3.func_175849_a(startIn, list, rand, i, j, k, facing, l);
+         village = StructureVillagePieces.House3.createPiece(startIn, list, rand, i, j, k, facing, l);
       }
 
       return village;
    }
 
-   private static StructureVillagePieces.Village func_176067_c(
+   private static StructureVillagePieces.Village generateComponent(
       StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
    ) {
-      int m = func_75079_a(startIn.structureVillageWeightedPieceList);
+      int m = updatePieceWeight(startIn.structureVillageWeightedPieceList);
       if (m <= 0) {
          return null;
       }
@@ -152,7 +152,7 @@ public class StructureVillagePieces {
                   break;
                }
 
-               StructureVillagePieces.Village village = func_176065_a(startIn, pieceWeight, list, rand, i, j, k, facing, l);
+               StructureVillagePieces.Village village = findAndCreateComponentFactory(startIn, pieceWeight, list, rand, i, j, k, facing, l);
                if (village != null) {
                   pieceWeight.villagePiecesSpawned++;
                   startIn.structVillagePieceWeight = pieceWeight;
@@ -166,11 +166,11 @@ public class StructureVillagePieces {
          }
       }
 
-      StructureBoundingBox structureBoundingBox = StructureVillagePieces.Torch.func_175856_a(startIn, list, rand, i, j, k, facing);
+      StructureBoundingBox structureBoundingBox = StructureVillagePieces.Torch.findPieceBox(startIn, list, rand, i, j, k, facing);
       return structureBoundingBox != null ? new StructureVillagePieces.Torch(startIn, l, rand, structureBoundingBox, facing) : null;
    }
 
-   private static StructureComponent func_176066_d(
+   private static StructureComponent generateAndAddComponent(
       StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
    ) {
       if (l > 50) {
@@ -178,7 +178,7 @@ public class StructureVillagePieces {
       }
 
       if (Math.abs(i - startIn.getBoundingBox().minX) <= 112 && Math.abs(k - startIn.getBoundingBox().minZ) <= 112) {
-         StructureVillagePieces.Village village = func_176067_c(startIn, list, rand, i, j, k, facing, l + 1);
+         StructureVillagePieces.Village village = generateComponent(startIn, list, rand, i, j, k, facing, l + 1);
          if (village != null) {
             int m = (village.boundingBox.minX + village.boundingBox.maxX) / 2;
             int n = (village.boundingBox.minZ + village.boundingBox.maxZ) / 2;
@@ -187,7 +187,7 @@ public class StructureVillagePieces {
             int i4 = i2 > i3 ? i2 : i3;
             if (startIn.getWorldChunkManager().areBiomesViable(m, n, i4 / 2 + 4, MapGenVillage.villageSpawnBiomes)) {
                list.add(village);
-               startIn.field_74932_i.add(village);
+               startIn.pendingHouses.add(village);
                return village;
             }
          }
@@ -198,7 +198,7 @@ public class StructureVillagePieces {
       }
    }
 
-   private static StructureComponent func_176069_e(
+   private static StructureComponent generateAndAddRoadPiece(
       StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
    ) {
       if (l > 3 + startIn.terrainType) {
@@ -206,7 +206,7 @@ public class StructureVillagePieces {
       }
 
       if (Math.abs(i - startIn.getBoundingBox().minX) <= 112 && Math.abs(k - startIn.getBoundingBox().minZ) <= 112) {
-         StructureBoundingBox structureBoundingBox = StructureVillagePieces.Path.func_175848_a(startIn, list, rand, i, j, k, facing);
+         StructureBoundingBox structureBoundingBox = StructureVillagePieces.Path.findPieceBox(startIn, list, rand, i, j, k, facing);
          if (structureBoundingBox != null && structureBoundingBox.minY > 10) {
             StructureVillagePieces.Path path = new StructureVillagePieces.Path(startIn, l, rand, structureBoundingBox, facing);
             int m = (path.boundingBox.minX + path.boundingBox.maxX) / 2;
@@ -216,7 +216,7 @@ public class StructureVillagePieces {
             int i4 = i2 > i3 ? i2 : i3;
             if (startIn.getWorldChunkManager().areBiomesViable(m, n, i4 / 2 + 4, MapGenVillage.villageSpawnBiomes)) {
                list.add(path);
-               startIn.field_74930_j.add(path);
+               startIn.pendingRoads.add(path);
                return path;
             }
          }
@@ -228,7 +228,7 @@ public class StructureVillagePieces {
    }
 
    public static StructureComponent y(StructureVillagePieces.Start start2, List list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l) {
-      return func_176066_d(start2, list, random2, i, j, k, enumFacing, l);
+      return generateAndAddComponent(start2, list, random2, i, j, k, enumFacing, l);
    }
 
    public static class Church extends StructureVillagePieces.Village {
@@ -241,7 +241,7 @@ public class StructureVillagePieces {
          this.boundingBox = structureBoundingBox;
       }
 
-      public static StructureVillagePieces.Church func_175854_a(
+      public static StructureVillagePieces.Church createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 5, 12, 9, facing);
@@ -252,13 +252,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 12 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 12 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 1, 1, 1, 3, 3, 7, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -365,7 +365,7 @@ public class StructureVillagePieces {
       }
 
       @Override
-      public int func_180779_c(int i, int j) {
+      public int chooseProfession(int i, int j) {
          return 2;
       }
    }
@@ -383,10 +383,10 @@ public class StructureVillagePieces {
          super(startIn, i);
          this.coordBaseMode = facing;
          this.boundingBox = structureBoundingBox;
-         this.cropTypeA = this.func_151559_a(rand);
-         this.cropTypeB = this.func_151559_a(rand);
-         this.cropTypeC = this.func_151559_a(rand);
-         this.cropTypeD = this.func_151559_a(rand);
+         this.cropTypeA = this.getRandomCropType(rand);
+         this.cropTypeB = this.getRandomCropType(rand);
+         this.cropTypeC = this.getRandomCropType(rand);
+         this.cropTypeD = this.getRandomCropType(rand);
       }
 
       @Override
@@ -407,7 +407,7 @@ public class StructureVillagePieces {
          this.cropTypeD = Block.getBlockById(tagCompound.getInteger("CD"));
       }
 
-      private Block func_151559_a(Random rand) {
+      private Block getRandomCropType(Random rand) {
          switch (rand.nextInt(5)) {
             case 0:
                return Blocks.carrots;
@@ -418,7 +418,7 @@ public class StructureVillagePieces {
          }
       }
 
-      public static StructureVillagePieces.Field1 func_175851_a(
+      public static StructureVillagePieces.Field1 createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 13, 4, 9, facing);
@@ -429,13 +429,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 4 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 4 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 1, 0, 12, 4, 8, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -488,8 +488,8 @@ public class StructureVillagePieces {
          super(startIn, i);
          this.coordBaseMode = facing;
          this.boundingBox = structureBoundingBox;
-         this.cropTypeA = this.func_151560_a(rand);
-         this.cropTypeB = this.func_151560_a(rand);
+         this.cropTypeA = this.getRandomCropType(rand);
+         this.cropTypeB = this.getRandomCropType(rand);
       }
 
       @Override
@@ -506,7 +506,7 @@ public class StructureVillagePieces {
          this.cropTypeB = Block.getBlockById(tagCompound.getInteger("CB"));
       }
 
-      private Block func_151560_a(Random rand) {
+      private Block getRandomCropType(Random rand) {
          switch (rand.nextInt(5)) {
             case 0:
                return Blocks.carrots;
@@ -517,7 +517,7 @@ public class StructureVillagePieces {
          }
       }
 
-      public static StructureVillagePieces.Field2 func_175852_a(
+      public static StructureVillagePieces.Field2 createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 7, 4, 9, facing);
@@ -528,13 +528,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 4 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 4 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 1, 0, 6, 4, 8, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -574,7 +574,7 @@ public class StructureVillagePieces {
          this.boundingBox = structureBoundingBox;
       }
 
-      public static StructureVillagePieces.Hall func_175857_a(
+      public static StructureVillagePieces.Hall createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 9, 7, 11, facing);
@@ -585,13 +585,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 7 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 7 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 1, 1, 1, 7, 4, 4, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -689,8 +689,8 @@ public class StructureVillagePieces {
       }
 
       @Override
-      public int func_180779_c(int i, int j) {
-         return i == 0 ? 4 : super.func_180779_c(i, j);
+      public int chooseProfession(int i, int j) {
+         return i == 0 ? 4 : super.chooseProfession(i, j);
       }
    }
 
@@ -704,7 +704,7 @@ public class StructureVillagePieces {
          this.boundingBox = structureBoundingBox;
       }
 
-      public static StructureVillagePieces.House1 func_175850_a(
+      public static StructureVillagePieces.House1 createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 9, 9, 6, facing);
@@ -715,13 +715,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 9 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 9 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 1, 1, 1, 7, 5, 4, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -832,7 +832,7 @@ public class StructureVillagePieces {
       }
 
       @Override
-      public int func_180779_c(int i, int j) {
+      public int chooseProfession(int i, int j) {
          return 1;
       }
    }
@@ -868,7 +868,7 @@ public class StructureVillagePieces {
          this.boundingBox = structureBoundingBox;
       }
 
-      public static StructureVillagePieces.House2 func_175855_a(
+      public static StructureVillagePieces.House2 createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 10, 6, 7, facing);
@@ -891,13 +891,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 6 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 6 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 1, 0, 9, 4, 6, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -968,7 +968,7 @@ public class StructureVillagePieces {
       }
 
       @Override
-      public int func_180779_c(int i, int j) {
+      public int chooseProfession(int i, int j) {
          return 3;
       }
    }
@@ -983,7 +983,7 @@ public class StructureVillagePieces {
          this.boundingBox = structureBoundingBox;
       }
 
-      public static StructureVillagePieces.House3 func_175849_a(
+      public static StructureVillagePieces.House3 createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 9, 7, 12, facing);
@@ -994,13 +994,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 7 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 7 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 1, 1, 1, 7, 4, 4, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -1155,7 +1155,7 @@ public class StructureVillagePieces {
          this.isRoofAccessible = tagCompound.getBoolean("Terrace");
       }
 
-      public static StructureVillagePieces.House4Garden func_175858_a(
+      public static StructureVillagePieces.House4Garden createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 5, 6, 5, facing);
@@ -1164,13 +1164,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 6 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 6 - 1, 0);
          }
 
          this.fillWithBlocks(
@@ -1300,7 +1300,7 @@ public class StructureVillagePieces {
          if (bl && rand.nextInt(3) > 0 && this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case NORTH:
-                  StructureVillagePieces.func_176069_e(
+                  StructureVillagePieces.generateAndAddRoadPiece(
                      (StructureVillagePieces.Start)componentIn,
                      listIn,
                      rand,
@@ -1312,7 +1312,7 @@ public class StructureVillagePieces {
                   );
                   break;
                case SOUTH:
-                  StructureVillagePieces.func_176069_e(
+                  StructureVillagePieces.generateAndAddRoadPiece(
                      (StructureVillagePieces.Start)componentIn,
                      listIn,
                      rand,
@@ -1324,7 +1324,7 @@ public class StructureVillagePieces {
                   );
                   break;
                case WEST:
-                  StructureVillagePieces.func_176069_e(
+                  StructureVillagePieces.generateAndAddRoadPiece(
                      (StructureVillagePieces.Start)componentIn,
                      listIn,
                      rand,
@@ -1336,7 +1336,7 @@ public class StructureVillagePieces {
                   );
                   break;
                case EAST:
-                  StructureVillagePieces.func_176069_e(
+                  StructureVillagePieces.generateAndAddRoadPiece(
                      (StructureVillagePieces.Start)componentIn,
                      listIn,
                      rand,
@@ -1352,7 +1352,7 @@ public class StructureVillagePieces {
          if (bl && rand.nextInt(3) > 0 && this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case NORTH:
-                  StructureVillagePieces.func_176069_e(
+                  StructureVillagePieces.generateAndAddRoadPiece(
                      (StructureVillagePieces.Start)componentIn,
                      listIn,
                      rand,
@@ -1364,7 +1364,7 @@ public class StructureVillagePieces {
                   );
                   break;
                case SOUTH:
-                  StructureVillagePieces.func_176069_e(
+                  StructureVillagePieces.generateAndAddRoadPiece(
                      (StructureVillagePieces.Start)componentIn,
                      listIn,
                      rand,
@@ -1376,7 +1376,7 @@ public class StructureVillagePieces {
                   );
                   break;
                case WEST:
-                  StructureVillagePieces.func_176069_e(
+                  StructureVillagePieces.generateAndAddRoadPiece(
                      (StructureVillagePieces.Start)componentIn,
                      listIn,
                      rand,
@@ -1388,7 +1388,7 @@ public class StructureVillagePieces {
                   );
                   break;
                case EAST:
-                  StructureVillagePieces.func_176069_e(
+                  StructureVillagePieces.generateAndAddRoadPiece(
                      (StructureVillagePieces.Start)componentIn,
                      listIn,
                      rand,
@@ -1402,7 +1402,7 @@ public class StructureVillagePieces {
          }
       }
 
-      public static StructureBoundingBox func_175848_a(
+      public static StructureBoundingBox findPieceBox(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing
       ) {
          for (int l = 7 * MathHelper.getRandomIntegerInRange(rand, 3, 5); l >= 7; l -= 7) {
@@ -1417,8 +1417,8 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         IBlockState iBlockState = this.func_175847_a(Blocks.gravel.getDefaultState());
-         IBlockState iBlockState2 = this.func_175847_a(Blocks.cobblestone.getDefaultState());
+         IBlockState iBlockState = this.getBiomeSpecificBlockState(Blocks.gravel.getDefaultState());
+         IBlockState iBlockState2 = this.getBiomeSpecificBlockState(Blocks.cobblestone.getDefaultState());
 
          for (int i = this.boundingBox.minX; i <= this.boundingBox.maxX; i++) {
             for (int j = this.boundingBox.minZ; j <= this.boundingBox.maxZ; j++) {
@@ -1471,8 +1471,8 @@ public class StructureVillagePieces {
       public int terrainType;
       public StructureVillagePieces.PieceWeight structVillagePieceWeight;
       public List<StructureVillagePieces.PieceWeight> structureVillageWeightedPieceList;
-      public List<StructureComponent> field_74932_i = Lists.newArrayList();
-      public List<StructureComponent> field_74930_j = Lists.newArrayList();
+      public List<StructureComponent> pendingHouses = Lists.newArrayList();
+      public List<StructureComponent> pendingRoads = Lists.newArrayList();
 
       public Start() {
       }
@@ -1482,9 +1482,9 @@ public class StructureVillagePieces {
          this.worldChunkMngr = chunkManagerIn;
          this.structureVillageWeightedPieceList = list;
          this.terrainType = l;
-         BiomeGenBase biomeGenBase = chunkManagerIn.getBiomeGenerator(new BlockPos(j, 0, k), BiomeGenBase.field_180279_ad);
+         BiomeGenBase biomeGenBase = chunkManagerIn.getBiomeGenerator(new BlockPos(j, 0, k), BiomeGenBase.DEFAULT);
          this.inDesert = biomeGenBase == BiomeGenBase.desert || biomeGenBase == BiomeGenBase.desertHills;
-         this.func_175846_a(this.inDesert);
+         this.setIsDesertVillage(this.inDesert);
       }
 
       public WorldChunkManager getWorldChunkManager() {
@@ -1502,7 +1502,7 @@ public class StructureVillagePieces {
          this.boundingBox = structureBoundingBox;
       }
 
-      public static StructureBoundingBox func_175856_a(
+      public static StructureBoundingBox findPieceBox(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 3, 4, 2, facing);
@@ -1511,13 +1511,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 4 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 4 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 2, 3, 1, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -1546,7 +1546,7 @@ public class StructureVillagePieces {
    }
 
    public abstract static class Village extends StructureComponent {
-      public int field_143015_k = -1;
+      public int averageGroundLvl = -1;
       private int villagersSpawned;
       private boolean isDesertVillage;
 
@@ -1562,14 +1562,14 @@ public class StructureVillagePieces {
 
       @Override
       public void writeStructureToNBT(NBTTagCompound tagCompound) {
-         tagCompound.setInteger("HPos", this.field_143015_k);
+         tagCompound.setInteger("HPos", this.averageGroundLvl);
          tagCompound.setInteger("VCount", this.villagersSpawned);
          tagCompound.setBoolean("Desert", this.isDesertVillage);
       }
 
       @Override
       public void readStructureFromNBT(NBTTagCompound tagCompound) {
-         this.field_143015_k = tagCompound.getInteger("HPos");
+         this.averageGroundLvl = tagCompound.getInteger("HPos");
          this.villagersSpawned = tagCompound.getInteger("VCount");
          this.isDesertVillage = tagCompound.getBoolean("Desert");
       }
@@ -1716,17 +1716,17 @@ public class StructureVillagePieces {
                EntityVillager entityVillager = new EntityVillager(worldIn);
                entityVillager.setLocationAndAngles(n + 0.5, i2, i3 + 0.5, 0.0F, 0.0F);
                entityVillager.onInitialSpawn(worldIn.getDifficultyForLocation(new BlockPos(entityVillager)), (IEntityLivingData)null);
-               entityVillager.setProfession(this.func_180779_c(m, entityVillager.getProfession()));
+               entityVillager.setProfession(this.chooseProfession(m, entityVillager.getProfession()));
                worldIn.spawnEntityInWorld(entityVillager);
             }
          }
       }
 
-      public int func_180779_c(int i, int j) {
+      public int chooseProfession(int i, int j) {
          return j;
       }
 
-      public IBlockState func_175847_a(IBlockState iBlockState) {
+      public IBlockState getBiomeSpecificBlockState(IBlockState iBlockState) {
          if (this.isDesertVillage) {
             if (iBlockState.getBlock() == Blocks.log || iBlockState.getBlock() == Blocks.log2) {
                return Blocks.sandstone.getDefaultState();
@@ -1758,7 +1758,7 @@ public class StructureVillagePieces {
 
       @Override
       public void setBlockState(World worldIn, IBlockState blockstateIn, int x, int y, int z, StructureBoundingBox boundingboxIn) {
-         IBlockState iBlockState = this.func_175847_a(blockstateIn);
+         IBlockState iBlockState = this.getBiomeSpecificBlockState(blockstateIn);
          super.setBlockState(worldIn, iBlockState, x, y, z, boundingboxIn);
       }
 
@@ -1776,18 +1776,18 @@ public class StructureVillagePieces {
          IBlockState insideBlockState,
          boolean existingOnly
       ) {
-         IBlockState iBlockState = this.func_175847_a(boundaryBlockState);
-         IBlockState iBlockState2 = this.func_175847_a(insideBlockState);
+         IBlockState iBlockState = this.getBiomeSpecificBlockState(boundaryBlockState);
+         IBlockState iBlockState2 = this.getBiomeSpecificBlockState(insideBlockState);
          super.fillWithBlocks(worldIn, boundingboxIn, xMin, yMin, zMin, xMax, yMax, zMax, iBlockState, iBlockState2, existingOnly);
       }
 
       @Override
       public void replaceAirAndLiquidDownwards(World worldIn, IBlockState blockstateIn, int x, int y, int z, StructureBoundingBox boundingboxIn) {
-         IBlockState iBlockState = this.func_175847_a(blockstateIn);
+         IBlockState iBlockState = this.getBiomeSpecificBlockState(blockstateIn);
          super.replaceAirAndLiquidDownwards(worldIn, iBlockState, x, y, z, boundingboxIn);
       }
 
-      public void func_175846_a(boolean bl) {
+      public void setIsDesertVillage(boolean bl) {
          this.isDesertVillage = bl;
       }
    }
@@ -1811,7 +1811,7 @@ public class StructureVillagePieces {
 
       @Override
       public void buildComponent(StructureComponent componentIn, List<StructureComponent> listIn, Random rand) {
-         StructureVillagePieces.func_176069_e(
+         StructureVillagePieces.generateAndAddRoadPiece(
             (StructureVillagePieces.Start)componentIn,
             listIn,
             rand,
@@ -1821,7 +1821,7 @@ public class StructureVillagePieces {
             EnumFacing.WEST,
             this.getComponentType()
          );
-         StructureVillagePieces.func_176069_e(
+         StructureVillagePieces.generateAndAddRoadPiece(
             (StructureVillagePieces.Start)componentIn,
             listIn,
             rand,
@@ -1831,7 +1831,7 @@ public class StructureVillagePieces {
             EnumFacing.EAST,
             this.getComponentType()
          );
-         StructureVillagePieces.func_176069_e(
+         StructureVillagePieces.generateAndAddRoadPiece(
             (StructureVillagePieces.Start)componentIn,
             listIn,
             rand,
@@ -1841,7 +1841,7 @@ public class StructureVillagePieces {
             EnumFacing.NORTH,
             this.getComponentType()
          );
-         StructureVillagePieces.func_176069_e(
+         StructureVillagePieces.generateAndAddRoadPiece(
             (StructureVillagePieces.Start)componentIn,
             listIn,
             rand,
@@ -1855,13 +1855,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 3, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 3, 0);
          }
 
          this.fillWithBlocks(
@@ -1925,7 +1925,7 @@ public class StructureVillagePieces {
          this.isTallHouse = tagCompound.getBoolean("C");
       }
 
-      public static StructureVillagePieces.WoodHut func_175853_a(
+      public static StructureVillagePieces.WoodHut createPiece(
          StructureVillagePieces.Start startIn, List<StructureComponent> list, Random rand, int i, int j, int k, EnumFacing facing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, 0, 0, 0, 4, 6, 5, facing);
@@ -1936,13 +1936,13 @@ public class StructureVillagePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (this.field_143015_k < 0) {
-            this.field_143015_k = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
-            if (this.field_143015_k < 0) {
+         if (this.averageGroundLvl < 0) {
+            this.averageGroundLvl = this.getAverageGroundLevel(worldIn, structureBoundingBoxIn);
+            if (this.averageGroundLvl < 0) {
                return true;
             }
 
-            this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 6 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLvl - this.boundingBox.maxY + 6 - 1, 0);
          }
 
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 1, 1, 1, 3, 5, 4, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);

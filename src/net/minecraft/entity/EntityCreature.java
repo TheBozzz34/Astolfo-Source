@@ -88,7 +88,7 @@ public abstract class EntityCreature extends EntityLiving {
             this.isMovementAITaskSet = true;
          }
 
-         this.func_142017_o(f);
+         this.onLeashDistance(f);
          if (f > 4.0F) {
             this.getNavigator().tryMoveToEntityLiving(entity, 1.0);
          }
@@ -116,6 +116,6 @@ public abstract class EntityCreature extends EntityLiving {
       }
    }
 
-   public void func_142017_o(float f) {
+   public void onLeashDistance(float f) {
    }
 }

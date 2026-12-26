@@ -35,17 +35,17 @@ public class ServersideAttributeMap extends BaseAttributeMap {
    }
 
    @Override
-   public IAttributeInstance func_180376_c(IAttribute attribute) {
+   public IAttributeInstance createInstance(IAttribute attribute) {
       return new ModifiableAttributeInstance(this, attribute);
    }
 
    @Override
-   public void func_180794_a(IAttributeInstance instance) {
+   public void onAttributeModified(IAttributeInstance instance) {
       if (instance.getAttribute().getShouldWatch()) {
          this.attributeInstanceSet.add(instance);
       }
 
-      for (IAttribute iAttribute : this.field_180377_c.get(instance.getAttribute())) {
+      for (IAttribute iAttribute : this.descendantsByParent.get(instance.getAttribute())) {
          ModifiableAttributeInstance modifiableAttributeInstance = this.getAttributeInstance(iAttribute);
          if (modifiableAttributeInstance != null) {
             modifiableAttributeInstance.flagForUpdate();

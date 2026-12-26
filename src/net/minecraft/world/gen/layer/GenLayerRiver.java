@@ -19,11 +19,11 @@ public class GenLayerRiver extends GenLayer {
 
       for (int m = 0; m < areaHeight; m++) {
          for (int n = 0; n < areaWidth; n++) {
-            int i2 = this.func_151630_c(ints[n + 0 + (m + 1) * k]);
-            int i3 = this.func_151630_c(ints[n + 2 + (m + 1) * k]);
-            int i4 = this.func_151630_c(ints[n + 1 + (m + 0) * k]);
-            int i5 = this.func_151630_c(ints[n + 1 + (m + 2) * k]);
-            int i6 = this.func_151630_c(ints[n + 1 + (m + 1) * k]);
+            int i2 = this.riverFilter(ints[n + 0 + (m + 1) * k]);
+            int i3 = this.riverFilter(ints[n + 2 + (m + 1) * k]);
+            int i4 = this.riverFilter(ints[n + 1 + (m + 0) * k]);
+            int i5 = this.riverFilter(ints[n + 1 + (m + 2) * k]);
+            int i6 = this.riverFilter(ints[n + 1 + (m + 1) * k]);
             if (i6 == i2 && i6 == i4 && i6 == i3 && i6 == i5) {
                ints2[n + m * areaWidth] = -1;
             } else {
@@ -35,7 +35,7 @@ public class GenLayerRiver extends GenLayer {
       return ints2;
    }
 
-   private int func_151630_c(int i) {
+   private int riverFilter(int i) {
       return i >= 2 ? 2 + (i & 1) : i;
    }
 }

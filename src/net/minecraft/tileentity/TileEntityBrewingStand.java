@@ -67,7 +67,7 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
       }
 
       if (!this.worldObj.isRemote) {
-         boolean[] booleans = this.func_174902_m();
+         boolean[] booleans = this.createFilledSlotsArray();
          if (!Arrays.equals(booleans, this.filledSlots)) {
             this.filledSlots = booleans;
             IBlockState iBlockState = this.worldObj.getBlockState(this.getPos());
@@ -254,7 +254,7 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
       return index == 3 ? stack.getItem().isPotionIngredient(stack) : stack.getItem() == Items.potionitem || stack.getItem() == Items.glass_bottle;
    }
 
-   public boolean[] func_174902_m() {
+   public boolean[] createFilledSlotsArray() {
       boolean[] booleans = new boolean[3];
 
       for (int i = 0; i < 3; i++) {

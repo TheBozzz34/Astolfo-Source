@@ -10,7 +10,7 @@ import net.minecraft.util.ResourceLocation;
 public class RenderBiped<T extends EntityLiving> extends RenderLiving<T> {
    private static final ResourceLocation DEFAULT_RES_LOC = new ResourceLocation("textures/entity/steve.png");
    public ModelBiped modelBipedMain;
-   public float field_77070_b;
+   public float scale;
 
    public RenderBiped(RenderManager renderManagerIn, ModelBiped modelBipedIn, float shadowSize) {
       this(renderManagerIn, modelBipedIn, shadowSize, 1.0F);
@@ -20,7 +20,7 @@ public class RenderBiped<T extends EntityLiving> extends RenderLiving<T> {
    public RenderBiped(RenderManager renderManagerIn, ModelBiped modelBipedIn, float shadowSize, float g) {
       super(renderManagerIn, modelBipedIn, shadowSize);
       this.modelBipedMain = modelBipedIn;
-      this.field_77070_b = g;
+      this.scale = g;
       this.addLayer(new LayerCustomHead(modelBipedIn.bipedHead));
    }
 

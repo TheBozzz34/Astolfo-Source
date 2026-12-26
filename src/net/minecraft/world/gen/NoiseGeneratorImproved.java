@@ -7,11 +7,11 @@ public class NoiseGeneratorImproved extends NoiseGenerator {
    public double xCoord;
    public double yCoord;
    public double zCoord;
-   private static final double[] field_152381_e = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
-   private static final double[] field_152382_f = new double[]{1.0, 1.0, -1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0};
-   private static final double[] field_152383_g = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
-   private static final double[] field_152384_h = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
-   private static final double[] field_152385_i = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
+   private static final double[] GRAD_X = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
+   private static final double[] GRAD_Y = new double[]{1.0, 1.0, -1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0};
+   private static final double[] GRAD_Z = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
+   private static final double[] GRAD_2X = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
+   private static final double[] GRAD_2Z = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
 
    public NoiseGeneratorImproved() {
       this(new Random());
@@ -40,14 +40,14 @@ public class NoiseGeneratorImproved extends NoiseGenerator {
       return e + d * (d2 - e);
    }
 
-   public final double func_76309_a(int i, double d, double e) {
+   public final double grad2(int i, double d, double e) {
       int j = i & 15;
-      return field_152384_h[j] * d + field_152385_i[j] * e;
+      return GRAD_2X[j] * d + GRAD_2Z[j] * e;
    }
 
    public final double grad(int i, double d, double e, double d2) {
       int j = i & 15;
-      return field_152381_e[j] * d + field_152382_f[j] * e + field_152383_g[j] * d2;
+      return GRAD_X[j] * d + GRAD_Y[j] * e + GRAD_Z[j] * d2;
    }
 
    public void populateNoiseArray(
@@ -98,7 +98,7 @@ public class NoiseGeneratorImproved extends NoiseGenerator {
                j = this.permutations[i] + i6;
                k = this.permutations[i3 + 1] + 0;
                l = this.permutations[k] + i6;
-               d = this.lerp(d4, this.func_76309_a(this.permutations[j], d3, d5), this.grad(this.permutations[l], d3 - 1.0, 0.0, d5));
+               d = this.lerp(d4, this.grad2(this.permutations[j], d3, d5), this.grad(this.permutations[l], d3 - 1.0, 0.0, d5));
                e = this.lerp(
                   d4,
                   this.grad(this.permutations[j + 1], d3, 0.0, d5 - 1.0),

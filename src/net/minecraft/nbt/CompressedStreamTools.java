@@ -92,7 +92,7 @@ public class CompressedStreamTools {
    }
 
    public static NBTTagCompound read(DataInput dataInput, NBTSizeTracker nbtSizeTracker) throws IOException {
-      NBTBase nbtBase = func_152455_a(dataInput, 0, nbtSizeTracker);
+      NBTBase nbtBase = read(dataInput, 0, nbtSizeTracker);
       if (nbtBase instanceof NBTTagCompound) {
          return (NBTTagCompound)nbtBase;
       } else {
@@ -112,7 +112,7 @@ public class CompressedStreamTools {
       }
    }
 
-   private static NBTBase func_152455_a(DataInput dataInput, int i, NBTSizeTracker nbtSizeTracker) throws IOException {
+   private static NBTBase read(DataInput dataInput, int i, NBTSizeTracker nbtSizeTracker) throws IOException {
       byte b = dataInput.readByte();
       if (b == 0) {
          return new NBTTagEnd();

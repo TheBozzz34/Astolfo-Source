@@ -42,7 +42,7 @@ public class Score {
       this.setScorePoints(this.getScorePoints() - amount);
    }
 
-   public void func_96648_a() {
+   public void incrementScore() {
       if (this.theScoreObjective.getCriteria().isReadOnly()) {
          throw new IllegalStateException("Cannot modify read-only score");
       }
@@ -59,7 +59,7 @@ public class Score {
       this.scorePoints = points;
       if (i != points || this.forceUpdate) {
          this.forceUpdate = false;
-         this.getScoreScoreboard().func_96536_a(this);
+         this.getScoreScoreboard().onScoreUpdated(this);
       }
    }
 

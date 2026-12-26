@@ -55,7 +55,7 @@ public class BlockPattern {
    }
 
    public BlockPattern.PatternHelper match(World worldIn, BlockPos pos) {
-      LoadingCache loadingCache = func_181627_a(worldIn, false);
+      LoadingCache loadingCache = createLoadingCache(worldIn, false);
       int i = Math.max(Math.max(this.palmLength, this.thumbLength), this.fingerLength);
 
       for (BlockPos blockPos : BlockPos.getAllInBox(pos, pos.add(i - 1, i - 1, i - 1))) {
@@ -74,7 +74,7 @@ public class BlockPattern {
       return null;
    }
 
-   public static LoadingCache<BlockPos, BlockWorldState> func_181627_a(World world, boolean bl) {
+   public static LoadingCache<BlockPos, BlockWorldState> createLoadingCache(World world, boolean bl) {
       return CacheBuilder.newBuilder().build(new BlockPattern.CacheLoader(world, bl));
    }
 
@@ -95,15 +95,15 @@ public class BlockPattern {
 
    public static class CacheLoader extends com.google.common.cache.CacheLoader<BlockPos, BlockWorldState> {
       private final World world;
-      private final boolean field_181626_b;
+      private final boolean forceLoad;
 
       public CacheLoader(World worldIn, boolean bl) {
          this.world = worldIn;
-         this.field_181626_b = bl;
+         this.forceLoad = bl;
       }
 
       public BlockWorldState load(BlockPos blockPos) throws Exception {
-         return new BlockWorldState(this.world, blockPos, this.field_181626_b);
+         return new BlockWorldState(this.world, blockPos, this.forceLoad);
       }
    }
 
@@ -112,18 +112,18 @@ public class BlockPattern {
       private final EnumFacing finger;
       private final EnumFacing thumb;
       private final LoadingCache<BlockPos, BlockWorldState> lcache;
-      private final int field_181120_e;
-      private final int field_181121_f;
-      private final int field_181122_g;
+      private final int width;
+      private final int height;
+      private final int depth;
 
       public PatternHelper(BlockPos posIn, EnumFacing fingerIn, EnumFacing thumbIn, LoadingCache<BlockPos, BlockWorldState> lcacheIn, int i, int j, int k) {
          this.pos = posIn;
          this.finger = fingerIn;
          this.thumb = thumbIn;
          this.lcache = lcacheIn;
-         this.field_181120_e = i;
-         this.field_181121_f = j;
-         this.field_181122_g = k;
+         this.width = i;
+         this.height = j;
+         this.depth = k;
       }
 
       public BlockPos getPos() {
@@ -138,12 +138,12 @@ public class BlockPattern {
          return this.thumb;
       }
 
-      public int func_181118_d() {
-         return this.field_181120_e;
+      public int getWidth() {
+         return this.width;
       }
 
-      public int func_181119_e() {
-         return this.field_181121_f;
+      public int getHeight() {
+         return this.height;
       }
 
       public BlockWorldState translateOffset(int palmOffset, int thumbOffset, int fingerOffset) {

@@ -43,8 +43,8 @@ public abstract class EntityHanging extends Entity {
          double d = this.hangingPosition.getX() + 0.5;
          double e = this.hangingPosition.getY() + 0.5;
          double d2 = this.hangingPosition.getZ() + 0.5;
-         double d3 = this.func_174858_a(this.getWidthPixels());
-         double d4 = this.func_174858_a(this.getHeightPixels());
+         double d3 = this.offs(this.getWidthPixels());
+         double d4 = this.offs(this.getHeightPixels());
          d -= this.facingDirection.getFrontOffsetX() * 0.46875;
          d2 -= this.facingDirection.getFrontOffsetZ() * 0.46875;
          e += d4;
@@ -70,7 +70,7 @@ public abstract class EntityHanging extends Entity {
       }
    }
 
-   private double func_174858_a(int i) {
+   private double offs(int i) {
       return i % 32 == 0 ? 0.5 : 0.0;
    }
 

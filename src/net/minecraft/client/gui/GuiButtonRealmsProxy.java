@@ -69,7 +69,7 @@ public class GuiButtonRealmsProxy extends GuiButton {
       return this.realmsButton.getYImage(mouseOver);
    }
 
-   public int func_154312_c(boolean bl) {
+   public int getYImage(boolean bl) {
       return super.getHoverState(bl);
    }
 

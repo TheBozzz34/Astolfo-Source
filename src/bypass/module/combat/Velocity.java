@@ -144,7 +144,7 @@ public final class Velocity extends Module {
             if (packetEvent.getPacket() instanceof S27PacketExplosion) {
                S27PacketExplosion s27PacketExplosion = (S27PacketExplosion)packetEvent.getPacket();
                if (this.isStaffCheckEnabled()
-                  && s27PacketExplosion.field_149153_g > 0.2
+                  && s27PacketExplosion.motionY > 0.2
                   && mc.thePlayer.hurtTime == 0
                   && mc.thePlayer.hurtResistantTime == 0
                   && this.nearbyThreat == null
@@ -159,9 +159,9 @@ public final class Velocity extends Module {
                   if (!(Math.abs(this.horizontal.getValue()) > 0.0F) && !(Math.abs(this.vertical.getValue()) > 0.0F)) {
                      packetEvent.cancel();
                   } else {
-                     s27PacketExplosion.field_149152_f = s27PacketExplosion.field_149152_f * (this.horizontal.getValue() / 100.0F);
-                     s27PacketExplosion.field_149153_g = s27PacketExplosion.field_149153_g * (this.vertical.getValue() / 100.0F);
-                     s27PacketExplosion.field_149159_h = s27PacketExplosion.field_149159_h * (this.horizontal.getValue() / 100.0F);
+                     s27PacketExplosion.motionX = s27PacketExplosion.motionX * (this.horizontal.getValue() / 100.0F);
+                     s27PacketExplosion.motionY = s27PacketExplosion.motionY * (this.vertical.getValue() / 100.0F);
+                     s27PacketExplosion.motionZ = s27PacketExplosion.motionZ * (this.horizontal.getValue() / 100.0F);
                   }
                }
             }

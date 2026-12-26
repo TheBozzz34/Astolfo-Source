@@ -33,7 +33,7 @@ public class GuiDisconnected extends GuiScreen {
    private IChatComponent message;
    private List<String> multilineMessage;
    private final GuiScreen parentScreen;
-   private int field_175353_i;
+   private int textHeight;
    private float reconnectSeconds;
    private Stopwatch reconnectTimer;
    private GuiButton reconnectButton;
@@ -59,16 +59,16 @@ public class GuiDisconnected extends GuiScreen {
    public void initGui() {
       this.buttonList.clear();
       this.multilineMessage = this.fontRendererObj.listFormattedStringToWidth(this.message.getFormattedText(), this.width - 50);
-      this.field_175353_i = this.multilineMessage.size() * this.fontRendererObj.FONT_HEIGHT;
+      this.textHeight = this.multilineMessage.size() * this.fontRendererObj.FONT_HEIGHT;
       this.buttonList
-         .add(new GuiButton(0, this.width / 2 - 100, this.height / 2 + this.field_175353_i / 2 + this.fontRendererObj.FONT_HEIGHT, I18n.format("gui.toMenu")));
+         .add(new GuiButton(0, this.width / 2 - 100, this.height / 2 + this.textHeight / 2 + this.fontRendererObj.FONT_HEIGHT, I18n.format("gui.toMenu")));
       this.reconnectButton = new GuiButton(
-         1, this.width / 2 - 100, this.height / 2 + 21 + this.field_175353_i / 2 + this.fontRendererObj.FONT_HEIGHT, String.valueOf(this.reconnectSeconds)
+         1, this.width / 2 - 100, this.height / 2 + 21 + this.textHeight / 2 + this.fontRendererObj.FONT_HEIGHT, String.valueOf(this.reconnectSeconds)
       );
       this.reconnectButton.enabled = false;
       this.buttonList.add(this.reconnectButton);
       GuiButton guiButton = new GuiButton(
-         2, this.width / 2 - 100, this.height / 2 + 42 + this.field_175353_i / 2 + this.fontRendererObj.FONT_HEIGHT, 100, 20, "Reconnect with alt"
+         2, this.width / 2 - 100, this.height / 2 + 42 + this.textHeight / 2 + this.fontRendererObj.FONT_HEIGHT, 100, 20, "Reconnect with alt"
       );
       AlteningScreen.getAlteningApi().setApiKey(AlteningScreen.apiKey);
       if ((AlteningScreen.getAlteningApi().getApiKey().equals("nono") || AlteningScreen.getAlteningApi().getApiKey().isEmpty()) && altSourceMode == 0) {
@@ -81,7 +81,7 @@ public class GuiDisconnected extends GuiScreen {
             this.altSourceButton = new GuiButton(
                3,
                this.width / 2 + 1,
-               this.height / 2 + 42 + this.field_175353_i / 2 + this.fontRendererObj.FONT_HEIGHT,
+               this.height / 2 + 42 + this.textHeight / 2 + this.fontRendererObj.FONT_HEIGHT,
                99,
                20,
                "Alt type: "
@@ -94,7 +94,7 @@ public class GuiDisconnected extends GuiScreen {
          );
       if (GuiIngestServers.showBuyAccounts) {
          this.buttonList
-            .add(new GuiButton(5, this.width / 2 - 100, this.height / 2 + 63 + this.field_175353_i / 2 + this.fontRendererObj.FONT_HEIGHT, "Buy accounts"));
+            .add(new GuiButton(5, this.width / 2 - 100, this.height / 2 + 63 + this.textHeight / 2 + this.fontRendererObj.FONT_HEIGHT, "Buy accounts"));
       }
 
       this.reconnectTimer = new Stopwatch();
@@ -288,9 +288,9 @@ public class GuiDisconnected extends GuiScreen {
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       this.drawDefaultBackground();
       this.drawCenteredString(
-         this.fontRendererObj, this.reason, this.width / 2, this.height / 2 - this.field_175353_i / 2 - this.fontRendererObj.FONT_HEIGHT * 2, 11184810
+         this.fontRendererObj, this.reason, this.width / 2, this.height / 2 - this.textHeight / 2 - this.fontRendererObj.FONT_HEIGHT * 2, 11184810
       );
-      int i = this.height / 2 - this.field_175353_i / 2;
+      int i = this.height / 2 - this.textHeight / 2;
       if (this.multilineMessage != null) {
          for (String string : this.multilineMessage) {
             this.drawCenteredString(this.fontRendererObj, string, this.width / 2, i, 16777215);

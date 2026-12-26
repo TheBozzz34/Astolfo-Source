@@ -33,7 +33,7 @@ public class GuiTextField extends Gui {
    private int enabledColor = 14737632;
    private int disabledColor = 7368816;
    private boolean visible = true;
-   private GuiPageButtonList.GuiResponder field_175210_x;
+   private GuiPageButtonList.GuiResponder guiResponder;
    private Predicate<String> validator = Predicates.alwaysTrue();
    public boolean useCustomAlpha;
    public int customAlpha;
@@ -51,8 +51,8 @@ public class GuiTextField extends Gui {
       this.height = par6Height;
    }
 
-   public void func_175207_a(GuiPageButtonList.GuiResponder guiResponder) {
-      this.field_175210_x = guiResponder;
+   public void setGuiResponder(GuiPageButtonList.GuiResponder guiResponder) {
+      this.guiResponder = guiResponder;
    }
 
    public void updateCursorCounter() {
@@ -111,8 +111,8 @@ public class GuiTextField extends Gui {
       if (this.validator.apply(string2)) {
          this.text = string2;
          this.moveCursorBy(i - this.selectionEnd + l);
-         if (this.field_175210_x != null) {
-            this.field_175210_x.func_175319_a(this.id, this.text);
+         if (this.guiResponder != null) {
+            this.guiResponder.setEntryValue(this.id, this.text);
          }
       }
    }
@@ -150,8 +150,8 @@ public class GuiTextField extends Gui {
                   this.moveCursorBy(i);
                }
 
-               if (this.field_175210_x != null) {
-                  this.field_175210_x.func_175319_a(this.id, this.text);
+               if (this.guiResponder != null) {
+                  this.guiResponder.setEntryValue(this.id, this.text);
                }
             }
          }
@@ -167,10 +167,10 @@ public class GuiTextField extends Gui {
    }
 
    public int getNthWordFromPos(int i, int j) {
-      return this.func_146197_a(i, j, true);
+      return this.getNthWordFromPosWS(i, j, true);
    }
 
-   public int func_146197_a(int i, int j, boolean bl) {
+   public int getNthWordFromPosWS(int i, int j, boolean bl) {
       int k = j;
       boolean bl2 = i < 0;
       int l = Math.abs(i);

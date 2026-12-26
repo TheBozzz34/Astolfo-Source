@@ -57,7 +57,7 @@ public class CommandAchievement extends CommandBase {
                notifyOperators(sender, this, "commands.achievement.give.success.all", entityPlayerMP.getName());
             } else if (bl2) {
                for (Achievement achievement3 : Lists.reverse(AchievementList.achievementList)) {
-                  entityPlayerMP.func_175145_a(achievement3);
+                  entityPlayerMP.takeStat(achievement3);
                }
 
                notifyOperators(sender, this, "commands.achievement.take.success.all", entityPlayerMP.getName());
@@ -115,7 +115,7 @@ public class CommandAchievement extends CommandBase {
 
                   for (Object object3 : arrayList3) {
                      Achievement achievement9 = (Achievement)object3;
-                     entityPlayerMP.func_175145_a(achievement9);
+                     entityPlayerMP.takeStat(achievement9);
                   }
                }
             }
@@ -124,7 +124,7 @@ public class CommandAchievement extends CommandBase {
                entityPlayerMP.triggerAchievement(statBase);
                notifyOperators(sender, this, "commands.achievement.give.success.one", entityPlayerMP.getName(), statBase.createChatComponent());
             } else if (bl2) {
-               entityPlayerMP.func_175145_a(statBase);
+               entityPlayerMP.takeStat(statBase);
                notifyOperators(sender, this, "commands.achievement.take.success.one", statBase.createChatComponent(), entityPlayerMP.getName());
             }
          }

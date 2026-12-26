@@ -18,7 +18,7 @@ public abstract class WorldGenerator {
 
    public abstract boolean generate(World worldIn, Random rand, BlockPos position);
 
-   public void func_175904_e() {
+   public void setDecorationDefaults() {
    }
 
    public void setBlockAndNotifyAdequately(World worldIn, BlockPos pos, IBlockState state) {

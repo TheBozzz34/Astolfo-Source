@@ -15,7 +15,7 @@ public class ModelOcelot extends ModelBase {
    public ModelRenderer ocelotTail2;
    public ModelRenderer ocelotHead;
    public ModelRenderer ocelotBody;
-   public int field_78163_i = 1;
+   public int state = 1;
 
    public ModelOcelot() {
       this.setTextureOffset("head.main", 0, 0);
@@ -91,9 +91,9 @@ public class ModelOcelot extends ModelBase {
    ) {
       this.ocelotHead.rotateAngleX = headPitch / (180.0F / (float)Math.PI);
       this.ocelotHead.rotateAngleY = netHeadYaw / (180.0F / (float)Math.PI);
-      if (this.field_78163_i != 3) {
+      if (this.state != 3) {
          this.ocelotBody.rotateAngleX = (float) (Math.PI / 2);
-         if (this.field_78163_i == 2) {
+         if (this.state == 2) {
             this.ocelotBackLeftLeg.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 1.0F * limbSwingAmount;
             this.ocelotBackRightLeg.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F + 0.3F) * 1.0F * limbSwingAmount;
             this.ocelotFrontLeftLeg.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI + 0.3F) * 1.0F * limbSwingAmount;
@@ -104,7 +104,7 @@ public class ModelOcelot extends ModelBase {
             this.ocelotBackRightLeg.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.0F * limbSwingAmount;
             this.ocelotFrontLeftLeg.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.0F * limbSwingAmount;
             this.ocelotFrontRightLeg.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 1.0F * limbSwingAmount;
-            if (this.field_78163_i == 1) {
+            if (this.state == 1) {
                this.ocelotTail2.rotateAngleX = 1.7278761F + (float) (Math.PI / 4) * MathHelper.cos(limbSwing) * limbSwingAmount;
             } else {
                this.ocelotTail2.rotateAngleX = 1.7278761F + 0.47123894F * MathHelper.cos(limbSwing) * limbSwingAmount;
@@ -137,13 +137,13 @@ public class ModelOcelot extends ModelBase {
          this.ocelotTail2.rotationPointZ += 2.0F;
          this.ocelotTail.rotateAngleX = (float) (Math.PI / 2);
          this.ocelotTail2.rotateAngleX = (float) (Math.PI / 2);
-         this.field_78163_i = 0;
+         this.state = 0;
       } else if (entityOcelot.isSprinting()) {
          this.ocelotTail2.rotationPointY = this.ocelotTail.rotationPointY;
          this.ocelotTail2.rotationPointZ += 2.0F;
          this.ocelotTail.rotateAngleX = (float) (Math.PI / 2);
          this.ocelotTail2.rotateAngleX = (float) (Math.PI / 2);
-         this.field_78163_i = 2;
+         this.state = 2;
       } else if (entityOcelot.isSitting()) {
          this.ocelotBody.rotateAngleX = (float) (Math.PI / 4);
          this.ocelotBody.rotationPointY += -4.0F;
@@ -162,9 +162,9 @@ public class ModelOcelot extends ModelBase {
          this.ocelotBackLeftLeg.rotateAngleX = this.ocelotBackRightLeg.rotateAngleX = (float) (-Math.PI / 2);
          this.ocelotBackLeftLeg.rotationPointY = this.ocelotBackRightLeg.rotationPointY = 21.0F;
          this.ocelotBackLeftLeg.rotationPointZ = this.ocelotBackRightLeg.rotationPointZ = 1.0F;
-         this.field_78163_i = 3;
+         this.state = 3;
       } else {
-         this.field_78163_i = 1;
+         this.state = 1;
       }
    }
 }

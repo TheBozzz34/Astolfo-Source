@@ -10,8 +10,8 @@ import net.minecraft.world.World;
 
 public abstract class EntityAgeable extends EntityCreature {
    public int growingAge;
-   public int field_175502_b;
-   public int field_175503_c;
+   public int forcedAge;
+   public int forcedAgeTimer;
    private float ageWidth = -1.0F;
    private float ageHeight;
 
@@ -63,7 +63,7 @@ public abstract class EntityAgeable extends EntityCreature {
       return this.worldObj.isRemote ? this.dataWatcher.getWatchableObjectByte(12) : this.growingAge;
    }
 
-   public void func_175501_a(int i, boolean bl) {
+   public void ageUp(int i, boolean bl) {
       int j = this.getGrowingAge();
       int k = j;
       j += i * 20;
@@ -77,19 +77,19 @@ public abstract class EntityAgeable extends EntityCreature {
       int l = j - k;
       this.setGrowingAge(j);
       if (bl) {
-         this.field_175502_b += l;
-         if (this.field_175503_c == 0) {
-            this.field_175503_c = 40;
+         this.forcedAge += l;
+         if (this.forcedAgeTimer == 0) {
+            this.forcedAgeTimer = 40;
          }
       }
 
       if (this.getGrowingAge() == 0) {
-         this.setGrowingAge(this.field_175502_b);
+         this.setGrowingAge(this.forcedAge);
       }
    }
 
    public void addGrowth(int growth) {
-      this.func_175501_a(growth, false);
+      this.ageUp(growth, false);
    }
 
    public void setGrowingAge(int age) {
@@ -102,22 +102,22 @@ public abstract class EntityAgeable extends EntityCreature {
    public void writeEntityToNBT(NBTTagCompound tagCompound) {
       super.writeEntityToNBT(tagCompound);
       tagCompound.setInteger("Age", this.getGrowingAge());
-      tagCompound.setInteger("ForcedAge", this.field_175502_b);
+      tagCompound.setInteger("ForcedAge", this.forcedAge);
    }
 
    @Override
    public void readEntityFromNBT(NBTTagCompound tagCompund) {
       super.readEntityFromNBT(tagCompund);
       this.setGrowingAge(tagCompund.getInteger("Age"));
-      this.field_175502_b = tagCompund.getInteger("ForcedAge");
+      this.forcedAge = tagCompund.getInteger("ForcedAge");
    }
 
    @Override
    public void onLivingUpdate() {
       super.onLivingUpdate();
       if (this.worldObj.isRemote) {
-         if (this.field_175503_c > 0) {
-            if (this.field_175503_c % 4 == 0) {
+         if (this.forcedAgeTimer > 0) {
+            if (this.forcedAgeTimer % 4 == 0) {
                this.worldObj
                   .spawnParticle(
                      EnumParticleTypes.VILLAGER_HAPPY,
@@ -130,7 +130,7 @@ public abstract class EntityAgeable extends EntityCreature {
                   );
             }
 
-            this.field_175503_c--;
+            this.forcedAgeTimer--;
          }
 
          this.setScaleForAge(this.isChild());

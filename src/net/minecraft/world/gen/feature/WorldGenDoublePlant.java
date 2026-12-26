@@ -7,10 +7,10 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 
 public class WorldGenDoublePlant extends WorldGenerator {
-   private BlockDoublePlant.EnumPlantType field_150549_a;
+   private BlockDoublePlant.EnumPlantType plantType;
 
    public void setPlantType(BlockDoublePlant.EnumPlantType enumPlantType) {
-      this.field_150549_a = enumPlantType;
+      this.plantType = enumPlantType;
    }
 
    @Override
@@ -20,7 +20,7 @@ public class WorldGenDoublePlant extends WorldGenerator {
       for (int i = 0; i < 64; i++) {
          BlockPos blockPos = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
          if (worldIn.isAirBlock(blockPos) && (!worldIn.provider.getHasNoSky() || blockPos.getY() < 254) && Blocks.double_plant.canPlaceBlockAt(worldIn, blockPos)) {
-            Blocks.double_plant.placeAt(worldIn, blockPos, this.field_150549_a, 2);
+            Blocks.double_plant.placeAt(worldIn, blockPos, this.plantType, 2);
             bl = true;
          }
       }

@@ -1,17 +1,17 @@
 package net.minecraft.world.gen.layer;
 
 public class GenLayerEdge extends GenLayer {
-   private final GenLayerEdge.Mode field_151627_c;
+   private final GenLayerEdge.Mode mode;
 
    public GenLayerEdge(long l, GenLayer genLayer, GenLayerEdge.Mode mode) {
       super(l);
       this.parent = genLayer;
-      this.field_151627_c = mode;
+      this.mode = mode;
    }
 
    @Override
    public int[] getInts(int areaX, int areaY, int areaWidth, int areaHeight) {
-      switch (this.field_151627_c) {
+      switch (this.mode) {
          case COOL_WARM:
          default:
             return this.getIntsCoolWarm(areaX, areaY, areaWidth, areaHeight);

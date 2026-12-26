@@ -15,7 +15,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class LanServerDetector {
-   private static final AtomicInteger field_148551_a = new AtomicInteger(0);
+   private static final AtomicInteger ATOMIC_COUNTER = new AtomicInteger(0);
    private static final Logger logger = LogManager.getLogger();
 
    public static class LanServer {
@@ -58,7 +58,7 @@ public class LanServerDetector {
          return Collections.unmodifiableList(this.listOfLanServers);
       }
 
-      public synchronized void func_77551_a(String string, InetAddress inetAddress) {
+      public synchronized void addServer(String string, InetAddress inetAddress) {
          String string2 = ThreadLanServerPing.getMotdFromPingResponse(string);
          String string3 = ThreadLanServerPing.getAdFromPingResponse(string);
          if (string3 != null) {
@@ -87,7 +87,7 @@ public class LanServerDetector {
       private final MulticastSocket socket;
 
       public ThreadLanServerFind(LanServerDetector.LanServerList lanServerList) throws IOException {
-         super("LanServerDetector #" + LanServerDetector.field_148551_a.incrementAndGet());
+         super("LanServerDetector #" + LanServerDetector.ATOMIC_COUNTER.incrementAndGet());
          this.localServerList = lanServerList;
          this.setDaemon(true);
          this.socket = new MulticastSocket(4445);
@@ -114,7 +114,7 @@ public class LanServerDetector {
 
             String string = new String(datagramPacket.getData(), datagramPacket.getOffset(), datagramPacket.getLength());
             LanServerDetector.logger.debug(datagramPacket.getAddress() + ": " + string);
-            this.localServerList.func_77551_a(string, datagramPacket.getAddress());
+            this.localServerList.addServer(string, datagramPacket.getAddress());
          }
 
          try {

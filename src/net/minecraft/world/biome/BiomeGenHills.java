@@ -15,23 +15,23 @@ public class BiomeGenHills extends BiomeGenBase {
    private WorldGenerator theWorldGenerator = new WorldGenMinable(
       Blocks.monster_egg.getDefaultState().withProperty(BlockSilverfish.VARIANT, BlockSilverfish.EnumType.STONE), 9
    );
-   private WorldGenTaiga2 field_150634_aD = new WorldGenTaiga2(false);
+   private WorldGenTaiga2 spruceGenerator = new WorldGenTaiga2(false);
    private int field_150635_aE = 0;
    private int field_150636_aF = 1;
    private int field_150637_aG = 2;
-   private int field_150638_aH = this.field_150635_aE;
+   private int type = this.field_150635_aE;
 
    public BiomeGenHills(int id, boolean bl) {
       super(id);
       if (bl) {
          this.theBiomeDecorator.treesPerChunk = 3;
-         this.field_150638_aH = this.field_150636_aF;
+         this.type = this.field_150636_aF;
       }
    }
 
    @Override
    public WorldGenAbstractTree genBigTreeChance(Random rand) {
-      return rand.nextInt(3) > 0 ? this.field_150634_aD : super.genBigTreeChance(rand);
+      return rand.nextInt(3) > 0 ? this.spruceGenerator : super.genBigTreeChance(rand);
    }
 
    @Override
@@ -61,10 +61,10 @@ public class BiomeGenHills extends BiomeGenBase {
    public void genTerrainBlocks(World worldIn, Random rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
       this.topBlock = Blocks.grass.getDefaultState();
       this.fillerBlock = Blocks.dirt.getDefaultState();
-      if ((noiseVal < -1.0 || noiseVal > 2.0) && this.field_150638_aH == this.field_150637_aG) {
+      if ((noiseVal < -1.0 || noiseVal > 2.0) && this.type == this.field_150637_aG) {
          this.topBlock = Blocks.gravel.getDefaultState();
          this.fillerBlock = Blocks.gravel.getDefaultState();
-      } else if (noiseVal > 1.0 && this.field_150638_aH != this.field_150636_aF) {
+      } else if (noiseVal > 1.0 && this.type != this.field_150636_aF) {
          this.topBlock = Blocks.stone.getDefaultState();
          this.fillerBlock = Blocks.stone.getDefaultState();
       }
@@ -73,7 +73,7 @@ public class BiomeGenHills extends BiomeGenBase {
    }
 
    private BiomeGenHills mutateHills(BiomeGenBase biomeGenBase) {
-      this.field_150638_aH = this.field_150637_aG;
+      this.type = this.field_150637_aG;
       this.func_150557_a(biomeGenBase.color, true);
       this.setBiomeName(biomeGenBase.biomeName + " M");
       this.setHeight(new BiomeGenBase.Height(biomeGenBase.minHeight, biomeGenBase.maxHeight));

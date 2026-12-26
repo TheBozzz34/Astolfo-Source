@@ -7,35 +7,35 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 
 public class JsonException extends IOException {
-   private final List<JsonException.Entry> field_151383_a = Lists.newArrayList();
+   private final List<JsonException.Entry> entries = Lists.newArrayList();
    private final String exceptionMessage;
 
    public JsonException(String message) {
-      this.field_151383_a.add(new JsonException.Entry());
+      this.entries.add(new JsonException.Entry());
       this.exceptionMessage = message;
    }
 
    public JsonException(String message, Throwable cause) {
       super(cause);
-      this.field_151383_a.add(new JsonException.Entry());
+      this.entries.add(new JsonException.Entry());
       this.exceptionMessage = message;
    }
 
-   public void func_151380_a(String string) {
-      this.field_151383_a.get(0).func_151373_a(string);
+   public void prependJsonKey(String string) {
+      this.entries.get(0).addJsonKey(string);
    }
 
-   public void func_151381_b(String string) {
-      this.field_151383_a.get(0).field_151376_a = string;
-      this.field_151383_a.add(0, new JsonException.Entry());
+   public void setFilenameAndFlush(String string) {
+      this.entries.get(0).filename = string;
+      this.entries.add(0, new JsonException.Entry());
    }
 
    @Override
    public String getMessage() {
-      return "Invalid " + this.field_151383_a.get(this.field_151383_a.size() - 1).toString() + ": " + this.exceptionMessage;
+      return "Invalid " + this.entries.get(this.entries.size() - 1).toString() + ": " + this.exceptionMessage;
    }
 
-   public static JsonException func_151379_a(Exception exception) {
+   public static JsonException forException(Exception exception) {
       if (exception instanceof JsonException) {
          return (JsonException)exception;
       }
@@ -49,25 +49,25 @@ public class JsonException extends IOException {
    }
 
    public static class Entry {
-      private String field_151376_a = null;
-      private final List<String> field_151375_b = Lists.newArrayList();
+      private String filename = null;
+      private final List<String> jsonKeys = Lists.newArrayList();
 
       public Entry() {
       }
 
-      private void func_151373_a(String string) {
-         this.field_151375_b.add(0, string);
+      private void addJsonKey(String string) {
+         this.jsonKeys.add(0, string);
       }
 
-      public String func_151372_b() {
-         return StringUtils.join(this.field_151375_b, "->");
+      public String getJsonKeys() {
+         return StringUtils.join(this.jsonKeys, "->");
       }
 
       @Override
       public String toString() {
-         return this.field_151376_a != null
-            ? (!this.field_151375_b.isEmpty() ? this.field_151376_a + " " + this.func_151372_b() : this.field_151376_a)
-            : (!this.field_151375_b.isEmpty() ? "(Unknown file) " + this.func_151372_b() : "(Unknown file)");
+         return this.filename != null
+            ? (!this.jsonKeys.isEmpty() ? this.filename + " " + this.getJsonKeys() : this.filename)
+            : (!this.jsonKeys.isEmpty() ? "(Unknown file) " + this.getJsonKeys() : "(Unknown file)");
       }
    }
 }

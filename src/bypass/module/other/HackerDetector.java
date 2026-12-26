@@ -109,8 +109,8 @@ public final class HackerDetector extends Module {
                         double d3 = d / 32.0;
                         double d4 = e / 32.0;
                         double d5 = d2 / 32.0;
-                        float f = s14PacketEntity.func_149066_f() * 360 / 256.0F;
-                        float g = s14PacketEntity.func_149063_g() * 360 / 256.0F;
+                        float f = s14PacketEntity.getYaw() * 360 / 256.0F;
+                        float g = s14PacketEntity.getPitch() * 360 / 256.0F;
                         if (movementCheck.handleMovement(d3, d4, d5, f, g, s14PacketEntity.getOnGround(), entityPlayer) >= movementCheck.getMaxViolations()) {
                            toasts.warningMessage("Hacker Detector", entity.getName() + " has been detected for " + movementCheck.getName());
                            if (this.autoEnemy.getValue()) {
@@ -133,8 +133,8 @@ public final class HackerDetector extends Module {
 
          if (packetEvent.getPacket() instanceof S1CPacketEntityMetadata) {
             S1CPacketEntityMetadata s1CPacketEntityMetadata = (S1CPacketEntityMetadata)packetEvent.getPacket();
-            if (s1CPacketEntityMetadata.func_149376_c() != null) {
-               for (DataWatcher.WatchableObject watchableObject : s1CPacketEntityMetadata.func_149376_c()) {
+            if (s1CPacketEntityMetadata.getDataManagerEntries() != null) {
+               for (DataWatcher.WatchableObject watchableObject : s1CPacketEntityMetadata.getDataManagerEntries()) {
                   if (watchableObject.getDataValueId() == 6 && watchableObject.getObject() instanceof Number) {
                      Number number = (Number)watchableObject.getObject();
                      if (number.floatValue() <= 0.0F) {

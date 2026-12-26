@@ -166,7 +166,7 @@ public class ContainerEnchantment extends Container {
 
                for (int m = 0; m < 3; m++) {
                   if (this.enchantLevels[m] > 0) {
-                     List list = this.func_178148_a(itemStack, m, this.enchantLevels[m]);
+                     List list = this.getEnchantmentList(itemStack, m, this.enchantLevels[m]);
                      if (list != null && !list.isEmpty()) {
                         EnchantmentData enchantmentData = (EnchantmentData)list.get(this.rand.nextInt(list.size()));
                         this.enchantmentIds[m] = enchantmentData.enchantmentobj.effectId | enchantmentData.enchantmentLevel << 8;
@@ -198,7 +198,7 @@ public class ContainerEnchantment extends Container {
          && itemStack != null
          && (playerIn.experienceLevel >= i && playerIn.experienceLevel >= this.enchantLevels[id] || playerIn.capabilities.isCreativeMode)) {
          if (!this.worldPointer.isRemote) {
-            List list = this.func_178148_a(itemStack, id, this.enchantLevels[id]);
+            List list = this.getEnchantmentList(itemStack, id, this.enchantLevels[id]);
             boolean bl = itemStack.getItem() == Items.book;
             if (list != null) {
                playerIn.removeExperienceLevel(i);
@@ -235,7 +235,7 @@ public class ContainerEnchantment extends Container {
       }
    }
 
-   private List<EnchantmentData> func_178148_a(ItemStack stack, int i, int j) {
+   private List<EnchantmentData> getEnchantmentList(ItemStack stack, int i, int j) {
       this.rand.setSeed(this.xpSeed + i);
       List list = EnchantmentHelper.buildEnchantmentList(this.rand, stack, j);
       if (stack.getItem() == Items.book && list != null && list.size() > 1) {

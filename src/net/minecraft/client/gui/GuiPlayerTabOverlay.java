@@ -24,7 +24,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.WorldSettings;
 
 public class GuiPlayerTabOverlay extends Gui {
-   public static final Ordering<NetworkPlayerInfo> field_175252_a = Ordering.from(new GuiPlayerTabOverlay.PlayerComparator());
+   public static final Ordering<NetworkPlayerInfo> ENTRY_ORDERING = Ordering.from(new GuiPlayerTabOverlay.PlayerComparator());
    private final Minecraft mc;
    private final GuiIngame guiIngame;
    private IChatComponent footer;
@@ -54,7 +54,7 @@ public class GuiPlayerTabOverlay extends Gui {
    public void renderPlayerlist(int width, Scoreboard scoreboardIn, ScoreObjective scoreObjectiveIn) {
       try {
          NetHandlerPlayClient netHandlerPlayClient = this.mc.thePlayer.sendQueue;
-         List list = field_175252_a.sortedCopy(netHandlerPlayClient.getPlayerInfoMap());
+         List list = ENTRY_ORDERING.sortedCopy(netHandlerPlayClient.getPlayerInfoMap());
          int i = 0;
          int j = 0;
 
@@ -247,28 +247,28 @@ public class GuiPlayerTabOverlay extends Gui {
       int l = scoreObjective.getScoreboard().getValueFromObjective(string, scoreObjective).getScorePoints();
       if (scoreObjective.getRenderType() == IScoreObjectiveCriteria.EnumRenderType.HEARTS) {
          this.mc.getTextureManager().bindTexture(icons);
-         if (this.lastTimeOpened == networkPlayerInfo.func_178855_p()) {
-            if (l < networkPlayerInfo.func_178835_l()) {
-               networkPlayerInfo.func_178846_a(Minecraft.getSystemTime());
-               networkPlayerInfo.func_178844_b(this.guiIngame.getUpdateCounter() + 20);
-            } else if (l > networkPlayerInfo.func_178835_l()) {
-               networkPlayerInfo.func_178846_a(Minecraft.getSystemTime());
-               networkPlayerInfo.func_178844_b(this.guiIngame.getUpdateCounter() + 10);
+         if (this.lastTimeOpened == networkPlayerInfo.getRenderVisibilityId()) {
+            if (l < networkPlayerInfo.getLastHealth()) {
+               networkPlayerInfo.setLastHealthTime(Minecraft.getSystemTime());
+               networkPlayerInfo.setHealthBlinkTime(this.guiIngame.getUpdateCounter() + 20);
+            } else if (l > networkPlayerInfo.getLastHealth()) {
+               networkPlayerInfo.setLastHealthTime(Minecraft.getSystemTime());
+               networkPlayerInfo.setHealthBlinkTime(this.guiIngame.getUpdateCounter() + 10);
             }
          }
 
-         if (Minecraft.getSystemTime() - networkPlayerInfo.func_178847_n() > 1000L || this.lastTimeOpened != networkPlayerInfo.func_178855_p()) {
-            networkPlayerInfo.func_178836_b(l);
-            networkPlayerInfo.func_178857_c(l);
-            networkPlayerInfo.func_178846_a(Minecraft.getSystemTime());
+         if (Minecraft.getSystemTime() - networkPlayerInfo.getLastHealthTime() > 1000L || this.lastTimeOpened != networkPlayerInfo.getRenderVisibilityId()) {
+            networkPlayerInfo.setLastHealth(l);
+            networkPlayerInfo.setDisplayHealth(l);
+            networkPlayerInfo.setLastHealthTime(Minecraft.getSystemTime());
          }
 
-         networkPlayerInfo.func_178843_c(this.lastTimeOpened);
-         networkPlayerInfo.func_178836_b(l);
-         int m = MathHelper.ceiling_float_int(Math.max(l, networkPlayerInfo.func_178860_m()) / 2.0F);
-         int n = Math.max(MathHelper.ceiling_float_int(l / 2), Math.max(MathHelper.ceiling_float_int(networkPlayerInfo.func_178860_m() / 2), 10));
-         boolean bl = networkPlayerInfo.func_178858_o() > this.guiIngame.getUpdateCounter()
-            && (networkPlayerInfo.func_178858_o() - this.guiIngame.getUpdateCounter()) / 3L % 2L == 1L;
+         networkPlayerInfo.setRenderVisibilityId(this.lastTimeOpened);
+         networkPlayerInfo.setLastHealth(l);
+         int m = MathHelper.ceiling_float_int(Math.max(l, networkPlayerInfo.getDisplayHealth()) / 2.0F);
+         int n = Math.max(MathHelper.ceiling_float_int(l / 2), Math.max(MathHelper.ceiling_float_int(networkPlayerInfo.getDisplayHealth() / 2), 10));
+         boolean bl = networkPlayerInfo.getHealthBlinkTime() > this.guiIngame.getUpdateCounter()
+            && (networkPlayerInfo.getHealthBlinkTime() - this.guiIngame.getUpdateCounter()) / 3L % 2L == 1L;
          if (m > 0) {
             float f = Math.min((float)(k - j - 4) / n, 9.0F);
             if (f > 3.0F) {
@@ -279,11 +279,11 @@ public class GuiPlayerTabOverlay extends Gui {
                for (int i3 = 0; i3 < m; i3++) {
                   this.drawTexturedModalRect(j + i3 * f, i, bl ? 25 : 16, 0, 9, 9);
                   if (bl) {
-                     if (i3 * 2 + 1 < networkPlayerInfo.func_178860_m()) {
+                     if (i3 * 2 + 1 < networkPlayerInfo.getDisplayHealth()) {
                         this.drawTexturedModalRect(j + i3 * f, i, 70, 0, 9, 9);
                      }
 
-                     if (i3 * 2 + 1 == networkPlayerInfo.func_178860_m()) {
+                     if (i3 * 2 + 1 == networkPlayerInfo.getDisplayHealth()) {
                         this.drawTexturedModalRect(j + i3 * f, i, 79, 0, 9, 9);
                      }
                   }

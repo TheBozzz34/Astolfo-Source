@@ -76,7 +76,7 @@ public abstract class BlockRailBase extends Block {
    @Override
    public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
       if (!worldIn.isRemote) {
-         state = this.func_176564_a(worldIn, pos, state, true);
+         state = this.updateDir(worldIn, pos, state, true);
          if (this.isPowered) {
             this.onNeighborBlockChange(worldIn, pos, state, this);
          }
@@ -114,10 +114,10 @@ public abstract class BlockRailBase extends Block {
    public void onNeighborChangedInternal(World worldIn, BlockPos pos, IBlockState state, Block neighborBlock) {
    }
 
-   public IBlockState func_176564_a(World worldIn, BlockPos blockPos, IBlockState iBlockState, boolean bl) {
+   public IBlockState updateDir(World worldIn, BlockPos blockPos, IBlockState iBlockState, boolean bl) {
       return worldIn.isRemote
          ? iBlockState
-         : new BlockRailBase.Rail(worldIn, blockPos, iBlockState).func_180364_a(worldIn.isBlockPowered(blockPos), bl).getBlockState();
+         : new BlockRailBase.Rail(worldIn, blockPos, iBlockState).place(worldIn.isBlockPowered(blockPos), bl).getBlockState();
    }
 
    @Override
@@ -205,7 +205,7 @@ public abstract class BlockRailBase extends Block {
       private final BlockRailBase block;
       private IBlockState state;
       private final boolean isPowered;
-      private final List<BlockPos> field_150657_g = Lists.newArrayList();
+      private final List<BlockPos> connectedRails = Lists.newArrayList();
 
       public Rail(World worldIn, BlockPos pos, IBlockState state) {
          this.world = worldIn;
@@ -214,61 +214,61 @@ public abstract class BlockRailBase extends Block {
          this.block = (BlockRailBase)state.getBlock();
          BlockRailBase.EnumRailDirection enumRailDirection = state.getValue(BlockRailBase.this.getShapeProperty());
          this.isPowered = this.block.isPowered;
-         this.func_180360_a(enumRailDirection);
+         this.updateConnectedRails(enumRailDirection);
       }
 
-      private void func_180360_a(BlockRailBase.EnumRailDirection enumRailDirection) {
-         this.field_150657_g.clear();
+      private void updateConnectedRails(BlockRailBase.EnumRailDirection enumRailDirection) {
+         this.connectedRails.clear();
          switch (enumRailDirection) {
             case NORTH_SOUTH:
-               this.field_150657_g.add(this.pos.north());
-               this.field_150657_g.add(this.pos.south());
+               this.connectedRails.add(this.pos.north());
+               this.connectedRails.add(this.pos.south());
                break;
             case EAST_WEST:
-               this.field_150657_g.add(this.pos.west());
-               this.field_150657_g.add(this.pos.east());
+               this.connectedRails.add(this.pos.west());
+               this.connectedRails.add(this.pos.east());
                break;
             case ASCENDING_EAST:
-               this.field_150657_g.add(this.pos.west());
-               this.field_150657_g.add(this.pos.east().up());
+               this.connectedRails.add(this.pos.west());
+               this.connectedRails.add(this.pos.east().up());
                break;
             case ASCENDING_WEST:
-               this.field_150657_g.add(this.pos.west().up());
-               this.field_150657_g.add(this.pos.east());
+               this.connectedRails.add(this.pos.west().up());
+               this.connectedRails.add(this.pos.east());
                break;
             case ASCENDING_NORTH:
-               this.field_150657_g.add(this.pos.north().up());
-               this.field_150657_g.add(this.pos.south());
+               this.connectedRails.add(this.pos.north().up());
+               this.connectedRails.add(this.pos.south());
                break;
             case ASCENDING_SOUTH:
-               this.field_150657_g.add(this.pos.north());
-               this.field_150657_g.add(this.pos.south().up());
+               this.connectedRails.add(this.pos.north());
+               this.connectedRails.add(this.pos.south().up());
                break;
             case SOUTH_EAST:
-               this.field_150657_g.add(this.pos.east());
-               this.field_150657_g.add(this.pos.south());
+               this.connectedRails.add(this.pos.east());
+               this.connectedRails.add(this.pos.south());
                break;
             case SOUTH_WEST:
-               this.field_150657_g.add(this.pos.west());
-               this.field_150657_g.add(this.pos.south());
+               this.connectedRails.add(this.pos.west());
+               this.connectedRails.add(this.pos.south());
                break;
             case NORTH_WEST:
-               this.field_150657_g.add(this.pos.west());
-               this.field_150657_g.add(this.pos.north());
+               this.connectedRails.add(this.pos.west());
+               this.connectedRails.add(this.pos.north());
                break;
             case NORTH_EAST:
-               this.field_150657_g.add(this.pos.east());
-               this.field_150657_g.add(this.pos.north());
+               this.connectedRails.add(this.pos.east());
+               this.connectedRails.add(this.pos.north());
          }
       }
 
-      private void func_150651_b() {
-         for (int i = 0; i < this.field_150657_g.size(); i++) {
-            BlockRailBase.Rail rail = this.findRailAt(this.field_150657_g.get(i));
-            if (rail != null && rail.func_150653_a(this)) {
-               this.field_150657_g.set(i, rail.pos);
+      private void removeSoftConnections() {
+         for (int i = 0; i < this.connectedRails.size(); i++) {
+            BlockRailBase.Rail rail = this.findRailAt(this.connectedRails.get(i));
+            if (rail != null && rail.isConnectedToRail(this)) {
+               this.connectedRails.set(i, rail.pos);
             } else {
-               this.field_150657_g.remove(i--);
+               this.connectedRails.remove(i--);
             }
          }
       }
@@ -296,13 +296,13 @@ public abstract class BlockRailBase extends Block {
          return BlockRailBase.isRailBlock(iBlockState) ? BlockRailBase.this.new Rail(this.world, blockPos, iBlockState) : null;
       }
 
-      private boolean func_150653_a(BlockRailBase.Rail rail) {
-         return this.func_180363_c(rail.pos);
+      private boolean isConnectedToRail(BlockRailBase.Rail rail) {
+         return this.isConnectedTo(rail.pos);
       }
 
-      private boolean func_180363_c(BlockPos blockPos) {
-         for (int i = 0; i < this.field_150657_g.size(); i++) {
-            BlockPos blockPos2 = this.field_150657_g.get(i);
+      private boolean isConnectedTo(BlockPos blockPos) {
+         for (int i = 0; i < this.connectedRails.size(); i++) {
+            BlockPos blockPos2 = this.connectedRails.get(i);
             if (blockPos2.getX() == blockPos.getX() && blockPos2.getZ() == blockPos.getZ()) {
                return true;
             }
@@ -323,20 +323,20 @@ public abstract class BlockRailBase extends Block {
          return i;
       }
 
-      private boolean func_150649_b(BlockRailBase.Rail rail) {
-         return this.func_150653_a(rail) || this.field_150657_g.size() != 2;
+      private boolean canConnectTo(BlockRailBase.Rail rail) {
+         return this.isConnectedToRail(rail) || this.connectedRails.size() != 2;
       }
 
-      private void func_150645_c(BlockRailBase.Rail rail) {
-         this.field_150657_g.add(rail.pos);
+      private void connectTo(BlockRailBase.Rail rail) {
+         this.connectedRails.add(rail.pos);
          BlockPos blockPos = this.pos.north();
          BlockPos blockPos2 = this.pos.south();
          BlockPos blockPos3 = this.pos.west();
          BlockPos blockPos4 = this.pos.east();
-         boolean bl = this.func_180363_c(blockPos);
-         boolean bl2 = this.func_180363_c(blockPos2);
-         boolean bl3 = this.func_180363_c(blockPos3);
-         boolean bl4 = this.func_180363_c(blockPos4);
+         boolean bl = this.isConnectedTo(blockPos);
+         boolean bl2 = this.isConnectedTo(blockPos2);
+         boolean bl3 = this.isConnectedTo(blockPos3);
+         boolean bl4 = this.isConnectedTo(blockPos4);
          BlockRailBase.EnumRailDirection enumRailDirection = null;
          if (bl || bl2) {
             enumRailDirection = BlockRailBase.EnumRailDirection.NORTH_SOUTH;
@@ -392,25 +392,25 @@ public abstract class BlockRailBase extends Block {
          this.world.setBlockState(this.pos, this.state, 3);
       }
 
-      private boolean func_180361_d(BlockPos blockPos) {
+      private boolean hasNeighborRail(BlockPos blockPos) {
          BlockRailBase.Rail rail = this.findRailAt(blockPos);
          if (rail == null) {
             return false;
          }
 
-         rail.func_150651_b();
-         return rail.func_150649_b(this);
+         rail.removeSoftConnections();
+         return rail.canConnectTo(this);
       }
 
-      public BlockRailBase.Rail func_180364_a(boolean bl, boolean bl2) {
+      public BlockRailBase.Rail place(boolean bl, boolean bl2) {
          BlockPos blockPos = this.pos.north();
          BlockPos blockPos2 = this.pos.south();
          BlockPos blockPos3 = this.pos.west();
          BlockPos blockPos4 = this.pos.east();
-         boolean bl3 = this.func_180361_d(blockPos);
-         boolean bl4 = this.func_180361_d(blockPos2);
-         boolean bl5 = this.func_180361_d(blockPos3);
-         boolean bl6 = this.func_180361_d(blockPos4);
+         boolean bl3 = this.hasNeighborRail(blockPos);
+         boolean bl4 = this.hasNeighborRail(blockPos2);
+         boolean bl5 = this.hasNeighborRail(blockPos3);
+         boolean bl6 = this.hasNeighborRail(blockPos4);
          BlockRailBase.EnumRailDirection enumRailDirection = null;
          if ((bl3 || bl4) && !bl5 && !bl6) {
             enumRailDirection = BlockRailBase.EnumRailDirection.NORTH_SOUTH;
@@ -508,17 +508,17 @@ public abstract class BlockRailBase extends Block {
             enumRailDirection = BlockRailBase.EnumRailDirection.NORTH_SOUTH;
          }
 
-         this.func_180360_a(enumRailDirection);
+         this.updateConnectedRails(enumRailDirection);
          this.state = this.state.withProperty(this.block.getShapeProperty(), enumRailDirection);
          if (bl2 || this.world.getBlockState(this.pos) != this.state) {
             this.world.setBlockState(this.pos, this.state, 3);
 
-            for (int i = 0; i < this.field_150657_g.size(); i++) {
-               BlockRailBase.Rail rail = this.findRailAt(this.field_150657_g.get(i));
+            for (int i = 0; i < this.connectedRails.size(); i++) {
+               BlockRailBase.Rail rail = this.findRailAt(this.connectedRails.get(i));
                if (rail != null) {
-                  rail.func_150651_b();
-                  if (rail.func_150649_b(this)) {
-                     rail.func_150645_c(this);
+                  rail.removeSoftConnections();
+                  if (rail.canConnectTo(this)) {
+                     rail.connectTo(this);
                   }
                }
             }

@@ -12,14 +12,14 @@ import net.minecraft.realms.RealmsBridge;
 import net.minecraft.util.ResourceLocation;
 
 public class GuiIngameMenu extends GuiScreen {
-   private int field_146445_a;
-   private int field_146444_f;
+   private int saveStep;
+   private int visibleTime;
    private static final Stopwatch senseToggleTimer = new Stopwatch();
    private static final int SENSE_TOGGLE_COOLDOWN = 2500;
 
    @Override
    public void initGui() {
-      this.field_146445_a = 0;
+      this.saveStep = 0;
       this.buttonList.clear();
       byte b = -16;
       this.buttonList.add(new GuiButton(1, this.width / 2 - 100, this.height / 4 + 120 + b, I18n.format("menu.returnToMenu")));
@@ -78,7 +78,7 @@ public class GuiIngameMenu extends GuiScreen {
    @Override
    public void updateScreen() {
       super.updateScreen();
-      this.field_146444_f++;
+      this.visibleTime++;
    }
 
    @Override

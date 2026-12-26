@@ -11,7 +11,7 @@ public class VertexFormatElement {
    private int elementCount;
 
    public VertexFormatElement(int indexIn, VertexFormatElement.EnumType typeIn, VertexFormatElement.EnumUsage usageIn, int count) {
-      if (!this.func_177372_a(indexIn, usageIn)) {
+      if (!this.isFirstOrUV(indexIn, usageIn)) {
          LOGGER.warn("Multiple vertex elements of the same type other than UVs are not supported. Forcing type to UV.");
          this.usage = VertexFormatElement.EnumUsage.UV;
       } else {
@@ -23,7 +23,7 @@ public class VertexFormatElement {
       this.elementCount = count;
    }
 
-   private final boolean func_177372_a(int i, VertexFormatElement.EnumUsage enumUsage) {
+   private final boolean isFirstOrUV(int i, VertexFormatElement.EnumUsage enumUsage) {
       return i == 0 || enumUsage == VertexFormatElement.EnumUsage.UV;
    }
 

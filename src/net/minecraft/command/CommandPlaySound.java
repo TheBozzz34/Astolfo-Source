@@ -91,7 +91,7 @@ public class CommandPlaySound extends CommandBase {
    public List<String> addTabCompletionOptions(ICommandSender sender, String[] args, BlockPos pos) {
       return args.length == 2
          ? getListOfStringsMatchingLastWord(args, MinecraftServer.getServer().getAllUsernames())
-         : (args.length > 2 && args.length <= 5 ? func_175771_a(args, 2, pos) : null);
+         : (args.length > 2 && args.length <= 5 ? getTabCompletionCoordinate(args, 2, pos) : null);
    }
 
    @Override

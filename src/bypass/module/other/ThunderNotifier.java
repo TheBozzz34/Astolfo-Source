@@ -15,7 +15,7 @@ public final class ThunderNotifier extends Module {
    private final Listener<PacketEvent> onPacket = packetEvent -> {
       if (packetEvent.getDirection() == PacketDirection.RECEIVED && packetEvent.getPacket() instanceof S2CPacketSpawnGlobalEntity) {
          S2CPacketSpawnGlobalEntity s2CPacketSpawnGlobalEntity = (S2CPacketSpawnGlobalEntity)packetEvent.getPacket();
-         if (s2CPacketSpawnGlobalEntity.func_149053_g() == 1) {
+         if (s2CPacketSpawnGlobalEntity.getType() == 1) {
             double d = s2CPacketSpawnGlobalEntity.func_149051_d() / 32.0;
             double e = s2CPacketSpawnGlobalEntity.func_149050_e() / 32.0;
             double d2 = s2CPacketSpawnGlobalEntity.func_149049_f() / 32.0;

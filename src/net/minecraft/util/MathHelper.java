@@ -34,9 +34,9 @@ public class MathHelper {
    public static boolean fastMath = false;
    private static final float[] SIN_TABLE = new float[65536];
    private static final int[] multiplyDeBruijnBitPosition;
-   private static final double field_181163_d;
-   private static final double[] field_181164_e;
-   private static final double[] field_181165_f;
+   private static final double FRAC_BIAS;
+   private static final double[] ASINE_TAB;
+   private static final double[] COS_TAB;
    private static boolean shutdownHookRegistered;
 
    public static float sin(float f) {
@@ -127,7 +127,7 @@ public class MathHelper {
       return value < l ? l - 1L : l;
    }
 
-   public static int func_154353_e(double value) {
+   public static int absFloor(double value) {
       return (int)(value >= 0.0 ? value : -value + 1.0);
    }
 
@@ -311,16 +311,16 @@ public class MathHelper {
       return k == 0 ? i : i + j - k;
    }
 
-   public static int func_180183_b(float f, float g, float h) {
-      return func_180181_b(floor_float(f * 255.0F), floor_float(g * 255.0F), floor_float(h * 255.0F));
+   public static int rgb(float f, float g, float h) {
+      return rgb(floor_float(f * 255.0F), floor_float(g * 255.0F), floor_float(h * 255.0F));
    }
 
-   public static int func_180181_b(int i, int j, int k) {
+   public static int rgb(int i, int j, int k) {
       int l = (i << 8) + j;
       return (l << 8) + k;
    }
 
-   public static int func_180188_d(int i, int j) {
+   public static int multiplyColor(int i, int j) {
       int k = (i & 0xFF0000) >> 16;
       int l = (j & 0xFF0000) >> 16;
       int m = (i & 0xFF00) >> 8;
@@ -333,7 +333,7 @@ public class MathHelper {
       return i & 0xFF000000 | i4 << 16 | i5 << 8 | i6;
    }
 
-   public static double func_181162_h(double d) {
+   public static double frac(double d) {
       return d - Math.floor(d);
    }
 
@@ -352,7 +352,7 @@ public class MathHelper {
       return new UUID(l, m);
    }
 
-   public static double func_181160_c(double d, double e, double d2) {
+   public static double pct(double d, double e, double d2) {
       return (d - e) / (d2 - e);
    }
 
@@ -379,14 +379,14 @@ public class MathHelper {
          d = d3;
       }
 
-      double d4 = func_181161_i(d2);
+      double d4 = fastInvSqrt(d2);
       e *= d4;
       d *= d4;
-      double d5 = field_181163_d + d;
+      double d5 = FRAC_BIAS + d;
       int i = (int)Double.doubleToRawLongBits(d5);
-      double d6 = field_181164_e[i];
-      double d7 = field_181165_f[i];
-      double d8 = d5 - field_181163_d;
+      double d6 = ASINE_TAB[i];
+      double d7 = COS_TAB[i];
+      double d8 = d5 - FRAC_BIAS;
       double d9 = d * d7 - e * d8;
       double d10 = (6.0 + d9 * d9) * d9 * 0.16666666666666666;
       double d11 = d6 + d10;
@@ -405,7 +405,7 @@ public class MathHelper {
       return d11;
    }
 
-   public static double func_181161_i(double d) {
+   public static double fastInvSqrt(double d) {
       double e = 0.5 * d;
       long l = Double.doubleToRawLongBits(d);
       l = 6910469410427058090L - (l >> 1);
@@ -479,15 +479,15 @@ public class MathHelper {
       multiplyDeBruijnBitPosition = new int[]{
          0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
       };
-      field_181163_d = Double.longBitsToDouble(4805340802404319232L);
-      field_181164_e = new double[257];
-      field_181165_f = new double[257];
+      FRAC_BIAS = Double.longBitsToDouble(4805340802404319232L);
+      ASINE_TAB = new double[257];
+      COS_TAB = new double[257];
 
       for (int l = 0; l < 257; l++) {
          double d = l / 256.0;
          double e = Math.asin(d);
-         field_181165_f[l] = Math.cos(e);
-         field_181164_e[l] = e;
+         COS_TAB[l] = Math.cos(e);
+         ASINE_TAB[l] = e;
       }
    }
 }

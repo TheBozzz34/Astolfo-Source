@@ -20,23 +20,23 @@ public class GuiCreateFlatWorld extends GuiScreen {
    private final GuiCreateWorld createWorldGui;
    private FlatGeneratorInfo theFlatGeneratorInfo = FlatGeneratorInfo.getDefaultFlatGenerator();
    private String flatWorldTitle;
-   private String field_146394_i;
-   private String field_146391_r;
+   private String materialText;
+   private String heightText;
    private GuiCreateFlatWorld.Details createFlatWorldListSlotGui;
-   private GuiButton field_146389_t;
-   private GuiButton field_146388_u;
-   private GuiButton field_146386_v;
+   private GuiButton addLayerButton;
+   private GuiButton editLayerButton;
+   private GuiButton removeLayerButton;
 
    public GuiCreateFlatWorld(GuiCreateWorld createWorldGuiIn, String string) {
       this.createWorldGui = createWorldGuiIn;
-      this.func_146383_a(string);
+      this.setPreset(string);
    }
 
-   public String func_146384_e() {
+   public String getPreset() {
       return this.theFlatGeneratorInfo.toString();
    }
 
-   public void func_146383_a(String string) {
+   public void setPreset(String string) {
       this.theFlatGeneratorInfo = FlatGeneratorInfo.createFlatGeneratorFromString(string);
    }
 
@@ -44,29 +44,29 @@ public class GuiCreateFlatWorld extends GuiScreen {
    public void initGui() {
       this.buttonList.clear();
       this.flatWorldTitle = I18n.format("createWorld.customize.flat.title");
-      this.field_146394_i = I18n.format("createWorld.customize.flat.tile");
-      this.field_146391_r = I18n.format("createWorld.customize.flat.height");
+      this.materialText = I18n.format("createWorld.customize.flat.tile");
+      this.heightText = I18n.format("createWorld.customize.flat.height");
       this.createFlatWorldListSlotGui = new GuiCreateFlatWorld.Details();
       this.buttonList
          .add(
-            this.field_146389_t = new GuiButton(
+            this.addLayerButton = new GuiButton(
                2, this.width / 2 - 154, this.height - 52, 100, 20, I18n.format("createWorld.customize.flat.addLayer") + " (NYI)"
             )
          );
       this.buttonList
          .add(
-            this.field_146388_u = new GuiButton(
+            this.editLayerButton = new GuiButton(
                3, this.width / 2 - 50, this.height - 52, 100, 20, I18n.format("createWorld.customize.flat.editLayer") + " (NYI)"
             )
          );
       this.buttonList
-         .add(this.field_146386_v = new GuiButton(4, this.width / 2 - 155, this.height - 52, 150, 20, I18n.format("createWorld.customize.flat.removeLayer")));
+         .add(this.removeLayerButton = new GuiButton(4, this.width / 2 - 155, this.height - 52, 150, 20, I18n.format("createWorld.customize.flat.removeLayer")));
       this.buttonList.add(new GuiButton(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.format("gui.done")));
       this.buttonList.add(new GuiButton(5, this.width / 2 + 5, this.height - 52, 150, 20, I18n.format("createWorld.customize.presets")));
       this.buttonList.add(new GuiButton(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.format("gui.cancel")));
-      this.field_146389_t.visible = this.field_146388_u.visible = false;
-      this.theFlatGeneratorInfo.func_82645_d();
-      this.func_146375_g();
+      this.addLayerButton.visible = this.editLayerButton.visible = false;
+      this.theFlatGeneratorInfo.updateLayers();
+      this.onLayersChanged();
    }
 
    @Override
@@ -77,36 +77,36 @@ public class GuiCreateFlatWorld extends GuiScreen {
 
    @Override
    public void actionPerformed(GuiButton button) throws IOException {
-      int i = this.theFlatGeneratorInfo.getFlatLayers().size() - this.createFlatWorldListSlotGui.field_148228_k - 1;
+      int i = this.theFlatGeneratorInfo.getFlatLayers().size() - this.createFlatWorldListSlotGui.selectedLayer - 1;
       if (button.id == 1) {
          this.mc.displayGuiScreen(this.createWorldGui);
       } else if (button.id == 0) {
-         this.createWorldGui.chunkProviderSettingsJson = this.func_146384_e();
+         this.createWorldGui.chunkProviderSettingsJson = this.getPreset();
          this.mc.displayGuiScreen(this.createWorldGui);
       } else if (button.id == 5) {
          this.mc.displayGuiScreen(new GuiFlatPresets(this));
-      } else if (button.id == 4 && this.func_146382_i()) {
+      } else if (button.id == 4 && this.hasSelectedLayer()) {
          this.theFlatGeneratorInfo.getFlatLayers().remove(i);
-         this.createFlatWorldListSlotGui.field_148228_k = Math.min(
-            this.createFlatWorldListSlotGui.field_148228_k, this.theFlatGeneratorInfo.getFlatLayers().size() - 1
+         this.createFlatWorldListSlotGui.selectedLayer = Math.min(
+            this.createFlatWorldListSlotGui.selectedLayer, this.theFlatGeneratorInfo.getFlatLayers().size() - 1
          );
       }
 
-      this.theFlatGeneratorInfo.func_82645_d();
-      this.func_146375_g();
+      this.theFlatGeneratorInfo.updateLayers();
+      this.onLayersChanged();
    }
 
-   public void func_146375_g() {
-      boolean bl = this.func_146382_i();
-      this.field_146386_v.enabled = bl;
-      this.field_146388_u.enabled = bl;
-      this.field_146388_u.enabled = false;
-      this.field_146389_t.enabled = false;
+   public void onLayersChanged() {
+      boolean bl = this.hasSelectedLayer();
+      this.removeLayerButton.enabled = bl;
+      this.editLayerButton.enabled = bl;
+      this.editLayerButton.enabled = false;
+      this.addLayerButton.enabled = false;
    }
 
-   private boolean func_146382_i() {
-      return this.createFlatWorldListSlotGui.field_148228_k > -1
-         && this.createFlatWorldListSlotGui.field_148228_k < this.theFlatGeneratorInfo.getFlatLayers().size();
+   private boolean hasSelectedLayer() {
+      return this.createFlatWorldListSlotGui.selectedLayer > -1
+         && this.createFlatWorldListSlotGui.selectedLayer < this.theFlatGeneratorInfo.getFlatLayers().size();
    }
 
    @Override
@@ -115,20 +115,20 @@ public class GuiCreateFlatWorld extends GuiScreen {
       this.createFlatWorldListSlotGui.drawScreen(mouseX, mouseY, partialTicks);
       this.drawCenteredString(this.fontRendererObj, this.flatWorldTitle, this.width / 2, 8, 16777215);
       int i = this.width / 2 - 92 - 16;
-      this.drawString(this.fontRendererObj, this.field_146394_i, i, 32, 16777215);
-      this.drawString(this.fontRendererObj, this.field_146391_r, i + 2 + 213 - this.fontRendererObj.getStringWidth(this.field_146391_r), 32, 16777215);
+      this.drawString(this.fontRendererObj, this.materialText, i, 32, 16777215);
+      this.drawString(this.fontRendererObj, this.heightText, i + 2 + 213 - this.fontRendererObj.getStringWidth(this.heightText), 32, 16777215);
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 
    public class Details extends GuiSlot {
-      public int field_148228_k = -1;
+      public int selectedLayer = -1;
 
       public Details() {
          super(GuiCreateFlatWorld.this.mc, GuiCreateFlatWorld.this.width, GuiCreateFlatWorld.this.height, 43, GuiCreateFlatWorld.this.height - 60, 24);
       }
 
-      private void func_148225_a(int i, int j, ItemStack itemStack) {
-         this.func_148226_e(i + 1, j + 1);
+      private void drawItem(int i, int j, ItemStack itemStack) {
+         this.drawItemBackground(i + 1, j + 1);
          GlStateManager.enableRescaleNormal();
          if (itemStack != null && itemStack.getItem() != null) {
             RenderHelper.enableGUIStandardItemLighting();
@@ -139,11 +139,11 @@ public class GuiCreateFlatWorld extends GuiScreen {
          GlStateManager.disableRescaleNormal();
       }
 
-      private void func_148226_e(int i, int j) {
-         this.func_148224_c(i, j, 0, 0);
+      private void drawItemBackground(int i, int j) {
+         this.drawItemBackground(i, j, 0, 0);
       }
 
-      private void func_148224_c(int i, int j, int k, int l) {
+      private void drawItemBackground(int i, int j, int k, int l) {
          GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
          this.mc.getTextureManager().bindTexture(Gui.statIcons);
          Tessellator tessellator = Tessellator.getInstance();
@@ -163,13 +163,13 @@ public class GuiCreateFlatWorld extends GuiScreen {
 
       @Override
       public void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
-         this.field_148228_k = slotIndex;
-         GuiCreateFlatWorld.this.func_146375_g();
+         this.selectedLayer = slotIndex;
+         GuiCreateFlatWorld.this.onLayersChanged();
       }
 
       @Override
       public boolean isSelected(int slotIndex) {
-         return slotIndex == this.field_148228_k;
+         return slotIndex == this.selectedLayer;
       }
 
       @Override
@@ -199,7 +199,7 @@ public class GuiCreateFlatWorld extends GuiScreen {
             }
          }
 
-         this.func_148225_a(i, j, itemStack);
+         this.drawItem(i, j, itemStack);
          GuiCreateFlatWorld.this.fontRendererObj.drawStringNoShadow(string, i + 18 + 5, j + 3, 16777215);
          String string2;
          if (entryID == 0) {

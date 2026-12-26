@@ -12,7 +12,7 @@ import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import net.minecraft.world.gen.feature.WorldGenSavannaTree;
 
 public class BiomeGenSavanna extends BiomeGenBase {
-   private static final WorldGenSavannaTree field_150627_aC = new WorldGenSavannaTree(false);
+   private static final WorldGenSavannaTree SAVANNA_TREE = new WorldGenSavannaTree(false);
 
    public BiomeGenSavanna(int id) {
       super(id);
@@ -24,7 +24,7 @@ public class BiomeGenSavanna extends BiomeGenBase {
 
    @Override
    public WorldGenAbstractTree genBigTreeChance(Random rand) {
-      return rand.nextInt(5) > 0 ? field_150627_aC : this.worldGeneratorTrees;
+      return rand.nextInt(5) > 0 ? SAVANNA_TREE : this.worldGeneratorTrees;
    }
 
    @Override

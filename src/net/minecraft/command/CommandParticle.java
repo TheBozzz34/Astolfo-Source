@@ -96,7 +96,7 @@ public class CommandParticle extends CommandBase {
          ? getListOfStringsMatchingLastWord(args, EnumParticleTypes.getParticleNames())
          : (
             args.length > 1 && args.length <= 4
-               ? func_175771_a(args, 1, pos)
+               ? getTabCompletionCoordinate(args, 1, pos)
                : (args.length == 10 ? getListOfStringsMatchingLastWord(args, "normal", "force") : null)
          );
    }

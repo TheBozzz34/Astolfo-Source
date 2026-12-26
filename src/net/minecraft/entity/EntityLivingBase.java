@@ -929,8 +929,8 @@ public abstract class EntityLivingBase extends Entity {
    }
 
    public EntityLivingBase getAttackingEntity() {
-      return this._combatTracker.func_94550_c() != null
-         ? this._combatTracker.func_94550_c()
+      return this._combatTracker.getBestAttacker() != null
+         ? this._combatTracker.getBestAttacker()
          : (this.attackingPlayer != null ? this.attackingPlayer : (this.entityLivingToAttack != null ? this.entityLivingToAttack : null));
    }
 

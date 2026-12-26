@@ -282,7 +282,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
                }
             }
 
-            for (NetworkPlayerInfo networkPlayerInfo : GuiPlayerTabOverlay.field_175252_a.sortedCopy(entityPlayerSP.sendQueue.getPlayerInfoMap())) {
+            for (NetworkPlayerInfo networkPlayerInfo : GuiPlayerTabOverlay.ENTRY_ORDERING.sortedCopy(entityPlayerSP.sendQueue.getPlayerInfoMap())) {
                if (networkPlayerInfo.getGameProfile() != null && entityPlayerSP.getPlayerInfo() != networkPlayerInfo) {
                   String string2 = StreamerMode.getPlayerListName(networkPlayerInfo);
                   if (text.contains(string2)) {

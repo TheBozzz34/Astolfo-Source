@@ -66,11 +66,11 @@ public class ItemMap extends ItemMapBase {
          }
 
          MapData.MapInfo mapInfo = data.getMapInfo((EntityPlayer)viewer);
-         mapInfo.field_82569_d++;
+         mapInfo.step++;
          boolean bl = false;
 
          for (int i2 = l - n + 1; i2 < l + n; i2++) {
-            if ((i2 & 15) == (mapInfo.field_82569_d & 15) || bl) {
+            if ((i2 & 15) == (mapInfo.step & 15) || bl) {
                bl = false;
                double d = 0.0;
 

@@ -55,16 +55,16 @@ public class OldServerPinger {
       server.playerList = null;
       networkManager.setNetHandler(
          new INetHandlerStatusClient() {
-            private boolean field_147403_d = false;
-            private boolean field_183009_e = false;
-            private long field_175092_e = 0L;
+            private boolean successful = false;
+            private boolean receivedStatus = false;
+            private long pingSentAt = 0L;
 
             @Override
             public void handleServerInfo(S00PacketServerInfo packetIn) {
-               if (this.field_183009_e) {
+               if (this.receivedStatus) {
                   networkManager.closeChannel(new ChatComponentText("Received unrequested status"));
                } else {
-                  this.field_183009_e = true;
+                  this.receivedStatus = true;
                   ServerStatusResponse serverStatusResponse = packetIn.getResponse();
                   if (serverStatusResponse.getServerDescription() != null) {
                      server.serverMOTD = serverStatusResponse.getServerDescription().getFormattedText();
@@ -127,15 +127,15 @@ public class OldServerPinger {
                      server.setBase64EncodedIconData((String)null);
                   }
 
-                  this.field_175092_e = Minecraft.getSystemTime();
-                  networkManager.sendPacket(new C01PacketPing(this.field_175092_e));
-                  this.field_147403_d = true;
+                  this.pingSentAt = Minecraft.getSystemTime();
+                  networkManager.sendPacket(new C01PacketPing(this.pingSentAt));
+                  this.successful = true;
                }
             }
 
             @Override
             public void handlePong(S01PacketPong packetIn) {
-               long l = this.field_175092_e;
+               long l = this.pingSentAt;
                long m = Minecraft.getSystemTime();
                server.pingToServer = m - l;
                networkManager.closeChannel(new ChatComponentText("Finished"));
@@ -143,7 +143,7 @@ public class OldServerPinger {
 
             @Override
             public void onDisconnect(IChatComponent reason) {
-               if (!this.field_147403_d) {
+               if (!this.successful) {
                   OldServerPinger.logger.error("Can't ping " + server.serverIP + ": " + reason.getUnformattedText());
                   server.serverMOTD = EnumChatFormatting.DARK_RED + "Can't connect to server.";
                   server.populationInfo = "";

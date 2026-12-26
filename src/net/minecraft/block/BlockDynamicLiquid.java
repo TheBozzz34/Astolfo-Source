@@ -127,7 +127,7 @@ public class BlockDynamicLiquid extends BlockLiquid {
       }
    }
 
-   private int func_176374_a(World worldIn, BlockPos pos, int distance, EnumFacing calculateFlowCost) {
+   private int getSlopeDistance(World worldIn, BlockPos pos, int distance, EnumFacing calculateFlowCost) {
       int i = 1000;
 
       for (Object object : EnumFacing.Plane.HORIZONTAL) {
@@ -140,7 +140,7 @@ public class BlockDynamicLiquid extends BlockLiquid {
                }
 
                if (distance < 4) {
-                  int j = this.func_176374_a(worldIn, blockPos, distance + 1, ((EnumFacing)object).getOpposite());
+                  int j = this.getSlopeDistance(worldIn, blockPos, distance + 1, ((EnumFacing)object).getOpposite());
                   if (j < i) {
                      i = j;
                   }
@@ -162,7 +162,7 @@ public class BlockDynamicLiquid extends BlockLiquid {
          if (!this.isBlocked(worldIn, blockPos, iBlockState) && (iBlockState.getBlock().getMaterial() != this.blockMaterial || iBlockState.getValue(LEVEL) > 0)) {
             int j;
             if (this.isBlocked(worldIn, blockPos.down(), worldIn.getBlockState(blockPos.down()))) {
-               j = this.func_176374_a(worldIn, blockPos, 1, ((EnumFacing)object).getOpposite());
+               j = this.getSlopeDistance(worldIn, blockPos, 1, ((EnumFacing)object).getOpposite());
             } else {
                j = 0;
             }

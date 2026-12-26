@@ -24,7 +24,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
    private static final Logger logger = LogManager.getLogger();
-   private static final ThreadPoolExecutor field_148302_b = new ScheduledThreadPoolExecutor(
+   private static final ThreadPoolExecutor EXECUTOR = new ScheduledThreadPoolExecutor(
       5, new ThreadFactoryBuilder().setNameFormat("Server Pinger #%d").setDaemon(true).build()
    );
    private static final ResourceLocation UNKNOWN_SERVER = new ResourceLocation("textures/misc/unknown_server.png");
@@ -33,26 +33,26 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
    private final Minecraft mc;
    private final ServerData server;
    private final ResourceLocation serverIcon;
-   private String field_148299_g;
-   private DynamicTexture field_148305_h;
-   private long field_148298_f;
+   private String lastIconB64;
+   private DynamicTexture icon;
+   private long lastClickTime;
 
    public ServerListEntryNormal(GuiMultiplayer guiMultiplayer, ServerData serverIn) {
       this.owner = guiMultiplayer;
       this.server = serverIn;
       this.mc = Minecraft.getMinecraft();
       this.serverIcon = new ResourceLocation("servers/" + serverIn.serverIP + "/icon");
-      this.field_148305_h = (DynamicTexture)this.mc.getTextureManager().getTexture(this.serverIcon);
+      this.icon = (DynamicTexture)this.mc.getTextureManager().getTexture(this.serverIcon);
    }
 
    @Override
    public void drawEntry(int slotIndex, int x, int y, int listWidth, int slotHeight, int mouseX, int mouseY, boolean isSelected) {
-      if (!this.server.field_78841_f) {
-         this.server.field_78841_f = true;
+      if (!this.server.pinged) {
+         this.server.pinged = true;
          this.server.pingToServer = -2L;
          this.server.serverMOTD = "";
          this.server.populationInfo = "";
-         field_148302_b.submit(new Runnable() {
+         EXECUTOR.submit(new Runnable() {
             @Override
             public void run() {
                try {
@@ -89,7 +89,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
          k = 5;
          string3 = bl ? "Client out of date!" : "Server out of date!";
          string2 = this.server.playerList;
-      } else if (this.server.field_78841_f && this.server.pingToServer != -2L) {
+      } else if (this.server.pinged && this.server.pingToServer != -2L) {
          if (this.server.pingToServer < 0L) {
             k = 5;
          } else if (this.server.pingToServer < 150L) {
@@ -123,13 +123,13 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
       GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
       this.mc.getTextureManager().bindTexture(Gui.icons);
       Gui.drawModalRectWithCustomSizedTexture(x + listWidth - 15, y, b * 10, 176 + k * 8, 10, 8, 256.0F, 256.0F);
-      if (this.server.getBase64EncodedIconData() != null && !this.server.getBase64EncodedIconData().equals(this.field_148299_g)) {
-         this.field_148299_g = this.server.getBase64EncodedIconData();
+      if (this.server.getBase64EncodedIconData() != null && !this.server.getBase64EncodedIconData().equals(this.lastIconB64)) {
+         this.lastIconB64 = this.server.getBase64EncodedIconData();
          this.prepareServerIcon();
          this.owner.getServerList().saveServerList();
       }
 
-      if (this.field_148305_h != null) {
+      if (this.icon != null) {
          this.drawTextureAt(x, y, this.serverIcon);
       } else {
          this.drawTextureAt(x, y, UNKNOWN_SERVER);
@@ -149,7 +149,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
          GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
          int n = mouseX - x;
          int i2 = mouseY - y;
-         if (this.func_178013_b()) {
+         if (this.canJoin()) {
             if (n < 32 && n > 16) {
                Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
             } else {
@@ -157,7 +157,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
             }
          }
 
-         if (this.owner.func_175392_a(this, slotIndex)) {
+         if (this.owner.canMoveUp(this, slotIndex)) {
             if (n < 16 && i2 < 16) {
                Gui.drawModalRectWithCustomSizedTexture(x, y, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
             } else {
@@ -165,7 +165,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
             }
          }
 
-         if (this.owner.func_175394_b(this, slotIndex)) {
+         if (this.owner.canMoveDown(this, slotIndex)) {
             if (n < 16 && i2 > 16) {
                Gui.drawModalRectWithCustomSizedTexture(x, y, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
             } else {
@@ -182,14 +182,14 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
       GlStateManager.disableBlend();
    }
 
-   private boolean func_178013_b() {
+   private boolean canJoin() {
       return true;
    }
 
    private void prepareServerIcon() {
       if (this.server.getBase64EncodedIconData() == null) {
          this.mc.getTextureManager().deleteTexture(this.serverIcon);
-         this.field_148305_h = null;
+         this.icon = null;
       } else {
          ByteBuf byteBuf = Unpooled.copiedBuffer(this.server.getBase64EncodedIconData(), Charsets.UTF_8);
          ByteBuf byteBuf2 = Base64.decode(byteBuf);
@@ -212,42 +212,42 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
             return;
          }
 
-         if (this.field_148305_h == null) {
-            this.field_148305_h = new DynamicTexture(bufferedImage.getWidth(), bufferedImage.getHeight());
-            this.mc.getTextureManager().loadTexture(this.serverIcon, this.field_148305_h);
+         if (this.icon == null) {
+            this.icon = new DynamicTexture(bufferedImage.getWidth(), bufferedImage.getHeight());
+            this.mc.getTextureManager().loadTexture(this.serverIcon, this.icon);
          }
 
-         bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), this.field_148305_h.getTextureData(), 0, bufferedImage.getWidth());
-         this.field_148305_h.updateDynamicTexture();
+         bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), this.icon.getTextureData(), 0, bufferedImage.getWidth());
+         this.icon.updateDynamicTexture();
       }
    }
 
    @Override
    public boolean mousePressed(int slotIndex, int i, int j, int k, int l, int m) {
       if (l <= 32) {
-         if (l < 32 && l > 16 && this.func_178013_b()) {
+         if (l < 32 && l > 16 && this.canJoin()) {
             this.owner.selectServer(slotIndex);
             this.owner.connectToSelected();
             return true;
          }
 
-         if (l < 16 && m < 16 && this.owner.func_175392_a(this, slotIndex)) {
-            this.owner.func_175391_a(this, slotIndex, GuiScreen.isShiftKeyDown());
+         if (l < 16 && m < 16 && this.owner.canMoveUp(this, slotIndex)) {
+            this.owner.moveServerUp(this, slotIndex, GuiScreen.isShiftKeyDown());
             return true;
          }
 
-         if (l < 16 && m > 16 && this.owner.func_175394_b(this, slotIndex)) {
-            this.owner.func_175393_b(this, slotIndex, GuiScreen.isShiftKeyDown());
+         if (l < 16 && m > 16 && this.owner.canMoveDown(this, slotIndex)) {
+            this.owner.moveServerDown(this, slotIndex, GuiScreen.isShiftKeyDown());
             return true;
          }
       }
 
       this.owner.selectServer(slotIndex);
-      if (Minecraft.getSystemTime() - this.field_148298_f < 250L) {
+      if (Minecraft.getSystemTime() - this.lastClickTime < 250L) {
          this.owner.connectToSelected();
       }
 
-      this.field_148298_f = Minecraft.getSystemTime();
+      this.lastClickTime = Minecraft.getSystemTime();
       return false;
    }
 

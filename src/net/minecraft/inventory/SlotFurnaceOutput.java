@@ -10,7 +10,7 @@ import net.minecraft.util.MathHelper;
 
 public class SlotFurnaceOutput extends Slot {
    private EntityPlayer thePlayer;
-   private int field_75228_b;
+   private int removeCount;
 
    public SlotFurnaceOutput(EntityPlayer player, IInventory inventoryIn, int slotIndex, int xPosition, int yPosition) {
       super(inventoryIn, slotIndex, xPosition, yPosition);
@@ -25,7 +25,7 @@ public class SlotFurnaceOutput extends Slot {
    @Override
    public ItemStack decrStackSize(int amount) {
       if (this.getHasStack()) {
-         this.field_75228_b = this.field_75228_b + Math.min(amount, this.getStack().stackSize);
+         this.removeCount = this.removeCount + Math.min(amount, this.getStack().stackSize);
       }
 
       return super.decrStackSize(amount);
@@ -39,15 +39,15 @@ public class SlotFurnaceOutput extends Slot {
 
    @Override
    public void onCrafting(ItemStack stack, int amount) {
-      this.field_75228_b += amount;
+      this.removeCount += amount;
       this.onCrafting(stack);
    }
 
    @Override
    public void onCrafting(ItemStack stack) {
-      stack.onCrafting(this.thePlayer.worldObj, this.thePlayer, this.field_75228_b);
+      stack.onCrafting(this.thePlayer.worldObj, this.thePlayer, this.removeCount);
       if (!this.thePlayer.worldObj.isRemote) {
-         int i = this.field_75228_b;
+         int i = this.removeCount;
          float f = FurnaceRecipes.instance().getSmeltingExperience(stack);
          if (f == 0.0F) {
             i = 0;
@@ -69,7 +69,7 @@ public class SlotFurnaceOutput extends Slot {
          }
       }
 
-      this.field_75228_b = 0;
+      this.removeCount = 0;
       if (stack.getItem() == Items.iron_ingot) {
          this.thePlayer.triggerAchievement(AchievementList.acquireIron);
       }

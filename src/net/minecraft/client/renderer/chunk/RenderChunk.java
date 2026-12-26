@@ -153,7 +153,7 @@ public class RenderChunk {
             IBlockState iBlockState = regionRenderCache.getBlockState(blockPosM);
             Block block = iBlockState.getBlock();
             if (block.isOpaqueCube()) {
-               visGraph.func_178606_a(blockPosM);
+               visGraph.setOpaqueCube(blockPosM);
             }
 
             if (ReflectorForge.blockHasTileEntity(iBlockState)) {

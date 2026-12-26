@@ -92,7 +92,7 @@ public class CommandTestForBlock extends CommandBase {
 
          NBTTagCompound nbtTagCompound2 = new NBTTagCompound();
          tileEntity2.writeToNBT(nbtTagCompound2);
-         if (!NBTUtil.func_181123_a(nbtTagCompound, nbtTagCompound2, true)) {
+         if (!NBTUtil.areNBTEquals(nbtTagCompound, nbtTagCompound2, true)) {
             throw new CommandException("commands.testforblock.failed.nbt", blockPos.getX(), blockPos.getY(), blockPos.getZ());
          }
       }
@@ -104,7 +104,7 @@ public class CommandTestForBlock extends CommandBase {
    @Override
    public List<String> addTabCompletionOptions(ICommandSender sender, String[] args, BlockPos pos) {
       return args.length > 0 && args.length <= 3
-         ? func_175771_a(args, 0, pos)
+         ? getTabCompletionCoordinate(args, 0, pos)
          : (args.length == 4 ? getListOfStringsMatchingLastWord(args, Block.blockRegistry.getKeys()) : null);
    }
 }

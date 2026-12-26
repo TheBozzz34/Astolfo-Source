@@ -194,7 +194,7 @@ public class EntityList {
       return classToStringMapping.get(getClassFromID(entityID));
    }
 
-   public static void func_151514_a() {
+   public static void init() {
    }
 
    public static List<String> getEntityNameList() {
@@ -297,15 +297,15 @@ public class EntityList {
       public final int spawnedID;
       public final int primaryColor;
       public final int secondaryColor;
-      public final StatBase field_151512_d;
-      public final StatBase field_151513_e;
+      public final StatBase killEntityStat;
+      public final StatBase entityKilledByStat;
 
       public EntityEggInfo(int id, int baseColor, int spotColor) {
          this.spawnedID = id;
          this.primaryColor = baseColor;
          this.secondaryColor = spotColor;
-         this.field_151512_d = StatList.getStatKillEntity(this);
-         this.field_151513_e = StatList.getStatEntityKilledBy(this);
+         this.killEntityStat = StatList.getStatKillEntity(this);
+         this.entityKilledByStat = StatList.getStatEntityKilledBy(this);
       }
    }
 }

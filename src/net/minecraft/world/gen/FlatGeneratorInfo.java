@@ -33,7 +33,7 @@ public class FlatGeneratorInfo {
       return this.flatLayers;
    }
 
-   public void func_82645_d() {
+   public void updateLayers() {
       int i = 0;
 
       for (FlatLayerInfo flatLayerInfo : this.flatLayers) {
@@ -94,7 +94,7 @@ public class FlatGeneratorInfo {
       return stringBuilder.toString();
    }
 
-   private static FlatLayerInfo func_180715_a(int i, String string, int j) {
+   private static FlatLayerInfo getLayerFromString(int i, String string, int j) {
       String[] strings = i >= 3 ? string.split("\\*", 2) : string.split("x", 2);
       int k = 1;
       int l = 0;
@@ -157,14 +157,14 @@ public class FlatGeneratorInfo {
       return flatLayerInfo;
    }
 
-   private static List<FlatLayerInfo> func_180716_a(int i, String string) {
+   private static List<FlatLayerInfo> getLayersFromString(int i, String string) {
       if (string != null && string.length() >= 1) {
          ArrayList arrayList = Lists.newArrayList();
          String[] strings = string.split(",");
          int j = 0;
 
          for (String string2 : strings) {
-            FlatLayerInfo flatLayerInfo = func_180715_a(i, string2, j);
+            FlatLayerInfo flatLayerInfo = getLayerFromString(i, string2, j);
             if (flatLayerInfo == null) {
                return null;
             }
@@ -189,10 +189,10 @@ public class FlatGeneratorInfo {
       if (i >= 0 && i <= 3) {
          FlatGeneratorInfo flatGeneratorInfo = new FlatGeneratorInfo();
          int j = strings.length == 1 ? 0 : 1;
-         List list = func_180716_a(i, strings[j++]);
+         List list = getLayersFromString(i, strings[j++]);
          if (list != null && !list.isEmpty()) {
             flatGeneratorInfo.getFlatLayers().addAll(list);
-            flatGeneratorInfo.func_82645_d();
+            flatGeneratorInfo.updateLayers();
             int k = BiomeGenBase.plains.biomeID;
             if (i > 0 && strings.length > j) {
                k = MathHelper.parseIntWithDefault(strings[j++], k);
@@ -238,7 +238,7 @@ public class FlatGeneratorInfo {
       flatGeneratorInfo.getFlatLayers().add(new FlatLayerInfo(1, Blocks.bedrock));
       flatGeneratorInfo.getFlatLayers().add(new FlatLayerInfo(2, Blocks.dirt));
       flatGeneratorInfo.getFlatLayers().add(new FlatLayerInfo(1, Blocks.grass));
-      flatGeneratorInfo.func_82645_d();
+      flatGeneratorInfo.updateLayers();
       flatGeneratorInfo.getWorldFeatures().put("village", Maps.newHashMap());
       return flatGeneratorInfo;
    }

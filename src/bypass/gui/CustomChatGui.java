@@ -256,7 +256,9 @@ public class CustomChatGui extends GuiNewChat {
 
                for (IChatComponent iChatComponent : chatLine.getChatComponent()) {
                   if (iChatComponent instanceof ChatComponentText) {
-                     n += this.minecraft.fontRendererObj.getStringWidth(GuiUtilRenderComponents.func_178909_a(iChatComponent.getUnformattedTextForChat(), false));
+                     n += this.minecraft
+                        .fontRendererObj
+                        .getStringWidth(GuiUtilRenderComponents.removeTextColorsIfConfigured(iChatComponent.getUnformattedTextForChat(), false));
                      if (n > j) {
                         return iChatComponent;
                      }

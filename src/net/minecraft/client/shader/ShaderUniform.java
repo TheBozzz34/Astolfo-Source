@@ -102,7 +102,7 @@ public class ShaderUniform {
       this.markDirty();
    }
 
-   public void func_148092_b(float f, float g, float h, float f2) {
+   public void setSafe(float f, float g, float h, float f2) {
       ((Buffer)this.uniformFloatBuffer).position(0);
       if (this.uniformType >= 4) {
          this.uniformFloatBuffer.put(0, f);

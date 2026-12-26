@@ -40,14 +40,14 @@ public class ChunkProviderHell implements IChunkProvider {
    private final NoiseGeneratorOctaves netherrackExculsivityNoiseGen;
    public final NoiseGeneratorOctaves netherNoiseGen6;
    public final NoiseGeneratorOctaves netherNoiseGen7;
-   private final WorldGenFire field_177470_t = new WorldGenFire();
-   private final WorldGenGlowStone1 field_177469_u = new WorldGenGlowStone1();
-   private final WorldGenGlowStone2 field_177468_v = new WorldGenGlowStone2();
-   private final WorldGenerator field_177467_w = new WorldGenMinable(Blocks.quartz_ore.getDefaultState(), 14, BlockHelper.forBlock(Blocks.netherrack));
-   private final WorldGenHellLava field_177473_x = new WorldGenHellLava(Blocks.flowing_lava, true);
-   private final WorldGenHellLava field_177472_y = new WorldGenHellLava(Blocks.flowing_lava, false);
-   private final GeneratorBushFeature field_177471_z = new GeneratorBushFeature(Blocks.brown_mushroom);
-   private final GeneratorBushFeature field_177465_A = new GeneratorBushFeature(Blocks.red_mushroom);
+   private final WorldGenFire fireFeature = new WorldGenFire();
+   private final WorldGenGlowStone1 lightGemGen = new WorldGenGlowStone1();
+   private final WorldGenGlowStone2 hellPortalGen = new WorldGenGlowStone2();
+   private final WorldGenerator quartzGen = new WorldGenMinable(Blocks.quartz_ore.getDefaultState(), 14, BlockHelper.forBlock(Blocks.netherrack));
+   private final WorldGenHellLava lavaTrapGen = new WorldGenHellLava(Blocks.flowing_lava, true);
+   private final WorldGenHellLava hellSpringGen = new WorldGenHellLava(Blocks.flowing_lava, false);
+   private final GeneratorBushFeature brownMushroomFeature = new GeneratorBushFeature(Blocks.brown_mushroom);
+   private final GeneratorBushFeature redMushroomFeature = new GeneratorBushFeature(Blocks.red_mushroom);
    private final MapGenNetherBridge genNetherBridge = new MapGenNetherBridge();
    private final MapGenBase netherCaveGenerator = new MapGenCavesHell();
    public double[] noiseData1;
@@ -301,43 +301,41 @@ public class ChunkProviderHell implements IChunkProvider {
       this.genNetherBridge.generateStructure(this.worldObj, this.hellRNG, chunkCoordIntPair);
 
       for (int i = 0; i < 8; i++) {
-         this.field_177472_y
+         this.hellSpringGen
             .generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16) + 8, this.hellRNG.nextInt(120) + 4, this.hellRNG.nextInt(16) + 8));
       }
 
       for (int j = 0; j < this.hellRNG.nextInt(this.hellRNG.nextInt(10) + 1) + 1; j++) {
-         this.field_177470_t
+         this.fireFeature
             .generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16) + 8, this.hellRNG.nextInt(120) + 4, this.hellRNG.nextInt(16) + 8));
       }
 
       for (int k = 0; k < this.hellRNG.nextInt(this.hellRNG.nextInt(10) + 1); k++) {
-         this.field_177469_u
+         this.lightGemGen
             .generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16) + 8, this.hellRNG.nextInt(120) + 4, this.hellRNG.nextInt(16) + 8));
       }
 
       for (int l = 0; l < 10; l++) {
-         this.field_177468_v
+         this.hellPortalGen
             .generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16) + 8, this.hellRNG.nextInt(128), this.hellRNG.nextInt(16) + 8));
       }
 
       if (this.hellRNG.nextBoolean()) {
-         this.field_177471_z
+         this.brownMushroomFeature
             .generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16) + 8, this.hellRNG.nextInt(128), this.hellRNG.nextInt(16) + 8));
       }
 
       if (this.hellRNG.nextBoolean()) {
-         this.field_177465_A
+         this.redMushroomFeature
             .generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16) + 8, this.hellRNG.nextInt(128), this.hellRNG.nextInt(16) + 8));
       }
 
       for (int m = 0; m < 16; m++) {
-         this.field_177467_w
-            .generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16), this.hellRNG.nextInt(108) + 10, this.hellRNG.nextInt(16)));
+         this.quartzGen.generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16), this.hellRNG.nextInt(108) + 10, this.hellRNG.nextInt(16)));
       }
 
       for (int n = 0; n < 16; n++) {
-         this.field_177473_x
-            .generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16), this.hellRNG.nextInt(108) + 10, this.hellRNG.nextInt(16)));
+         this.lavaTrapGen.generate(this.worldObj, this.hellRNG, blockPos.add(this.hellRNG.nextInt(16), this.hellRNG.nextInt(108) + 10, this.hellRNG.nextInt(16)));
       }
 
       BlockFalling.fallInstantly = false;
@@ -375,7 +373,7 @@ public class ChunkProviderHell implements IChunkProvider {
    @Override
    public List<BiomeGenBase.SpawnListEntry> getPossibleCreatures(EnumCreatureType creatureType, BlockPos pos) {
       if (creatureType == EnumCreatureType.MONSTER) {
-         if (this.genNetherBridge.func_175795_b(pos)) {
+         if (this.genNetherBridge.isInsideStructure(pos)) {
             return this.genNetherBridge.getSpawnList();
          }
 

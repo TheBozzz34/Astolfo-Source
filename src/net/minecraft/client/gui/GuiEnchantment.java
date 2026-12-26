@@ -29,33 +29,33 @@ public class GuiEnchantment extends GuiContainer {
    private final InventoryPlayer playerInventory;
    private Random random = new Random();
    private ContainerEnchantment container;
-   public int field_147073_u;
-   public float field_147071_v;
-   public float field_147069_w;
-   public float field_147082_x;
-   public float field_147081_y;
-   public float field_147080_z;
-   public float field_147076_A;
-   public ItemStack field_147077_B;
-   private final IWorldNameable field_175380_I;
+   public int ticks;
+   public float flip;
+   public float oFlip;
+   public float flipT;
+   public float flipA;
+   public float open;
+   public float oOpen;
+   public ItemStack last;
+   private final IWorldNameable nameable;
 
    public GuiEnchantment(InventoryPlayer inventory, World worldIn, IWorldNameable iWorldNameable) {
       super(new ContainerEnchantment(inventory, worldIn));
       this.playerInventory = inventory;
       this.container = (ContainerEnchantment)this.inventorySlots;
-      this.field_175380_I = iWorldNameable;
+      this.nameable = iWorldNameable;
    }
 
    @Override
    public void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-      this.fontRendererObj.drawStringNoShadow(this.field_175380_I.getDisplayName().getUnformattedText(), 12.0F, 5.0F, 4210752);
+      this.fontRendererObj.drawStringNoShadow(this.nameable.getDisplayName().getUnformattedText(), 12.0F, 5.0F, 4210752);
       this.fontRendererObj.drawStringNoShadow(this.playerInventory.getDisplayName().getUnformattedText(), 8.0F, this.ySize - 96 + 2, 4210752);
    }
 
    @Override
    public void updateScreen() {
       super.updateScreen();
-      this.func_147068_g();
+      this.tickBook();
    }
 
    @Override
@@ -104,12 +104,12 @@ public class GuiEnchantment extends GuiContainer {
       GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
       this.mc.getTextureManager().bindTexture(ENCHANTMENT_TABLE_BOOK_TEXTURE);
       GlStateManager.rotate(20.0F, 1.0F, 0.0F, 0.0F);
-      float h = this.field_147076_A + (this.field_147080_z - this.field_147076_A) * partialTicks;
+      float h = this.oOpen + (this.open - this.oOpen) * partialTicks;
       GlStateManager.translate((1.0F - h) * 0.2F, (1.0F - h) * 0.1F, (1.0F - h) * 0.25F);
       GlStateManager.rotate(-(1.0F - h) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
       GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
-      float f2 = this.field_147069_w + (this.field_147071_v - this.field_147069_w) * partialTicks + 0.25F;
-      float f3 = this.field_147069_w + (this.field_147071_v - this.field_147069_w) * partialTicks + 0.75F;
+      float f2 = this.oFlip + (this.flip - this.oFlip) * partialTicks + 0.25F;
+      float f3 = this.oFlip + (this.flip - this.oFlip) * partialTicks + 0.75F;
       f2 = (f2 - MathHelper.truncateDoubleToInt(f2)) * 1.6F - 0.3F;
       f3 = (f3 - MathHelper.truncateDoubleToInt(f3)) * 1.6F - 0.3F;
       if (f2 < 0.0F) {
@@ -237,19 +237,19 @@ public class GuiEnchantment extends GuiContainer {
       }
    }
 
-   public void func_147068_g() {
+   public void tickBook() {
       ItemStack itemStack = this.inventorySlots.getSlot(0).getStack();
-      if (!ItemStack.areItemStacksEqual(itemStack, this.field_147077_B)) {
-         this.field_147077_B = itemStack;
+      if (!ItemStack.areItemStacksEqual(itemStack, this.last)) {
+         this.last = itemStack;
 
          do {
-            this.field_147082_x = this.field_147082_x + (this.random.nextInt(4) - this.random.nextInt(4));
-         } while (!(this.field_147071_v > this.field_147082_x + 1.0F) && !(this.field_147071_v < this.field_147082_x - 1.0F));
+            this.flipT = this.flipT + (this.random.nextInt(4) - this.random.nextInt(4));
+         } while (!(this.flip > this.flipT + 1.0F) && !(this.flip < this.flipT - 1.0F));
       }
 
-      this.field_147073_u++;
-      this.field_147069_w = this.field_147071_v;
-      this.field_147076_A = this.field_147080_z;
+      this.ticks++;
+      this.oFlip = this.flip;
+      this.oOpen = this.open;
       boolean bl = false;
 
       for (int i = 0; i < 3; i++) {
@@ -259,16 +259,16 @@ public class GuiEnchantment extends GuiContainer {
       }
 
       if (bl) {
-         this.field_147080_z += 0.2F;
+         this.open += 0.2F;
       } else {
-         this.field_147080_z -= 0.2F;
+         this.open -= 0.2F;
       }
 
-      this.field_147080_z = MathHelper.clamp_float(this.field_147080_z, 0.0F, 1.0F);
-      float f = (this.field_147082_x - this.field_147071_v) * 0.4F;
+      this.open = MathHelper.clamp_float(this.open, 0.0F, 1.0F);
+      float f = (this.flipT - this.flip) * 0.4F;
       float g = 0.2F;
       f = MathHelper.clamp_float(f, -g, g);
-      this.field_147081_y = this.field_147081_y + (f - this.field_147081_y) * 0.9F;
-      this.field_147071_v = this.field_147071_v + this.field_147081_y;
+      this.flipA = this.flipA + (f - this.flipA) * 0.9F;
+      this.flip = this.flip + this.flipA;
    }
 }

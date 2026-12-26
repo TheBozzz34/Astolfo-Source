@@ -43,7 +43,7 @@ public class S22PacketMultiBlockChange implements Packet<INetHandlerPlayClient> 
       buf.writeVarIntToBuffer(this.changedBlocks.length);
 
       for (S22PacketMultiBlockChange.BlockUpdateData blockUpdateData : this.changedBlocks) {
-         buf.writeShort(blockUpdateData.func_180089_b());
+         buf.writeShort(blockUpdateData.getOffset());
          buf.writeVarIntToBuffer(Block.BLOCK_STATE_IDS.get(blockUpdateData.getBlockState()));
       }
    }
@@ -76,7 +76,7 @@ public class S22PacketMultiBlockChange implements Packet<INetHandlerPlayClient> 
          );
       }
 
-      public short func_180089_b() {
+      public short getOffset() {
          return this.chunkPosCrammed;
       }
 

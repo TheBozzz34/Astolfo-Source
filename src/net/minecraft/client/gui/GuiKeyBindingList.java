@@ -9,14 +9,14 @@ import net.minecraft.util.EnumChatFormatting;
 import org.apache.commons.lang3.ArrayUtils;
 
 public class GuiKeyBindingList extends GuiListExtended {
-   private final GuiControls field_148191_k;
+   private final GuiControls controlsScreen;
    private final Minecraft mc;
    private final GuiListExtended.IGuiListEntry[] listEntries;
    private int maxListLabelWidth = 0;
 
    public GuiKeyBindingList(GuiControls controls, Minecraft mcIn) {
       super(mcIn, controls.width, controls.height, 63, controls.height - 32, 20);
-      this.field_148191_k = controls;
+      this.controlsScreen = controls;
       this.mc = mcIn;
       KeyBinding[] keyBindings2 = ArrayUtils.clone(mcIn.gameSettings.keyBindings);
       this.listEntries = new GuiListExtended.IGuiListEntry[keyBindings2.length + KeyBinding.getKeybinds().size()];
@@ -110,7 +110,7 @@ public class GuiKeyBindingList extends GuiListExtended {
 
       @Override
       public void drawEntry(int slotIndex, int x, int y, int listWidth, int slotHeightIn, int mouseXIn, int mouseYIn, boolean isSelected) {
-         boolean bl = GuiKeyBindingList.this.field_148191_k.buttonId == this.keybinding;
+         boolean bl = GuiKeyBindingList.this.controlsScreen.buttonId == this.keybinding;
          GuiKeyBindingList.this.mc
             .fontRendererObj
             .drawStringNoShadow(
@@ -153,7 +153,7 @@ public class GuiKeyBindingList extends GuiListExtended {
       @Override
       public boolean mousePressed(int slotIndex, int i, int j, int k, int l, int m) {
          if (this.btnChangeKeyBinding.mousePressed(GuiKeyBindingList.this.mc, i, j)) {
-            GuiKeyBindingList.this.field_148191_k.buttonId = this.keybinding;
+            GuiKeyBindingList.this.controlsScreen.buttonId = this.keybinding;
             return true;
          } else if (this.btnReset.mousePressed(GuiKeyBindingList.this.mc, i, j)) {
             GuiKeyBindingList.this.mc.gameSettings.setOptionKeyBinding(this.keybinding, this.keybinding.getKeyCodeDefault());

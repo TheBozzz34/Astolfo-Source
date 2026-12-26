@@ -289,7 +289,7 @@ public class WorldServer extends World implements IThreadListener {
       super.updateBlocks();
       if (this.worldInfo.getTerrainType() == WorldType.DEBUG_WORLD) {
          for (ChunkCoordIntPair chunkCoordIntPair : this.activeChunkSet) {
-            this.getChunkFromChunkCoords(chunkCoordIntPair.chunkXPos, chunkCoordIntPair.chunkZPos).func_150804_b(false);
+            this.getChunkFromChunkCoords(chunkCoordIntPair.chunkXPos, chunkCoordIntPair.chunkZPos).onTick(false);
          }
       } else {
          int i = 0;
@@ -302,7 +302,7 @@ public class WorldServer extends World implements IThreadListener {
             Chunk chunk = this.getChunkFromChunkCoords(chunkCoordIntPair2.chunkXPos, chunkCoordIntPair2.chunkZPos);
             this.playMoodSoundAndCheckLight(k, l, chunk);
             this.theProfiler.endStartSection("tickChunk");
-            chunk.func_150804_b(false);
+            chunk.onTick(false);
             this.theProfiler.endStartSection("thunder");
             if (this.rand.nextInt(100000) == 0 && this.isRaining() && this.isThundering()) {
                this.updateLCG = this.updateLCG * 3 + 1013904223;
@@ -511,11 +511,11 @@ public class WorldServer extends World implements IThreadListener {
       int j = i + 16 + 2;
       int k = (chunkCoordIntPair.chunkZPos << 4) - 2;
       int l = k + 16 + 2;
-      return this.func_175712_a(new StructureBoundingBox(i, 0, k, j, 256, l), bl);
+      return this.getPendingBlockUpdates(new StructureBoundingBox(i, 0, k, j, 256, l), bl);
    }
 
    @Override
-   public List<NextTickListEntry> func_175712_a(StructureBoundingBox structureBB, boolean bl) {
+   public List<NextTickListEntry> getPendingBlockUpdates(StructureBoundingBox structureBB, boolean bl) {
       ArrayList arrayList = null;
 
       for (int i = 0; i < 2; i++) {
@@ -771,7 +771,7 @@ public class WorldServer extends World implements IThreadListener {
 
    @Override
    public void setEntityState(Entity entityIn, byte state) {
-      this.getEntityTracker().func_151248_b(entityIn, new S19PacketEntityStatus(entityIn, state));
+      this.getEntityTracker().sendToTrackingAndSelf(entityIn, new S19PacketEntityStatus(entityIn, state));
    }
 
    @Override

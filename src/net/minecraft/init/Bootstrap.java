@@ -90,13 +90,13 @@ public class Bootstrap {
          }
 
          @Override
-         public float func_82498_a() {
-            return super.func_82498_a() * 0.5F;
+         public float getProjectileInaccuracy() {
+            return super.getProjectileInaccuracy() * 0.5F;
          }
 
          @Override
-         public float func_82500_b() {
-            return super.func_82500_b() * 1.25F;
+         public float getProjectileVelocity() {
+            return super.getProjectileVelocity() * 1.25F;
          }
       });
       BlockDispenser.dispenseBehaviorRegistry.putObject(Items.potionitem, new IBehaviorDispenseItem() {
@@ -111,13 +111,13 @@ public class Bootstrap {
                }
 
                @Override
-               public float func_82498_a() {
-                  return super.func_82498_a() * 0.5F;
+               public float getProjectileInaccuracy() {
+                  return super.getProjectileInaccuracy() * 0.5F;
                }
 
                @Override
-               public float func_82500_b() {
-                  return super.func_82500_b() * 1.25F;
+               public float getProjectileVelocity() {
+                  return super.getProjectileVelocity() * 1.25F;
                }
             }).dispense(source, stack) : this.field_150843_b.dispense(source, stack);
          }
@@ -214,7 +214,7 @@ public class Bootstrap {
          }
       });
       BehaviorDefaultDispenseItem behaviorDefaultDispenseItem = new BehaviorDefaultDispenseItem() {
-         private final BehaviorDefaultDispenseItem field_150841_b = new BehaviorDefaultDispenseItem();
+         private final BehaviorDefaultDispenseItem dispenseBehavior = new BehaviorDefaultDispenseItem();
 
          @Override
          public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
@@ -225,14 +225,14 @@ public class Bootstrap {
                stack.stackSize = 1;
                return stack;
             } else {
-               return this.field_150841_b.dispense(source, stack);
+               return this.dispenseBehavior.dispense(source, stack);
             }
          }
       };
       BlockDispenser.dispenseBehaviorRegistry.putObject(Items.lava_bucket, behaviorDefaultDispenseItem);
       BlockDispenser.dispenseBehaviorRegistry.putObject(Items.water_bucket, behaviorDefaultDispenseItem);
       BlockDispenser.dispenseBehaviorRegistry.putObject(Items.bucket, new BehaviorDefaultDispenseItem() {
-         private final BehaviorDefaultDispenseItem field_150840_b = new BehaviorDefaultDispenseItem();
+         private final BehaviorDefaultDispenseItem dispenseBehavior = new BehaviorDefaultDispenseItem();
 
          @Override
          public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
@@ -257,14 +257,14 @@ public class Bootstrap {
                stack.setItem(item);
                stack.stackSize = 1;
             } else if (source.<TileEntityDispenser>getBlockTileEntity().addItemStack(new ItemStack(item)) < 0) {
-               this.field_150840_b.dispense(source, new ItemStack(item));
+               this.dispenseBehavior.dispense(source, new ItemStack(item));
             }
 
             return stack;
          }
       });
       BlockDispenser.dispenseBehaviorRegistry.putObject(Items.flint_and_steel, new BehaviorDefaultDispenseItem() {
-         private boolean field_150839_b = true;
+         private boolean succeeded = true;
 
          @Override
          public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
@@ -279,7 +279,7 @@ public class Bootstrap {
                Blocks.tnt.onBlockDestroyedByPlayer(world4, blockPos4, Blocks.tnt.getDefaultState().withProperty(BlockTNT.EXPLODE, true));
                world4.setBlockToAir(blockPos4);
             } else {
-               this.field_150839_b = false;
+               this.succeeded = false;
             }
 
             return stack;
@@ -287,7 +287,7 @@ public class Bootstrap {
 
          @Override
          public void playDispenseSound(IBlockSource source) {
-            if (this.field_150839_b) {
+            if (this.succeeded) {
                source.getWorld().playAuxSFX(1000, source.getBlockPos(), 0);
             } else {
                source.getWorld().playAuxSFX(1001, source.getBlockPos(), 0);
@@ -295,7 +295,7 @@ public class Bootstrap {
          }
       });
       BlockDispenser.dispenseBehaviorRegistry.putObject(Items.dye, new BehaviorDefaultDispenseItem() {
-         private boolean field_150838_b = true;
+         private boolean succeeded = true;
 
          @Override
          public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
@@ -307,7 +307,7 @@ public class Bootstrap {
                      world5.playAuxSFX(2005, blockPos5, 0);
                   }
                } else {
-                  this.field_150838_b = false;
+                  this.succeeded = false;
                }
 
                return stack;
@@ -318,7 +318,7 @@ public class Bootstrap {
 
          @Override
          public void playDispenseSound(IBlockSource source) {
-            if (this.field_150838_b) {
+            if (this.succeeded) {
                source.getWorld().playAuxSFX(1000, source.getBlockPos(), 0);
             } else {
                source.getWorld().playAuxSFX(1001, source.getBlockPos(), 0);
@@ -338,7 +338,7 @@ public class Bootstrap {
          }
       });
       BlockDispenser.dispenseBehaviorRegistry.putObject(Items.skull, new BehaviorDefaultDispenseItem() {
-         private boolean field_179240_b = true;
+         private boolean succeeded = true;
 
          @Override
          public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
@@ -347,7 +347,7 @@ public class Bootstrap {
             BlockPos blockPos7 = source.getBlockPos().offset(enumFacing5);
             BlockSkull blockSkull = Blocks.skull;
             if (!world7.isAirBlock(blockPos7) || !blockSkull.canDispenserPlace(world7, blockPos7, stack)) {
-               this.field_179240_b = false;
+               this.succeeded = false;
             } else if (!world7.isRemote) {
                world7.setBlockState(blockPos7, blockSkull.getDefaultState().withProperty(BlockSkull.FACING, EnumFacing.UP), 3);
                TileEntity tileEntity = world7.getTileEntity(blockPos7);
@@ -383,7 +383,7 @@ public class Bootstrap {
 
          @Override
          public void playDispenseSound(IBlockSource source) {
-            if (this.field_179240_b) {
+            if (this.succeeded) {
                source.getWorld().playAuxSFX(1000, source.getBlockPos(), 0);
             } else {
                source.getWorld().playAuxSFX(1001, source.getBlockPos(), 0);
@@ -391,7 +391,7 @@ public class Bootstrap {
          }
       });
       BlockDispenser.dispenseBehaviorRegistry.putObject(Item.getItemFromBlock(Blocks.pumpkin), new BehaviorDefaultDispenseItem() {
-         private boolean field_179241_b = true;
+         private boolean succeeded = true;
 
          @Override
          public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
@@ -405,7 +405,7 @@ public class Bootstrap {
 
                stack.stackSize--;
             } else {
-               this.field_179241_b = false;
+               this.succeeded = false;
             }
 
             return stack;
@@ -413,7 +413,7 @@ public class Bootstrap {
 
          @Override
          public void playDispenseSound(IBlockSource source) {
-            if (this.field_179241_b) {
+            if (this.succeeded) {
                source.getWorld().playAuxSFX(1000, source.getBlockPos(), 0);
             } else {
                source.getWorld().playAuxSFX(1001, source.getBlockPos(), 0);

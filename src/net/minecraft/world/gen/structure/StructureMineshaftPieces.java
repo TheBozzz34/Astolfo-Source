@@ -43,20 +43,20 @@ public class StructureMineshaftPieces {
       MapGenStructureIO.registerStructureComponent(StructureMineshaftPieces.Stairs.class, "MSStairs");
    }
 
-   private static StructureComponent func_175892_a(List<StructureComponent> listIn, Random rand, int x, int y, int z, EnumFacing facing, int typeIn) {
+   private static StructureComponent createRandomShaftPiece(List<StructureComponent> listIn, Random rand, int x, int y, int z, EnumFacing facing, int typeIn) {
       int i = rand.nextInt(100);
       if (i >= 80) {
-         StructureBoundingBox structureBoundingBox = StructureMineshaftPieces.Cross.func_175813_a(listIn, rand, x, y, z, facing);
+         StructureBoundingBox structureBoundingBox = StructureMineshaftPieces.Cross.findCrossing(listIn, rand, x, y, z, facing);
          if (structureBoundingBox != null) {
             return new StructureMineshaftPieces.Cross(typeIn, rand, structureBoundingBox, facing);
          }
       } else if (i >= 70) {
-         StructureBoundingBox structureBoundingBox2 = StructureMineshaftPieces.Stairs.func_175812_a(listIn, rand, x, y, z, facing);
+         StructureBoundingBox structureBoundingBox2 = StructureMineshaftPieces.Stairs.findStairs(listIn, rand, x, y, z, facing);
          if (structureBoundingBox2 != null) {
             return new StructureMineshaftPieces.Stairs(typeIn, rand, structureBoundingBox2, facing);
          }
       } else {
-         StructureBoundingBox structureBoundingBox3 = StructureMineshaftPieces.Corridor.func_175814_a(listIn, rand, x, y, z, facing);
+         StructureBoundingBox structureBoundingBox3 = StructureMineshaftPieces.Corridor.findCorridorSize(listIn, rand, x, y, z, facing);
          if (structureBoundingBox3 != null) {
             return new StructureMineshaftPieces.Corridor(typeIn, rand, structureBoundingBox3, facing);
          }
@@ -65,7 +65,7 @@ public class StructureMineshaftPieces {
       return null;
    }
 
-   private static StructureComponent func_175890_b(
+   private static StructureComponent generateAndAddPiece(
       StructureComponent componentIn, List<StructureComponent> listIn, Random rand, int x, int y, int z, EnumFacing facing, int typeIn
    ) {
       if (typeIn > 8) {
@@ -73,7 +73,7 @@ public class StructureMineshaftPieces {
       }
 
       if (Math.abs(x - componentIn.getBoundingBox().minX) <= 80 && Math.abs(z - componentIn.getBoundingBox().minZ) <= 80) {
-         StructureComponent structureComponent = func_175892_a(listIn, rand, x, y, z, facing, typeIn + 1);
+         StructureComponent structureComponent = createRandomShaftPiece(listIn, rand, x, y, z, facing, typeIn + 1);
          if (structureComponent != null) {
             listIn.add(structureComponent);
             structureComponent.buildComponent(componentIn, listIn, rand);
@@ -123,7 +123,7 @@ public class StructureMineshaftPieces {
          }
       }
 
-      public static StructureBoundingBox func_175814_a(List<StructureComponent> list, Random rand, int x, int y, int z, EnumFacing facing) {
+      public static StructureBoundingBox findCorridorSize(List<StructureComponent> list, Random rand, int x, int y, int z, EnumFacing facing) {
          StructureBoundingBox structureBoundingBox = new StructureBoundingBox(x, y, z, x, y + 2, z);
 
          int i;
@@ -163,7 +163,7 @@ public class StructureMineshaftPieces {
             switch (this.coordBaseMode) {
                case NORTH:
                   if (j <= 1) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -174,7 +174,7 @@ public class StructureMineshaftPieces {
                         i
                      );
                   } else if (j == 2) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -185,7 +185,7 @@ public class StructureMineshaftPieces {
                         i
                      );
                   } else {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -199,7 +199,7 @@ public class StructureMineshaftPieces {
                   break;
                case SOUTH:
                   if (j <= 1) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -210,7 +210,7 @@ public class StructureMineshaftPieces {
                         i
                      );
                   } else if (j == 2) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -221,7 +221,7 @@ public class StructureMineshaftPieces {
                         i
                      );
                   } else {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -235,7 +235,7 @@ public class StructureMineshaftPieces {
                   break;
                case WEST:
                   if (j <= 1) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -246,7 +246,7 @@ public class StructureMineshaftPieces {
                         i
                      );
                   } else if (j == 2) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -257,7 +257,7 @@ public class StructureMineshaftPieces {
                         i
                      );
                   } else {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -271,7 +271,7 @@ public class StructureMineshaftPieces {
                   break;
                case EAST:
                   if (j <= 1) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -282,7 +282,7 @@ public class StructureMineshaftPieces {
                         i
                      );
                   } else if (j == 2) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -293,7 +293,7 @@ public class StructureMineshaftPieces {
                         i
                      );
                   } else {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn,
                         listIn,
                         rand,
@@ -312,11 +312,11 @@ public class StructureMineshaftPieces {
                for (int k = this.boundingBox.minX + 3; k + 3 <= this.boundingBox.maxX; k += 5) {
                   int l = rand.nextInt(5);
                   if (l == 0) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn, listIn, rand, k, this.boundingBox.minY, this.boundingBox.minZ - 1, EnumFacing.NORTH, i + 1
                      );
                   } else if (l == 1) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn, listIn, rand, k, this.boundingBox.minY, this.boundingBox.maxZ + 1, EnumFacing.SOUTH, i + 1
                      );
                   }
@@ -325,11 +325,11 @@ public class StructureMineshaftPieces {
                for (int m = this.boundingBox.minZ + 3; m + 3 <= this.boundingBox.maxZ; m += 5) {
                   int n = rand.nextInt(5);
                   if (n == 0) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn, listIn, rand, this.boundingBox.minX - 1, this.boundingBox.minY, m, EnumFacing.WEST, i + 1
                      );
                   } else if (n == 1) {
-                     StructureMineshaftPieces.func_175890_b(
+                     StructureMineshaftPieces.generateAndAddPiece(
                         componentIn, listIn, rand, this.boundingBox.maxX + 1, this.boundingBox.minY, m, EnumFacing.EAST, i + 1
                      );
                   }
@@ -363,11 +363,11 @@ public class StructureMineshaftPieces {
 
          int i = this.sectionCount * 5 - 1;
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 2, 1, i, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
-         this.func_175805_a(
+         this.fillWithBlocksRandomly(
             worldIn, structureBoundingBoxIn, randomIn, 0.8F, 0, 2, 0, 2, 2, i, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false
          );
          if (this.hasSpiders) {
-            this.func_175805_a(
+            this.fillWithBlocksRandomly(
                worldIn, structureBoundingBoxIn, randomIn, 0.6F, 0, 0, 0, 2, 1, i, Blocks.web.getDefaultState(), Blocks.air.getDefaultState(), false
             );
          }
@@ -498,7 +498,7 @@ public class StructureMineshaftPieces {
          this.isMultipleFloors = structurebb.getYSize() > 3;
       }
 
-      public static StructureBoundingBox func_175813_a(List<StructureComponent> listIn, Random rand, int x, int y, int z, EnumFacing facing) {
+      public static StructureBoundingBox findCrossing(List<StructureComponent> listIn, Random rand, int x, int y, int z, EnumFacing facing) {
          StructureBoundingBox structureBoundingBox = new StructureBoundingBox(x, y, z, x, y + 2, z);
          if (rand.nextInt(4) == 0) {
             structureBoundingBox.maxY += 4;
@@ -534,71 +534,71 @@ public class StructureMineshaftPieces {
          int i = this.getComponentType();
          switch (this.corridorDirection) {
             case NORTH:
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ - 1, EnumFacing.NORTH, i
                );
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, EnumFacing.WEST, i
                );
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.maxX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, EnumFacing.EAST, i
                );
                break;
             case SOUTH:
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ + 1, EnumFacing.SOUTH, i
                );
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, EnumFacing.WEST, i
                );
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.maxX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, EnumFacing.EAST, i
                );
                break;
             case WEST:
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ - 1, EnumFacing.NORTH, i
                );
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ + 1, EnumFacing.SOUTH, i
                );
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, EnumFacing.WEST, i
                );
                break;
             case EAST:
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ - 1, EnumFacing.NORTH, i
                );
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ + 1, EnumFacing.SOUTH, i
                );
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.maxX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, EnumFacing.EAST, i
                );
          }
 
          if (this.isMultipleFloors) {
             if (rand.nextBoolean()) {
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX + 1, this.boundingBox.minY + 3 + 1, this.boundingBox.minZ - 1, EnumFacing.NORTH, i
                );
             }
 
             if (rand.nextBoolean()) {
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX - 1, this.boundingBox.minY + 3 + 1, this.boundingBox.minZ + 1, EnumFacing.WEST, i
                );
             }
 
             if (rand.nextBoolean()) {
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.maxX + 1, this.boundingBox.minY + 3 + 1, this.boundingBox.minZ + 1, EnumFacing.EAST, i
                );
             }
 
             if (rand.nextBoolean()) {
-               StructureMineshaftPieces.func_175890_b(
+               StructureMineshaftPieces.generateAndAddPiece(
                   componentIn, listIn, rand, this.boundingBox.minX + 1, this.boundingBox.minY + 3 + 1, this.boundingBox.maxZ + 1, EnumFacing.SOUTH, i
                );
             }
@@ -798,7 +798,7 @@ public class StructureMineshaftPieces {
                break;
             }
 
-            StructureComponent structureComponent = StructureMineshaftPieces.func_175890_b(
+            StructureComponent structureComponent = StructureMineshaftPieces.generateAndAddPiece(
                componentIn,
                listIn,
                rand,
@@ -825,7 +825,7 @@ public class StructureMineshaftPieces {
                break;
             }
 
-            StructureComponent structureComponent2 = StructureMineshaftPieces.func_175890_b(
+            StructureComponent structureComponent2 = StructureMineshaftPieces.generateAndAddPiece(
                componentIn,
                listIn,
                rand,
@@ -852,7 +852,7 @@ public class StructureMineshaftPieces {
                break;
             }
 
-            StructureComponent structureComponent3 = StructureMineshaftPieces.func_175890_b(
+            StructureComponent structureComponent3 = StructureMineshaftPieces.generateAndAddPiece(
                componentIn,
                listIn,
                rand,
@@ -879,7 +879,7 @@ public class StructureMineshaftPieces {
                break;
             }
 
-            StructureComponent structureComponent4 = StructureMineshaftPieces.func_175890_b(
+            StructureComponent structureComponent4 = StructureMineshaftPieces.generateAndAddPiece(
                componentIn,
                listIn,
                rand,
@@ -964,8 +964,8 @@ public class StructureMineshaftPieces {
       }
 
       @Override
-      public void func_181138_a(int i, int j, int k) {
-         super.func_181138_a(i, j, k);
+      public void offset(int i, int j, int k) {
+         super.offset(i, j, k);
 
          for (StructureBoundingBox structureBoundingBox : this.roomsLinkedToTheRoom) {
             structureBoundingBox.offset(i, j, k);
@@ -1011,7 +1011,7 @@ public class StructureMineshaftPieces {
       public void readStructureFromNBT(NBTTagCompound tagCompound) {
       }
 
-      public static StructureBoundingBox func_175812_a(List<StructureComponent> listIn, Random rand, int x, int y, int z, EnumFacing facing) {
+      public static StructureBoundingBox findStairs(List<StructureComponent> listIn, Random rand, int x, int y, int z, EnumFacing facing) {
          StructureBoundingBox structureBoundingBox = new StructureBoundingBox(x, y - 5, z, x, y + 2, z);
          switch (facing) {
             case NORTH:
@@ -1040,22 +1040,22 @@ public class StructureMineshaftPieces {
          if (this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case NORTH:
-                  StructureMineshaftPieces.func_175890_b(
+                  StructureMineshaftPieces.generateAndAddPiece(
                      componentIn, listIn, rand, this.boundingBox.minX, this.boundingBox.minY, this.boundingBox.minZ - 1, EnumFacing.NORTH, i
                   );
                   break;
                case SOUTH:
-                  StructureMineshaftPieces.func_175890_b(
+                  StructureMineshaftPieces.generateAndAddPiece(
                      componentIn, listIn, rand, this.boundingBox.minX, this.boundingBox.minY, this.boundingBox.maxZ + 1, EnumFacing.SOUTH, i
                   );
                   break;
                case WEST:
-                  StructureMineshaftPieces.func_175890_b(
+                  StructureMineshaftPieces.generateAndAddPiece(
                      componentIn, listIn, rand, this.boundingBox.minX - 1, this.boundingBox.minY, this.boundingBox.minZ, EnumFacing.WEST, i
                   );
                   break;
                case EAST:
-                  StructureMineshaftPieces.func_175890_b(
+                  StructureMineshaftPieces.generateAndAddPiece(
                      componentIn, listIn, rand, this.boundingBox.maxX + 1, this.boundingBox.minY, this.boundingBox.minZ, EnumFacing.EAST, i
                   );
             }

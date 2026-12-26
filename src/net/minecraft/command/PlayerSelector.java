@@ -76,7 +76,7 @@ public class PlayerSelector {
          }
 
          String string = matcher2.group(1);
-         BlockPos blockPos = func_179664_b(map, sender.getPosition());
+         BlockPos blockPos = getBlockPosFromArguments(map, sender.getPosition());
          List list = getWorlds(sender, map);
          ArrayList arrayList = Lists.newArrayList();
 
@@ -84,19 +84,19 @@ public class PlayerSelector {
             World world = (World)object;
             if (world != null) {
                ArrayList arrayList2 = Lists.newArrayList();
-               arrayList2.addAll(func_179663_a(map, string));
+               arrayList2.addAll(getTypePredicates(map, string));
                arrayList2.addAll(getXpLevelPredicates(map));
                arrayList2.addAll(getGamemodePredicates(map));
                arrayList2.addAll(getTeamPredicates(map));
                arrayList2.addAll(getScorePredicates(map));
                arrayList2.addAll(getNamePredicates(map));
-               arrayList2.addAll(func_180698_a(map, blockPos));
+               arrayList2.addAll(getRadiusPredicates(map, blockPos));
                arrayList2.addAll(getRotationsPredicates(map));
                arrayList.addAll(filterResults(map, targetClass, arrayList2, string, world, blockPos));
             }
          }
 
-         return func_179658_a(arrayList, map, sender, targetClass, string, blockPos);
+         return getEntitiesFromPredicates(arrayList, map, sender, targetClass, string, blockPos);
       } else {
          return Collections.emptyList();
       }
@@ -104,7 +104,7 @@ public class PlayerSelector {
 
    private static List<World> getWorlds(ICommandSender sender, Map<String, String> argumentMap) {
       ArrayList arrayList = Lists.newArrayList();
-      if (func_179665_h(argumentMap)) {
+      if (hasArgument(argumentMap)) {
          arrayList.add(sender.getEntityWorld());
       } else {
          Collections.addAll(arrayList, MinecraftServer.getServer().worldServers);
@@ -114,7 +114,7 @@ public class PlayerSelector {
    }
 
    private static <T extends Entity> boolean isEntityTypeValid(ICommandSender commandSender, Map<String, String> params) {
-      String string = func_179651_b(params, "type");
+      String string = getArgument(params, "type");
       string = string != null && string.startsWith("!") ? string.substring(1) : string;
       if (string != null && !EntityList.isStringValidEntityName(string)) {
          ChatComponentTranslation chatComponentTranslation = new ChatComponentTranslation("commands.generic.entity.invalidType", string);
@@ -126,9 +126,9 @@ public class PlayerSelector {
       }
    }
 
-   private static List<Predicate<Entity>> func_179663_a(Map<String, String> map, String string) {
+   private static List<Predicate<Entity>> getTypePredicates(Map<String, String> map, String string) {
       ArrayList arrayList = Lists.newArrayList();
-      String string2 = func_179651_b(map, "type");
+      String string2 = getArgument(map, "type");
       final boolean bl = string2 != null && string2.startsWith("!");
       if (bl) {
          string2 = string2.substring(1);
@@ -197,7 +197,7 @@ public class PlayerSelector {
 
    private static List<Predicate<Entity>> getTeamPredicates(Map<String, String> map) {
       ArrayList arrayList = Lists.newArrayList();
-      String string = func_179651_b(map, "team");
+      String string = getArgument(map, "team");
       final boolean bl = string != null && string.startsWith("!");
       if (bl) {
          string = string.substring(1);
@@ -224,7 +224,7 @@ public class PlayerSelector {
 
    private static List<Predicate<Entity>> getScorePredicates(Map<String, String> map) {
       ArrayList arrayList = Lists.newArrayList();
-      final Map map2 = func_96560_a(map);
+      final Map map2 = getScoreMap(map);
       if (map2 != null && map2.size() > 0) {
          arrayList.add(new Predicate<Entity>() {
             public boolean apply(Entity entity) {
@@ -270,7 +270,7 @@ public class PlayerSelector {
 
    private static List<Predicate<Entity>> getNamePredicates(Map<String, String> map) {
       ArrayList arrayList = Lists.newArrayList();
-      String string = func_179651_b(map, "name");
+      String string = getArgument(map, "name");
       final boolean bl = string != null && string.startsWith("!");
       if (bl) {
          string = string.substring(1);
@@ -288,7 +288,7 @@ public class PlayerSelector {
       return arrayList;
    }
 
-   private static List<Predicate<Entity>> func_180698_a(Map<String, String> map, final BlockPos blockPos) {
+   private static List<Predicate<Entity>> getRadiusPredicates(Map<String, String> map, final BlockPos blockPos) {
       ArrayList arrayList = Lists.newArrayList();
       final int i = parseIntWithDefault(map, "rm", -1);
       final int j = parseIntWithDefault(map, "r", -1);
@@ -337,7 +337,7 @@ public class PlayerSelector {
       Map<String, String> params, Class<? extends T> entityClass, List<Predicate<Entity>> inputList, String typeIn, World worldIn, BlockPos position
    ) {
       ArrayList arrayList = Lists.newArrayList();
-      String string = func_179651_b(params, "type");
+      String string = getArgument(params, "type");
       string = string != null && string.startsWith("!") ? string.substring(1) : string;
       boolean bl = !typeIn.equals("e");
       boolean bl2 = typeIn.equals("r") && string != null;
@@ -352,7 +352,7 @@ public class PlayerSelector {
          int n = worldIn.loadedEntityList.size();
          boolean bl3 = m < n / 16;
          if (params.containsKey("dx") || params.containsKey("dy") || params.containsKey("dz")) {
-            final AxisAlignedBB axisAlignedBB = func_179661_a(position, i, j, k);
+            final AxisAlignedBB axisAlignedBB = getAABB(position, i, j, k);
             if (bl && bl3 && !bl2) {
                Predicate predicate3 = new Predicate<Entity>() {
                   public boolean apply(Entity entity) {
@@ -397,7 +397,7 @@ public class PlayerSelector {
       return arrayList;
    }
 
-   private static <T extends Entity> List<T> func_179658_a(
+   private static <T extends Entity> List<T> getEntitiesFromPredicates(
       List<T> list, Map<String, String> map, ICommandSender iCommandSender, Class<? extends T> class2, String string, final BlockPos blockPos
    ) {
       int i = parseIntWithDefault(map, "c", !string.equals("a") && !string.equals("e") ? 1 : 0);
@@ -429,7 +429,7 @@ public class PlayerSelector {
       return list;
    }
 
-   private static AxisAlignedBB func_179661_a(BlockPos blockPos, int i, int j, int k) {
+   private static AxisAlignedBB getAABB(BlockPos blockPos, int i, int j, int k) {
       boolean bl = i < 0;
       boolean bl2 = j < 0;
       boolean bl3 = k < 0;
@@ -455,13 +455,13 @@ public class PlayerSelector {
       return i;
    }
 
-   private static BlockPos func_179664_b(Map<String, String> map, BlockPos blockPos) {
+   private static BlockPos getBlockPosFromArguments(Map<String, String> map, BlockPos blockPos) {
       return new BlockPos(
          parseIntWithDefault(map, "x", blockPos.getX()), parseIntWithDefault(map, "y", blockPos.getY()), parseIntWithDefault(map, "z", blockPos.getZ())
       );
    }
 
-   private static boolean func_179665_h(Map<String, String> map) {
+   private static boolean hasArgument(Map<String, String> map) {
       for (String string : WORLD_BINDING_ARGS) {
          if (map.containsKey(string)) {
             return true;
@@ -475,11 +475,11 @@ public class PlayerSelector {
       return map.containsKey(string) ? MathHelper.parseIntWithDefault((String)map.get(string), i) : i;
    }
 
-   private static String func_179651_b(Map<String, String> map, String string) {
+   private static String getArgument(Map<String, String> map, String string) {
       return (String)map.get(string);
    }
 
-   public static Map<String, Integer> func_96560_a(Map<String, String> map) {
+   public static Map<String, Integer> getScoreMap(Map<String, String> map) {
       HashMap hashMap = Maps.newHashMap();
 
       for (String string : map.keySet()) {

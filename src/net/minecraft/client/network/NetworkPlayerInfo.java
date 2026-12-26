@@ -22,11 +22,11 @@ public class NetworkPlayerInfo {
    private ResourceLocation locationCape;
    private String skinType;
    private IChatComponent displayName;
-   private int field_178873_i = 0;
-   private int field_178870_j = 0;
-   private long field_178871_k = 0L;
-   private long field_178868_l = 0L;
-   private long field_178869_m = 0L;
+   private int lastHealth = 0;
+   private int displayHealth = 0;
+   private long lastHealthTime = 0L;
+   private long healthBlinkTime = 0L;
+   private long renderVisibilityId = 0L;
    public Stopwatch lookupTimer = new Stopwatch();
    public int nickedTicks;
 
@@ -132,43 +132,43 @@ public class NetworkPlayerInfo {
       return this.displayName;
    }
 
-   public int func_178835_l() {
-      return this.field_178873_i;
+   public int getLastHealth() {
+      return this.lastHealth;
    }
 
-   public void func_178836_b(int i) {
-      this.field_178873_i = i;
+   public void setLastHealth(int i) {
+      this.lastHealth = i;
    }
 
-   public int func_178860_m() {
-      return this.field_178870_j;
+   public int getDisplayHealth() {
+      return this.displayHealth;
    }
 
-   public void func_178857_c(int i) {
-      this.field_178870_j = i;
+   public void setDisplayHealth(int i) {
+      this.displayHealth = i;
    }
 
-   public long func_178847_n() {
-      return this.field_178871_k;
+   public long getLastHealthTime() {
+      return this.lastHealthTime;
    }
 
-   public void func_178846_a(long l) {
-      this.field_178871_k = l;
+   public void setLastHealthTime(long l) {
+      this.lastHealthTime = l;
    }
 
-   public long func_178858_o() {
-      return this.field_178868_l;
+   public long getHealthBlinkTime() {
+      return this.healthBlinkTime;
    }
 
-   public void func_178844_b(long l) {
-      this.field_178868_l = l;
+   public void setHealthBlinkTime(long l) {
+      this.healthBlinkTime = l;
    }
 
-   public long func_178855_p() {
-      return this.field_178869_m;
+   public long getRenderVisibilityId() {
+      return this.renderVisibilityId;
    }
 
-   public void func_178843_c(long l) {
-      this.field_178869_m = l;
+   public void setRenderVisibilityId(long l) {
+      this.renderVisibilityId = l;
    }
 }

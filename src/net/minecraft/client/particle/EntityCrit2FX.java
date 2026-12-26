@@ -6,7 +6,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 public class EntityCrit2FX extends EntityFX {
-   public float field_174839_a;
+   public float oSize;
 
    public EntityCrit2FX(World worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double d, double e, double d2) {
       this(worldIn, xCoordIn, yCoordIn, zCoordIn, d, e, d2, 1.0F);
@@ -23,7 +23,7 @@ public class EntityCrit2FX extends EntityFX {
       this.particleRed = this.particleGreen = this.particleBlue = (float)(Math.random() * 0.3F + 0.6F);
       this.particleScale *= 0.75F;
       this.particleScale *= f;
-      this.field_174839_a = this.particleScale;
+      this.oSize = this.particleScale;
       this.particleMaxAge = (int)(6.0 / (Math.random() * 0.8 + 0.6));
       this.particleMaxAge = (int)(this.particleMaxAge * f);
       this.noClip = false;
@@ -44,7 +44,7 @@ public class EntityCrit2FX extends EntityFX {
    ) {
       float f = (this.particleAge + partialTicks) / this.particleMaxAge * 32.0F;
       f = MathHelper.clamp_float(f, 0.0F, 1.0F);
-      this.particleScale = this.field_174839_a * f;
+      this.particleScale = this.oSize * f;
       super.renderParticle(worldRendererIn, entityIn, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
    }
 

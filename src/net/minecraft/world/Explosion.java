@@ -128,7 +128,7 @@ public class Explosion {
                   double d12 = this.worldObj.getBlockDensity(vec3, entity.getEntityBoundingBox());
                   double d13 = (1.0 - d7) * d12;
                   entity.attackEntityFrom(DamageSource.setExplosionSource(this), (int)((d13 * d13 + d13) / 2.0 * 8.0 * h + 1.0));
-                  double d14 = EnchantmentProtection.func_92092_a(entity, d13);
+                  double d14 = EnchantmentProtection.getBlastDamageReduction(entity, d13);
                   entity.motionX += d8 * d14;
                   entity.motionY += d9 * d14;
                   entity.motionZ += d10 * d14;

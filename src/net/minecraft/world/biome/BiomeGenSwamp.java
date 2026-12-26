@@ -34,7 +34,7 @@ public class BiomeGenSwamp extends BiomeGenBase {
 
    @Override
    public int getGrassColorAtPos(BlockPos pos) {
-      double d = GRASS_COLOR_NOISE.func_151601_a(pos.getX() * 0.0225, pos.getZ() * 0.0225);
+      double d = GRASS_COLOR_NOISE.getValue(pos.getX() * 0.0225, pos.getZ() * 0.0225);
       return d < -0.1 ? 5011004 : 6975545;
    }
 
@@ -50,7 +50,7 @@ public class BiomeGenSwamp extends BiomeGenBase {
 
    @Override
    public void genTerrainBlocks(World worldIn, Random rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
-      double d = GRASS_COLOR_NOISE.func_151601_a(x * 0.25, z * 0.25);
+      double d = GRASS_COLOR_NOISE.getValue(x * 0.25, z * 0.25);
       if (d > 0.0) {
          int i = x & 15;
          int j = z & 15;

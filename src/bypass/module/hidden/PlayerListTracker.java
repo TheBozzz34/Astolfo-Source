@@ -124,7 +124,7 @@ public final class PlayerListTracker extends HiddenModule {
             || !client.getModuleManager().get(AutoHypixel.class).isEnabled()) {
             playerStats.clear();
          } else if (checkTimer.hasElapsed(15000.0F)) {
-            List list = GuiPlayerTabOverlay.field_175252_a.sortedCopy(mc.thePlayer.sendQueue.getPlayerInfoMap());
+            List list = GuiPlayerTabOverlay.ENTRY_ORDERING.sortedCopy(mc.thePlayer.sendQueue.getPlayerInfoMap());
             tabListNames.clear();
 
             for (Object object : list) {

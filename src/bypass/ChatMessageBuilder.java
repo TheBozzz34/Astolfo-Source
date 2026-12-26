@@ -128,7 +128,7 @@ public class ChatMessageBuilder implements ClientAccess {
             chatComponentText2.getSiblings().add(new ChatComponentText(iChatComponent2.getUnformattedText()).setChatStyle(iChatComponent2.getChatStyle()));
             if (iChatComponent2 instanceof AlignedChatComponent) {
                AlignedChatComponent alignedChatComponent = (AlignedChatComponent)iChatComponent2;
-               String string = GuiUtilRenderComponents.func_178909_a(chatComponentText2.getFormattedText(), false);
+               String string = GuiUtilRenderComponents.removeTextColorsIfConfigured(chatComponentText2.getFormattedText(), false);
                alignedChatComponent.padWidth = mc.fontRendererObj.getStringWidth(string);
                j += alignedChatComponent.padWidth;
                arrayList.add(alignedChatComponent);

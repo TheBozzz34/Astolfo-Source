@@ -13,7 +13,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ResourcePackListEntryDefault extends ResourcePackListEntry {
    private static final Logger logger = LogManager.getLogger();
-   private final IResourcePack field_148320_d = this.mc.getResourcePackRepository().rprDefaultResourcePack;
+   private final IResourcePack resourcePack = this.mc.getResourcePackRepository().rprDefaultResourcePack;
    private final ResourceLocation resourcePackIcon;
 
    public ResourcePackListEntryDefault(GuiScreenResourcePacks resourcePacksGUIIn) {
@@ -21,7 +21,7 @@ public class ResourcePackListEntryDefault extends ResourcePackListEntry {
 
       DynamicTexture dynamicTexture;
       try {
-         dynamicTexture = new DynamicTexture(this.field_148320_d.getPackImage());
+         dynamicTexture = new DynamicTexture(this.resourcePack.getPackImage());
       } catch (IOException ioException) {
          dynamicTexture = TextureUtil.missingTexture;
       }
@@ -30,14 +30,14 @@ public class ResourcePackListEntryDefault extends ResourcePackListEntry {
    }
 
    @Override
-   public int func_183019_a() {
+   public int getResourcePackFormat() {
       return 1;
    }
 
    @Override
-   public String func_148311_a() {
+   public String getResourcePackDescription() {
       try {
-         PackMetadataSection packMetadataSection = this.field_148320_d.getPackMetadata(this.mc.getResourcePackRepository().rprMetadataSerializer, "pack");
+         PackMetadataSection packMetadataSection = this.resourcePack.getPackMetadata(this.mc.getResourcePackRepository().rprMetadataSerializer, "pack");
          if (packMetadataSection != null) {
             return packMetadataSection.getPackDescription().getFormattedText();
          }
@@ -51,37 +51,37 @@ public class ResourcePackListEntryDefault extends ResourcePackListEntry {
    }
 
    @Override
-   public boolean func_148309_e() {
+   public boolean canMoveRight() {
       return false;
    }
 
    @Override
-   public boolean func_148308_f() {
+   public boolean canMoveLeft() {
       return false;
    }
 
    @Override
-   public boolean func_148314_g() {
+   public boolean canMoveUp() {
       return false;
    }
 
    @Override
-   public boolean func_148307_h() {
+   public boolean canMoveDown() {
       return false;
    }
 
    @Override
-   public String func_148312_b() {
+   public String getResourcePackName() {
       return "Default";
    }
 
    @Override
-   public void func_148313_c() {
+   public void bindResourcePackIcon() {
       this.mc.getTextureManager().bindTexture(this.resourcePackIcon);
    }
 
    @Override
-   public boolean func_148310_d() {
+   public boolean showHoverOverlay() {
       return false;
    }
 }

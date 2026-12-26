@@ -38,7 +38,7 @@ public abstract class GenLayer {
       int i = 4;
       int j = i;
       if (worldType == WorldType.CUSTOMIZED && string.length() > 0) {
-         chunkProviderSettings = ChunkProviderSettings.Factory.jsonToFactory(string).func_177864_b();
+         chunkProviderSettings = ChunkProviderSettings.Factory.jsonToFactory(string).build();
          i = chunkProviderSettings.biomeSize;
          j = chunkProviderSettings.riverSize;
       }

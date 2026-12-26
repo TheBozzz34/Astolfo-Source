@@ -125,7 +125,7 @@ public class BlockRedstoneComparator extends BlockRedstoneDiode implements ITile
          } else if (block.getMaterial() == Material.air) {
             EntityItemFrame entityItemFrame = this.findItemFrame(worldIn, enumFacing, blockPos);
             if (entityItemFrame != null) {
-               i = entityItemFrame.func_174866_q();
+               i = entityItemFrame.getAnalogOutput();
             }
          }
       }

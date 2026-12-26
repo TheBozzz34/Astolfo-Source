@@ -51,7 +51,7 @@ public class Chunk {
    private final ClassInheritanceMultiMap<Entity>[] entityLists;
    private boolean isTerrainPopulated;
    private boolean isLightPopulated;
-   private boolean field_150815_m;
+   private boolean ticked;
    private boolean isModified;
    private boolean hasEntities;
    private long lastSaveTime;
@@ -398,7 +398,7 @@ public class Chunk {
          }
 
          if (pos.getY() == 70) {
-            iBlockState = ChunkProviderDebug.func_177461_b(pos.getX(), pos.getZ());
+            iBlockState = ChunkProviderDebug.getBlockStateFor(pos.getX(), pos.getZ());
          }
 
          return iBlockState == null ? Blocks.air.getDefaultState() : iBlockState;
@@ -854,14 +854,14 @@ public class Chunk {
       return new BlockPos(pos.getX(), this.precipitationHeightMap[k], pos.getZ());
    }
 
-   public void func_150804_b(boolean bl) {
+   public void onTick(boolean bl) {
       if (this.isGapLightingUpdated && !this.worldObj.provider.getHasNoSky() && !bl) {
          this.recheckGaps(this.worldObj.isRemote);
       }
 
-      this.field_150815_m = true;
+      this.ticked = true;
       if (!this.isLightPopulated && this.isTerrainPopulated) {
-         this.func_150809_p();
+         this.checkLight();
       }
 
       while (!this.tileEntityPosQueue.isEmpty()) {
@@ -875,7 +875,7 @@ public class Chunk {
    }
 
    public boolean isPopulated() {
-      return this.field_150815_m && this.isTerrainPopulated && this.isLightPopulated;
+      return this.ticked && this.isTerrainPopulated && this.isLightPopulated;
    }
 
    public ChunkCoordIntPair getChunkCoordIntPair() {
@@ -1033,7 +1033,7 @@ public class Chunk {
       }
    }
 
-   public void func_150809_p() {
+   public void checkLight() {
       this.isTerrainPopulated = true;
       this.isLightPopulated = true;
       BlockPos blockPos = new BlockPos(this.xPosition << 4, 0, this.zPosition << 4);
@@ -1042,7 +1042,7 @@ public class Chunk {
             label44:
             for (int i = 0; i < 16; i++) {
                for (int j = 0; j < 16; j++) {
-                  if (!this.func_150811_f(i, j)) {
+                  if (!this.checkLight(i, j)) {
                      this.isLightPopulated = false;
                      break label44;
                   }
@@ -1052,10 +1052,10 @@ public class Chunk {
             if (this.isLightPopulated) {
                for (Object object : EnumFacing.Plane.HORIZONTAL) {
                   int k = ((EnumFacing)object).getAxisDirection() == EnumFacing.AxisDirection.POSITIVE ? 16 : 1;
-                  this.worldObj.getChunkFromBlockCoords(blockPos.offset((EnumFacing)object, k)).func_180700_a(((EnumFacing)object).getOpposite());
+                  this.worldObj.getChunkFromBlockCoords(blockPos.offset((EnumFacing)object, k)).checkLightSide(((EnumFacing)object).getOpposite());
                }
 
-               this.func_177441_y();
+               this.setSkylightUpdated();
             }
          } else {
             this.isLightPopulated = false;
@@ -1063,7 +1063,7 @@ public class Chunk {
       }
    }
 
-   private void func_177441_y() {
+   private void setSkylightUpdated() {
       for (int i = 0; i < this.updateSkylightColumns.length; i++) {
          this.updateSkylightColumns[i] = true;
       }
@@ -1071,29 +1071,29 @@ public class Chunk {
       this.recheckGaps(false);
    }
 
-   private void func_180700_a(EnumFacing facing) {
+   private void checkLightSide(EnumFacing facing) {
       if (this.isTerrainPopulated) {
          if (facing == EnumFacing.EAST) {
             for (int i = 0; i < 16; i++) {
-               this.func_150811_f(15, i);
+               this.checkLight(15, i);
             }
          } else if (facing == EnumFacing.WEST) {
             for (int j = 0; j < 16; j++) {
-               this.func_150811_f(0, j);
+               this.checkLight(0, j);
             }
          } else if (facing == EnumFacing.SOUTH) {
             for (int k = 0; k < 16; k++) {
-               this.func_150811_f(k, 15);
+               this.checkLight(k, 15);
             }
          } else if (facing == EnumFacing.NORTH) {
             for (int l = 0; l < 16; l++) {
-               this.func_150811_f(l, 0);
+               this.checkLight(l, 0);
             }
          }
       }
    }
 
-   private boolean func_150811_f(int x, int z) {
+   private boolean checkLight(int x, int z) {
       int i = this.getTopFilledSegment();
       boolean bl = false;
       boolean bl2 = false;

@@ -155,7 +155,7 @@ public class EntitySpider extends EntityMob {
       if (livingdata == null) {
          livingdata = new EntitySpider.GroupData();
          if (this.worldObj.getDifficulty() == EnumDifficulty.HARD && this.worldObj.rand.nextFloat() < 0.1F * difficulty.getClampedAdditionalDifficulty()) {
-            ((EntitySpider.GroupData)livingdata).func_111104_a(this.worldObj.rand);
+            ((EntitySpider.GroupData)livingdata).setRandomEffect(this.worldObj.rand);
          }
       }
 
@@ -191,7 +191,7 @@ public class EntitySpider extends EntityMob {
       }
 
       @Override
-      public double func_179512_a(EntityLivingBase attackTargetIn) {
+      public double getAttackReachSqr(EntityLivingBase attackTargetIn) {
          return 4.0F + attackTargetIn.width;
       }
    }
@@ -211,7 +211,7 @@ public class EntitySpider extends EntityMob {
    public static class GroupData implements IEntityLivingData {
       public int potionEffectId;
 
-      public void func_111104_a(Random randIn) {
+      public void setRandomEffect(Random randIn) {
          int i = randIn.nextInt(5);
          if (i <= 1) {
             this.potionEffectId = Potion.moveSpeed.id;

@@ -9,7 +9,7 @@ import net.minecraft.village.MerchantRecipe;
 public class SlotMerchantResult extends Slot {
    private final InventoryMerchant theMerchantInventory;
    private EntityPlayer thePlayer;
-   private int field_75231_g;
+   private int removeCount;
    private final IMerchant theMerchant;
 
    public SlotMerchantResult(EntityPlayer player, IMerchant merchant, InventoryMerchant merchantInventory, int slotIndex, int xPosition, int yPosition) {
@@ -27,7 +27,7 @@ public class SlotMerchantResult extends Slot {
    @Override
    public ItemStack decrStackSize(int amount) {
       if (this.getHasStack()) {
-         this.field_75231_g = this.field_75231_g + Math.min(amount, this.getStack().stackSize);
+         this.removeCount = this.removeCount + Math.min(amount, this.getStack().stackSize);
       }
 
       return super.decrStackSize(amount);
@@ -35,14 +35,14 @@ public class SlotMerchantResult extends Slot {
 
    @Override
    public void onCrafting(ItemStack stack, int amount) {
-      this.field_75231_g += amount;
+      this.removeCount += amount;
       this.onCrafting(stack);
    }
 
    @Override
    public void onCrafting(ItemStack stack) {
-      stack.onCrafting(this.thePlayer.worldObj, this.thePlayer, this.field_75231_g);
-      this.field_75231_g = 0;
+      stack.onCrafting(this.thePlayer.worldObj, this.thePlayer, this.removeCount);
+      this.removeCount = 0;
    }
 
    @Override

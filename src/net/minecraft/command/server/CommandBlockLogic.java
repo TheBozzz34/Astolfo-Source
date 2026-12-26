@@ -145,9 +145,9 @@ public abstract class CommandBlockLogic implements ICommandSender {
 
    public abstract void updateCommand();
 
-   public abstract int func_145751_f();
+   public abstract int getCommandBlockType();
 
-   public abstract void func_145757_a(ByteBuf byteBuf);
+   public abstract void fillInInfo(ByteBuf byteBuf);
 
    public void setLastOutput(IChatComponent lastOutputMessage) {
       this.lastOutput = lastOutputMessage;

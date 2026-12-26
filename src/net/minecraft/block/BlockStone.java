@@ -30,7 +30,7 @@ public class BlockStone extends Block {
 
    @Override
    public MapColor getMapColor(IBlockState state) {
-      return state.getValue(VARIANT).func_181072_c();
+      return state.getValue(VARIANT).getMapColor();
    }
 
    @Override
@@ -78,7 +78,7 @@ public class BlockStone extends Block {
       private final int meta;
       private final String name;
       private final String unlocalizedName;
-      private final MapColor field_181073_l;
+      private final MapColor mapColor;
 
       EnumType(int j, MapColor mapColor, String string2) {
          this(j, mapColor, string2, string2);
@@ -88,15 +88,15 @@ public class BlockStone extends Block {
          this.meta = j;
          this.name = string2;
          this.unlocalizedName = string3;
-         this.field_181073_l = mapColor;
+         this.mapColor = mapColor;
       }
 
       public int getMetadata() {
          return this.meta;
       }
 
-      public MapColor func_181072_c() {
-         return this.field_181073_l;
+      public MapColor getMapColor() {
+         return this.mapColor;
       }
 
       @Override

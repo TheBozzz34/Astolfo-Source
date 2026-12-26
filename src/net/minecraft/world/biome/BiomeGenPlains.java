@@ -8,7 +8,7 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 
 public class BiomeGenPlains extends BiomeGenBase {
-   public boolean field_150628_aC;
+   public boolean sunflowers;
 
    public BiomeGenPlains(int id) {
       super(id);
@@ -22,7 +22,7 @@ public class BiomeGenPlains extends BiomeGenBase {
 
    @Override
    public BlockFlower.EnumFlowerType pickRandomFlower(Random rand, BlockPos pos) {
-      double d = GRASS_COLOR_NOISE.func_151601_a(pos.getX() / 200.0, pos.getZ() / 200.0);
+      double d = GRASS_COLOR_NOISE.getValue(pos.getX() / 200.0, pos.getZ() / 200.0);
       if (d < -0.8) {
          int i = rand.nextInt(4);
          switch (i) {
@@ -46,7 +46,7 @@ public class BiomeGenPlains extends BiomeGenBase {
 
    @Override
    public void decorate(World worldIn, Random rand, BlockPos pos) {
-      double d = GRASS_COLOR_NOISE.func_151601_a((pos.getX() + 8) / 200.0, (pos.getZ() + 8) / 200.0);
+      double d = GRASS_COLOR_NOISE.getValue((pos.getX() + 8) / 200.0, (pos.getZ() + 8) / 200.0);
       if (d < -0.8) {
          this.theBiomeDecorator.flowersPerChunk = 15;
          this.theBiomeDecorator.grassPerChunk = 5;
@@ -63,7 +63,7 @@ public class BiomeGenPlains extends BiomeGenBase {
          }
       }
 
-      if (this.field_150628_aC) {
+      if (this.sunflowers) {
          DOUBLE_PLANT_GENERATOR.setPlantType(BlockDoublePlant.EnumPlantType.SUNFLOWER);
 
          for (int m = 0; m < 10; m++) {
@@ -81,7 +81,7 @@ public class BiomeGenPlains extends BiomeGenBase {
    public BiomeGenBase createMutatedBiome(int i) {
       BiomeGenPlains biomeGenPlains = new BiomeGenPlains(i);
       biomeGenPlains.setBiomeName("Sunflower Plains");
-      biomeGenPlains.field_150628_aC = true;
+      biomeGenPlains.sunflowers = true;
       biomeGenPlains.setColor(9286496);
       biomeGenPlains.field_150609_ah = 14273354;
       return biomeGenPlains;

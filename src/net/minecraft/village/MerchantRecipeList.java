@@ -19,8 +19,11 @@ public class MerchantRecipeList extends ArrayList<MerchantRecipe> {
    public MerchantRecipe canRecipeBeUsed(ItemStack itemStack, ItemStack itemStack2, int i) {
       if (i > 0 && i < this.size()) {
          MerchantRecipe merchantRecipe = this.get(i);
-         return this.func_181078_a(itemStack, merchantRecipe.getItemToBuy())
-               && (itemStack2 == null && !merchantRecipe.hasSecondItemToBuy() || merchantRecipe.hasSecondItemToBuy() && this.func_181078_a(itemStack2, merchantRecipe.getSecondItemToBuy()))
+         return this.areItemStacksExactlyEqual(itemStack, merchantRecipe.getItemToBuy())
+               && (
+                  itemStack2 == null && !merchantRecipe.hasSecondItemToBuy()
+                     || merchantRecipe.hasSecondItemToBuy() && this.areItemStacksExactlyEqual(itemStack2, merchantRecipe.getSecondItemToBuy())
+               )
                && itemStack.stackSize >= merchantRecipe.getItemToBuy().stackSize
                && (!merchantRecipe.hasSecondItemToBuy() || itemStack2.stackSize >= merchantRecipe.getSecondItemToBuy().stackSize)
             ? merchantRecipe
@@ -29,12 +32,12 @@ public class MerchantRecipeList extends ArrayList<MerchantRecipe> {
 
       for (int j = 0; j < this.size(); j++) {
          MerchantRecipe merchantRecipe2 = this.get(j);
-         if (this.func_181078_a(itemStack, merchantRecipe2.getItemToBuy())
+         if (this.areItemStacksExactlyEqual(itemStack, merchantRecipe2.getItemToBuy())
             && itemStack.stackSize >= merchantRecipe2.getItemToBuy().stackSize
             && (
                !merchantRecipe2.hasSecondItemToBuy() && itemStack2 == null
                   || merchantRecipe2.hasSecondItemToBuy()
-                     && this.func_181078_a(itemStack2, merchantRecipe2.getSecondItemToBuy())
+                     && this.areItemStacksExactlyEqual(itemStack2, merchantRecipe2.getSecondItemToBuy())
                      && itemStack2.stackSize >= merchantRecipe2.getSecondItemToBuy().stackSize
             )) {
             return merchantRecipe2;
@@ -44,11 +47,9 @@ public class MerchantRecipeList extends ArrayList<MerchantRecipe> {
       return null;
    }
 
-   private boolean func_181078_a(ItemStack itemStack, ItemStack itemStack2) {
+   private boolean areItemStacksExactlyEqual(ItemStack itemStack, ItemStack itemStack2) {
       return ItemStack.areItemsEqual(itemStack, itemStack2)
-         && (
-            !itemStack2.hasTagCompound() || itemStack.hasTagCompound() && NBTUtil.func_181123_a(itemStack2.getTagCompound(), itemStack.getTagCompound(), false)
-         );
+         && (!itemStack2.hasTagCompound() || itemStack.hasTagCompound() && NBTUtil.areNBTEquals(itemStack2.getTagCompound(), itemStack.getTagCompound(), false));
    }
 
    public void writeToBuf(PacketBuffer buffer) {

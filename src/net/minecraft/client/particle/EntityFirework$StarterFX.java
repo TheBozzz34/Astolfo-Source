@@ -59,7 +59,7 @@ public class EntityFirework$StarterFX extends EntityFX {
    @Override
    public void onUpdate() {
       if (this.fireworkAge == 0 && this.fireworkExplosions != null) {
-         boolean bl = this.func_92037_i();
+         boolean bl = this.isFarFromCamera();
          boolean bl2 = false;
          if (this.fireworkExplosions.tagCount() >= 3) {
             bl2 = true;
@@ -149,7 +149,7 @@ public class EntityFirework$StarterFX extends EntityFX {
       this.fireworkAge++;
       if (this.fireworkAge > this.particleMaxAge) {
          if (this.twinkle) {
-            boolean bl5 = this.func_92037_i();
+            boolean bl5 = this.isFarFromCamera();
             String string2 = "fireworks." + (bl5 ? "twinkle_far" : "twinkle");
             this.worldObj.playSound(this.posX, this.posY, this.posZ, string2, 20.0F, 0.9F + this.rand.nextFloat() * 0.15F, true);
          }
@@ -158,7 +158,7 @@ public class EntityFirework$StarterFX extends EntityFX {
       }
    }
 
-   private boolean func_92037_i() {
+   private boolean isFarFromCamera() {
       Minecraft minecraft = Minecraft.getMinecraft();
       return minecraft == null || minecraft.getRenderViewEntity() == null || minecraft.getRenderViewEntity().getDistanceSq(this.posX, this.posY, this.posZ) >= 256.0;
    }

@@ -17,8 +17,8 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.world.World;
 
 public class WorldGenTrees extends WorldGenAbstractTree {
-   private static final IBlockState field_181653_a = Blocks.log.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.OAK);
-   private static final IBlockState field_181654_b = Blocks.leaves
+   private static final IBlockState DEFAULT_TRUNK = Blocks.log.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.OAK);
+   private static final IBlockState DEFAULT_LEAF = Blocks.leaves
       .getDefaultState()
       .withProperty(BlockOldLeaf.VARIANT, BlockPlanks.EnumType.OAK)
       .withProperty(BlockLeaves.CHECK_DECAY, false);
@@ -28,7 +28,7 @@ public class WorldGenTrees extends WorldGenAbstractTree {
    private final IBlockState metaLeaves;
 
    public WorldGenTrees(boolean bl) {
-      this(bl, 4, field_181653_a, field_181654_b, false);
+      this(bl, 4, DEFAULT_TRUNK, DEFAULT_LEAF, false);
    }
 
    public WorldGenTrees(boolean bl, int i, IBlockState iBlockState, IBlockState iBlockState2, boolean bl2) {
@@ -60,7 +60,7 @@ public class WorldGenTrees extends WorldGenAbstractTree {
                for (int l = position.getZ() - b; l <= position.getZ() + b && bl; l++) {
                   if (j < 0 || j >= 256) {
                      bl = false;
-                  } else if (!this.func_150523_a(worldIn.getBlockState(mutableBlockPos.set(k, j, l)).getBlock())) {
+                  } else if (!this.canGrowInto(worldIn.getBlockState(mutableBlockPos.set(k, j, l)).getBlock())) {
                      bl = false;
                   }
                }
@@ -73,7 +73,7 @@ public class WorldGenTrees extends WorldGenAbstractTree {
 
          Block block = worldIn.getBlockState(position.down()).getBlock();
          if ((block == Blocks.grass || block == Blocks.dirt || block == Blocks.farmland) && position.getY() < 256 - i - 1) {
-            this.func_175921_a(worldIn, position.down());
+            this.setDirtAt(worldIn, position.down());
             byte b2 = 3;
             byte b3 = 0;
 
@@ -103,19 +103,19 @@ public class WorldGenTrees extends WorldGenAbstractTree {
                   this.setBlockAndNotifyAdequately(worldIn, position.up(i7), this.metaWood);
                   if (this.vinesGrow && i7 > 0) {
                      if (rand.nextInt(3) > 0 && worldIn.isAirBlock(position.add(-1, i7, 0))) {
-                        this.func_181651_a(worldIn, position.add(-1, i7, 0), BlockVine.EAST);
+                        this.addVine(worldIn, position.add(-1, i7, 0), BlockVine.EAST);
                      }
 
                      if (rand.nextInt(3) > 0 && worldIn.isAirBlock(position.add(1, i7, 0))) {
-                        this.func_181651_a(worldIn, position.add(1, i7, 0), BlockVine.WEST);
+                        this.addVine(worldIn, position.add(1, i7, 0), BlockVine.WEST);
                      }
 
                      if (rand.nextInt(3) > 0 && worldIn.isAirBlock(position.add(0, i7, -1))) {
-                        this.func_181651_a(worldIn, position.add(0, i7, -1), BlockVine.SOUTH);
+                        this.addVine(worldIn, position.add(0, i7, -1), BlockVine.SOUTH);
                      }
 
                      if (rand.nextInt(3) > 0 && worldIn.isAirBlock(position.add(0, i7, 1))) {
-                        this.func_181651_a(worldIn, position.add(0, i7, 1), BlockVine.NORTH);
+                        this.addVine(worldIn, position.add(0, i7, 1), BlockVine.NORTH);
                      }
                   }
                }
@@ -136,19 +136,19 @@ public class WorldGenTrees extends WorldGenAbstractTree {
                            BlockPos blockPos4 = mutableBlockPos2.north();
                            BlockPos blockPos5 = mutableBlockPos2.south();
                            if (rand.nextInt(4) == 0 && worldIn.getBlockState(blockPos2).getBlock().getMaterial() == Material.air) {
-                              this.func_181650_b(worldIn, blockPos2, BlockVine.EAST);
+                              this.addHangingVine(worldIn, blockPos2, BlockVine.EAST);
                            }
 
                            if (rand.nextInt(4) == 0 && worldIn.getBlockState(blockPos3).getBlock().getMaterial() == Material.air) {
-                              this.func_181650_b(worldIn, blockPos3, BlockVine.WEST);
+                              this.addHangingVine(worldIn, blockPos3, BlockVine.WEST);
                            }
 
                            if (rand.nextInt(4) == 0 && worldIn.getBlockState(blockPos4).getBlock().getMaterial() == Material.air) {
-                              this.func_181650_b(worldIn, blockPos4, BlockVine.SOUTH);
+                              this.addHangingVine(worldIn, blockPos4, BlockVine.SOUTH);
                            }
 
                            if (rand.nextInt(4) == 0 && worldIn.getBlockState(blockPos5).getBlock().getMaterial() == Material.air) {
-                              this.func_181650_b(worldIn, blockPos5, BlockVine.NORTH);
+                              this.addHangingVine(worldIn, blockPos5, BlockVine.NORTH);
                            }
                         }
                      }
@@ -160,7 +160,7 @@ public class WorldGenTrees extends WorldGenAbstractTree {
                      for (Object object : EnumFacing.Plane.HORIZONTAL) {
                         if (rand.nextInt(4 - i13) == 0) {
                            EnumFacing enumFacing = ((EnumFacing)object).getOpposite();
-                           this.func_181652_a(
+                           this.placeCocoa(
                               worldIn, rand.nextInt(3), position.add(enumFacing.getFrontOffsetX(), i - 5 + i13, enumFacing.getFrontOffsetZ()), (EnumFacing)object
                            );
                         }
@@ -178,22 +178,22 @@ public class WorldGenTrees extends WorldGenAbstractTree {
       }
    }
 
-   private void func_181652_a(World world, int i, BlockPos blockPos, EnumFacing enumFacing) {
+   private void placeCocoa(World world, int i, BlockPos blockPos, EnumFacing enumFacing) {
       this.setBlockAndNotifyAdequately(
          world, blockPos, Blocks.cocoa.getDefaultState().withProperty(BlockCocoa.AGE, i).withProperty(BlockCocoa.FACING, enumFacing)
       );
    }
 
-   private void func_181651_a(World world, BlockPos blockPos, PropertyBool propertyBool) {
+   private void addVine(World world, BlockPos blockPos, PropertyBool propertyBool) {
       this.setBlockAndNotifyAdequately(world, blockPos, Blocks.vine.getDefaultState().withProperty(propertyBool, true));
    }
 
-   private void func_181650_b(World world, BlockPos blockPos, PropertyBool propertyBool) {
-      this.func_181651_a(world, blockPos, propertyBool);
+   private void addHangingVine(World world, BlockPos blockPos, PropertyBool propertyBool) {
+      this.addVine(world, blockPos, propertyBool);
       int i = 4;
 
       for (BlockPos blockPos2 = blockPos.down(); world.getBlockState(blockPos2).getBlock().getMaterial() == Material.air && i > 0; i--) {
-         this.func_181651_a(world, blockPos2, propertyBool);
+         this.addVine(world, blockPos2, propertyBool);
          blockPos2 = blockPos2.down();
       }
    }

@@ -81,8 +81,8 @@ public class MapGenScatteredFeature extends MapGenStructure {
       return new MapGenScatteredFeature.Start(this.worldObj, this.rand, chunkX, chunkZ);
    }
 
-   public boolean func_175798_a(BlockPos blockPos) {
-      StructureStart structureStart = this.func_175797_c(blockPos);
+   public boolean isSwampHut(BlockPos blockPos) {
+      StructureStart structureStart = this.getStructureAt(blockPos);
       if (structureStart != null && structureStart instanceof MapGenScatteredFeature.Start && !structureStart.components.isEmpty()) {
          StructureComponent structureComponent = structureStart.components.getFirst();
          return structureComponent instanceof ComponentScatteredFeaturePieces.SwampHut;

@@ -18,7 +18,7 @@ public class S0EPacketSpawnObject implements Packet<INetHandlerPlayClient> {
    private int pitch;
    private int yaw;
    private int type;
-   private int field_149020_k;
+   private int data;
 
    public S0EPacketSpawnObject() {
    }
@@ -35,7 +35,7 @@ public class S0EPacketSpawnObject implements Packet<INetHandlerPlayClient> {
       this.pitch = MathHelper.floor_float(entityIn.rotationPitch * 256.0F / 360.0F);
       this.yaw = MathHelper.floor_float(entityIn.rotationYaw * 256.0F / 360.0F);
       this.type = typeIn;
-      this.field_149020_k = i;
+      this.data = i;
       if (i > 0) {
          double d = entityIn.motionX;
          double e = entityIn.motionY;
@@ -80,8 +80,8 @@ public class S0EPacketSpawnObject implements Packet<INetHandlerPlayClient> {
       this.z = buf.readInt();
       this.pitch = buf.readByte();
       this.yaw = buf.readByte();
-      this.field_149020_k = buf.readInt();
-      if (this.field_149020_k > 0) {
+      this.data = buf.readInt();
+      if (this.data > 0) {
          this.speedX = buf.readShort();
          this.speedY = buf.readShort();
          this.speedZ = buf.readShort();
@@ -97,8 +97,8 @@ public class S0EPacketSpawnObject implements Packet<INetHandlerPlayClient> {
       buf.writeInt(this.z);
       buf.writeByte(this.pitch);
       buf.writeByte(this.yaw);
-      buf.writeInt(this.field_149020_k);
-      if (this.field_149020_k > 0) {
+      buf.writeInt(this.data);
+      if (this.data > 0) {
          buf.writeShort(this.speedX);
          buf.writeShort(this.speedY);
          buf.writeShort(this.speedZ);
@@ -149,8 +149,8 @@ public class S0EPacketSpawnObject implements Packet<INetHandlerPlayClient> {
       return this.type;
    }
 
-   public int func_149009_m() {
-      return this.field_149020_k;
+   public int getData() {
+      return this.data;
    }
 
    public void setX(int newX) {
@@ -177,7 +177,7 @@ public class S0EPacketSpawnObject implements Packet<INetHandlerPlayClient> {
       this.speedZ = newSpeedZ;
    }
 
-   public void func_149002_g(int i) {
-      this.field_149020_k = i;
+   public void setData(int i) {
+      this.data = i;
    }
 }

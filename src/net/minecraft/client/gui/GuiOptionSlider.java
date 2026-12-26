@@ -9,8 +9,8 @@ public class GuiOptionSlider extends GuiButton {
    private float sliderValue = 1.0F;
    public boolean dragging;
    private GameSettings.Options options;
-   private final float field_146132_r;
-   private final float field_146131_s;
+   private final float minValue;
+   private final float maxValue;
 
    public GuiOptionSlider(int i, int j, int k, GameSettings.Options options) {
       this(i, j, k, options, 0.0F, 1.0F);
@@ -19,8 +19,8 @@ public class GuiOptionSlider extends GuiButton {
    public GuiOptionSlider(int i, int j, int k, GameSettings.Options options, float f, float g) {
       super(i, j, k, 150, 20, "");
       this.options = options;
-      this.field_146132_r = f;
-      this.field_146131_s = g;
+      this.minValue = f;
+      this.maxValue = g;
       Minecraft minecraft = Minecraft.getMinecraft();
       this.sliderValue = options.normalizeValue(minecraft.gameSettings.getOptionFloatValue(options));
       this.displayString = minecraft.gameSettings.getKeyBinding(options);

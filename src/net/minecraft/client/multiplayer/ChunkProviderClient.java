@@ -70,7 +70,7 @@ public class ChunkProviderClient implements IChunkProvider {
       long l = System.currentTimeMillis();
 
       for (Chunk chunk2 : this.chunkListing) {
-         chunk2.func_150804_b(System.currentTimeMillis() - l > 5L);
+         chunk2.onTick(System.currentTimeMillis() - l > 5L);
       }
 
       if (System.currentTimeMillis() - l > 100L) {

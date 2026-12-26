@@ -80,14 +80,14 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
    private int eatingHaystackCounter;
    private int openMouthCounter;
    private int jumpRearingCounter;
-   public int field_110278_bp;
-   public int field_110279_bq;
+   public int tailCounter;
+   public int sprintCounter;
    public boolean horseJumping;
    private AnimalChest horseChest;
    private boolean hasReproduced;
    public int temper;
    public float jumpPower;
-   private boolean field_110294_bI;
+   private boolean allowStandSliding;
    private float headLean;
    private float prevHeadLean;
    private float rearingAmount;
@@ -97,7 +97,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
    private int gallopTime;
    private String texturePrefix;
    private String[] horseTexturesArray = new String[3];
-   private boolean field_175508_bO = false;
+   private boolean hasTexture = false;
 
    public EntityHorse(World worldIn) {
       super(worldIn);
@@ -187,7 +187,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
       return this.getHorseWatchableBoolean(2);
    }
 
-   public boolean func_110253_bW() {
+   public boolean isRidable() {
       return this.isAdultHorse();
    }
 
@@ -230,7 +230,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
    }
 
    @Override
-   public void func_142017_o(float f) {
+   public void onLeashDistance(float f) {
       if (f > 6.0F && this.isEatingHaystack()) {
          this.setEatingHaystack(false);
       }
@@ -334,7 +334,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
       }
    }
 
-   private void func_110266_cB() {
+   private void eatingHorse() {
       this.openHorseMouth();
       if (!this.isSilent()) {
          this.worldObj.playSoundAtEntity(this, "eating", 1.0F, 1.0F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F);
@@ -599,7 +599,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
       return 400;
    }
 
-   public boolean func_110239_cn() {
+   public boolean hasLayeredTextures() {
       return this.getHorseType() == 0 || this.getHorseArmorIndexSynced() > 0;
    }
 
@@ -607,8 +607,8 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
       this.texturePrefix = null;
    }
 
-   public boolean func_175507_cI() {
-      return this.field_175508_bO;
+   public boolean hasTexture() {
+      return this.hasTexture;
    }
 
    private void setHorseTexturePaths() {
@@ -622,14 +622,14 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
          int k = j & 0xFF;
          int l = (j & 0xFF00) >> 8;
          if (k >= horseTextures.length) {
-            this.field_175508_bO = false;
+            this.hasTexture = false;
             return;
          }
 
          this.horseTexturesArray[0] = horseTextures[k];
          this.texturePrefix = this.texturePrefix + HORSE_TEXTURES_ABBR[k];
          if (l >= horseMarkingTextures.length) {
-            this.field_175508_bO = false;
+            this.hasTexture = false;
             return;
          }
 
@@ -642,11 +642,11 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
 
       int m = this.getHorseArmorIndexSynced();
       if (m >= horseArmorTextures.length) {
-         this.field_175508_bO = false;
+         this.hasTexture = false;
       } else {
          this.horseTexturesArray[2] = horseArmorTextures[m];
          this.texturePrefix = this.texturePrefix + HORSE_ARMOR_TEXTURES_ABBR[m];
-         this.field_175508_bO = true;
+         this.hasTexture = true;
       }
    }
 
@@ -689,7 +689,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
          return true;
       }
 
-      if (this.func_110253_bW() && this.riddenByEntity != null) {
+      if (this.isRidable() && this.riddenByEntity != null) {
          return super.interact(player);
       }
 
@@ -769,7 +769,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
             }
 
             if (bl) {
-               this.func_110266_cB();
+               this.eatingHorse();
             }
          }
 
@@ -789,7 +789,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
             this.initHorseChest();
          }
 
-         if (!bl && this.func_110253_bW() && !this.isHorseSaddled() && itemStack.getItem() == Items.saddle) {
+         if (!bl && this.isRidable() && !this.isHorseSaddled() && itemStack.getItem() == Items.saddle) {
             this.openGUI(player);
             return true;
          }
@@ -803,7 +803,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
          }
       }
 
-      if (!this.func_110253_bW() || this.riddenByEntity != null) {
+      if (!this.isRidable() || this.riddenByEntity != null) {
          return super.interact(player);
       }
 
@@ -853,8 +853,8 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
       return false;
    }
 
-   private void func_110210_cH() {
-      this.field_110278_bp = 1;
+   private void moveTail() {
+      this.tailCounter = 1;
    }
 
    @Override
@@ -868,7 +868,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
    @Override
    public void onLivingUpdate() {
       if (this.rand.nextInt(200) == 0) {
-         this.func_110210_cH();
+         this.moveTail();
       }
 
       super.onLivingUpdate();
@@ -919,14 +919,14 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
          this.setRearing(false);
       }
 
-      if (this.field_110278_bp > 0 && ++this.field_110278_bp > 8) {
-         this.field_110278_bp = 0;
+      if (this.tailCounter > 0 && ++this.tailCounter > 8) {
+         this.tailCounter = 0;
       }
 
-      if (this.field_110279_bq > 0) {
-         this.field_110279_bq++;
-         if (this.field_110279_bq > 300) {
-            this.field_110279_bq = 0;
+      if (this.sprintCounter > 0) {
+         this.sprintCounter++;
+         if (this.sprintCounter > 300) {
+            this.sprintCounter = 0;
          }
       }
 
@@ -951,7 +951,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
             this.rearingAmount = 1.0F;
          }
       } else {
-         this.field_110294_bI = false;
+         this.allowStandSliding = false;
          this.rearingAmount = this.rearingAmount + ((0.8F * this.rearingAmount * this.rearingAmount * this.rearingAmount - this.rearingAmount) * 0.6F - 0.05F);
          if (this.rearingAmount < 0.0F) {
             this.rearingAmount = 0.0F;
@@ -1057,7 +1057,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
             this.gallopTime = 0;
          }
 
-         if (this.onGround && this.jumpPower == 0.0F && this.isRearing() && !this.field_110294_bI) {
+         if (this.onGround && this.jumpPower == 0.0F && this.isRearing() && !this.allowStandSliding) {
             strafe = 0.0F;
             forward = 0.0F;
          }
@@ -1343,7 +1343,7 @@ public class EntityHorse extends EntityAnimal implements IInvBasic {
          if (jumpPowerIn < 0) {
             jumpPowerIn = 0;
          } else {
-            this.field_110294_bI = true;
+            this.allowStandSliding = true;
             this.makeHorseRear();
          }
 

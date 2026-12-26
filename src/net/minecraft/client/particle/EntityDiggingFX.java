@@ -37,7 +37,7 @@ public class EntityDiggingFX extends EntityFX {
       return this;
    }
 
-   public EntityDiggingFX func_174845_l() {
+   public EntityDiggingFX init() {
       this.sourcePos = new BlockPos(this.posX, this.posY, this.posZ);
       Block block = this.sourceState.getBlock();
       if (block == Blocks.grass) {
@@ -123,7 +123,7 @@ public class EntityDiggingFX extends EntityFX {
       public EntityFX getEntityFX(
          int particleID, World worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double xSpeedIn, double ySpeedIn, double zSpeedIn, int... ints
       ) {
-         return new EntityDiggingFX(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn, Block.getStateById(ints[0])).func_174845_l();
+         return new EntityDiggingFX(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn, Block.getStateById(ints[0])).init();
       }
    }
 }

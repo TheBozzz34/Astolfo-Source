@@ -135,12 +135,13 @@ public class GuiChat extends GuiScreen {
 
    public void autocompletePlayerNames() {
       if (this.playerNamesFound) {
-         this.inputField.deleteFromCursor(this.inputField.func_146197_a(-1, this.inputField.getCursorPosition(), false) - this.inputField.getCursorPosition());
+         this.inputField
+            .deleteFromCursor(this.inputField.getNthWordFromPosWS(-1, this.inputField.getCursorPosition(), false) - this.inputField.getCursorPosition());
          if (this.autocompleteIndex >= this.foundPlayerNames.size()) {
             this.autocompleteIndex = 0;
          }
       } else {
-         int i = this.inputField.func_146197_a(-1, this.inputField.getCursorPosition(), false);
+         int i = this.inputField.getNthWordFromPosWS(-1, this.inputField.getCursorPosition(), false);
          this.foundPlayerNames.clear();
          this.autocompleteIndex = 0;
          String string = this.inputField.getText().substring(i).toLowerCase();
@@ -243,11 +244,11 @@ public class GuiChat extends GuiScreen {
             }
          }
 
-         String string2 = this.inputField.getText().substring(this.inputField.func_146197_a(-1, this.inputField.getCursorPosition(), false));
+         String string2 = this.inputField.getText().substring(this.inputField.getNthWordFromPosWS(-1, this.inputField.getCursorPosition(), false));
          String string3 = StringUtils.getCommonPrefix(strings);
          if (string3.length() > 0 && !string2.equalsIgnoreCase(string3)) {
             this.inputField
-               .deleteFromCursor(this.inputField.func_146197_a(-1, this.inputField.getCursorPosition(), false) - this.inputField.getCursorPosition());
+               .deleteFromCursor(this.inputField.getNthWordFromPosWS(-1, this.inputField.getCursorPosition(), false) - this.inputField.getCursorPosition());
             this.inputField.writeText(string3);
          } else if (this.foundPlayerNames.size() > 0) {
             this.playerNamesFound = true;

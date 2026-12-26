@@ -25,23 +25,23 @@ public final class NoRotate extends Module {
          double d2 = s08PacketPlayerPosLook.getZ();
          float f = s08PacketPlayerPosLook.getYaw();
          float g = s08PacketPlayerPosLook.getPitch();
-         if (s08PacketPlayerPosLook.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.X)) {
+         if (s08PacketPlayerPosLook.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.X)) {
             d += mc.thePlayer.posX;
          }
 
-         if (s08PacketPlayerPosLook.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.Y)) {
+         if (s08PacketPlayerPosLook.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.Y)) {
             e += mc.thePlayer.posY;
          }
 
-         if (s08PacketPlayerPosLook.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.Z)) {
+         if (s08PacketPlayerPosLook.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.Z)) {
             d2 += mc.thePlayer.posZ;
          }
 
-         if (s08PacketPlayerPosLook.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.X_ROT)) {
+         if (s08PacketPlayerPosLook.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.X_ROT)) {
             g += mc.thePlayer.rotationPitch;
          }
 
-         if (s08PacketPlayerPosLook.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.Y_ROT)) {
+         if (s08PacketPlayerPosLook.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.Y_ROT)) {
             f += mc.thePlayer.rotationYaw;
          }
 

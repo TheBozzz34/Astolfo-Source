@@ -28,7 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class HttpUtil {
-   public static final ListeningExecutorService field_180193_a = MoreExecutors.listeningDecorator(
+   public static final ListeningExecutorService DOWNLOADER_EXECUTOR = MoreExecutors.listeningDecorator(
       Executors.newCachedThreadPool(new ThreadFactoryBuilder().setDaemon(true).setNameFormat("Downloader %d").build())
    );
    private static final AtomicInteger downloadThreadsStarted = new AtomicInteger(0);
@@ -108,7 +108,7 @@ public class HttpUtil {
    public static ListenableFuture<Object> downloadResourcePack(
       final File saveFile, final String packUrl, final Map<String, String> map, final int maxSize, final IProgressUpdate iProgressUpdate, final Proxy proxy
    ) {
-      return (ListenableFuture<Object>)field_180193_a.submit(new Runnable() {
+      return (ListenableFuture<Object>)DOWNLOADER_EXECUTOR.submit(new Runnable() {
          @Override
          public void run() {
             HttpURLConnection httpURLConnection = null;

@@ -32,17 +32,17 @@ public class MusicTicker implements ITickable {
       }
 
       if (this.currentMusic == null && this.timeUntilNextMusic-- <= 0) {
-         this.func_181558_a(musicType);
+         this.playMusic(musicType);
       }
    }
 
-   public void func_181558_a(MusicTicker.MusicType musicType) {
+   public void playMusic(MusicTicker.MusicType musicType) {
       this.currentMusic = PositionedSoundRecord.create(musicType.getMusicLocation());
       this.mc.getSoundHandler().playSound(this.currentMusic);
       this.timeUntilNextMusic = Integer.MAX_VALUE;
    }
 
-   public void func_181557_a() {
+   public void stopMusic() {
       if (this.currentMusic != null) {
          this.mc.getSoundHandler().stopSound(this.currentMusic);
          this.currentMusic = null;

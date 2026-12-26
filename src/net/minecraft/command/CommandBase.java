@@ -405,7 +405,7 @@ public abstract class CommandBase implements ICommand {
       return joinNiceString(strings.toArray(new String[strings.size()]));
    }
 
-   public static List<String> func_175771_a(String[] strings, int i, BlockPos blockPos) {
+   public static List<String> getTabCompletionCoordinate(String[] strings, int i, BlockPos blockPos) {
       if (blockPos == null) {
          return null;
       }
@@ -427,7 +427,7 @@ public abstract class CommandBase implements ICommand {
       return Lists.newArrayList(string);
    }
 
-   public static List<String> func_181043_b(String[] strings, int i, BlockPos blockPos) {
+   public static List<String> getTabCompletionCoordinateXZ(String[] strings, int i, BlockPos blockPos) {
       if (blockPos == null) {
          return null;
       }
@@ -501,26 +501,26 @@ public abstract class CommandBase implements ICommand {
    }
 
    public static class CoordinateArg {
-      private final double field_179633_a;
-      private final double field_179631_b;
-      private final boolean field_179632_c;
+      private final double result;
+      private final double amount;
+      private final boolean isRelative;
 
       public CoordinateArg(double d, double e, boolean bl) {
-         this.field_179633_a = d;
-         this.field_179631_b = e;
-         this.field_179632_c = bl;
+         this.result = d;
+         this.amount = e;
+         this.isRelative = bl;
       }
 
       public double getResult() {
-         return this.field_179633_a;
+         return this.result;
       }
 
       public double getAmount() {
-         return this.field_179631_b;
+         return this.amount;
       }
 
-      public boolean func_179630_c() {
-         return this.field_179632_c;
+      public boolean isRelative() {
+         return this.isRelative;
       }
    }
 }

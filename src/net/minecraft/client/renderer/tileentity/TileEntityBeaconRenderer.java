@@ -35,7 +35,7 @@ public class TileEntityBeaconRenderer extends TileEntitySpecialRenderer<TileEnti
             GlStateManager.depthMask(true);
             GlStateManager.tryBlendFuncSeparate(770, 1, 1, 0);
             double d = (double)te.getWorld().getTotalWorldTime() + partialTicks;
-            double e = MathHelper.func_181162_h(-d * 0.2 - MathHelper.floor_double(-d * 0.1));
+            double e = MathHelper.frac(-d * 0.2 - MathHelper.floor_double(-d * 0.1));
             float g = beamSegment.getColors()[0];
             float h = beamSegment.getColors()[1];
             float f2 = beamSegment.getColors()[2];

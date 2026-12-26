@@ -42,11 +42,11 @@ public class ServerSelectionList extends GuiListExtended {
       return slotIndex == this.selectedSlotIndex;
    }
 
-   public int func_148193_k() {
+   public int getSelected() {
       return this.selectedSlotIndex;
    }
 
-   public void func_148195_a(ServerList serverList) {
+   public void updateOnlineServers(ServerList serverList) {
       this.serverListInternet.clear();
 
       for (int i = 0; i < serverList.countServers(); i++) {
@@ -54,7 +54,7 @@ public class ServerSelectionList extends GuiListExtended {
       }
    }
 
-   public void func_148194_a(List<LanServerDetector.LanServer> list) {
+   public void updateNetworkServers(List<LanServerDetector.LanServer> list) {
       this.serverListLan.clear();
 
       for (LanServerDetector.LanServer lanServer : list) {

@@ -67,6 +67,6 @@ public class RealmsButton {
    }
 
    public int getYImage(boolean bl) {
-      return this.proxy.func_154312_c(bl);
+      return this.proxy.getYImage(bl);
    }
 }

@@ -12,7 +12,7 @@ import net.minecraft.world.LockCode;
 
 public class ContainerLocalMenu extends InventoryBasic implements ILockableContainer {
    private String guiID;
-   private Map<Integer, Integer> field_174895_b = Maps.newHashMap();
+   private Map<Integer, Integer> dataValues = Maps.newHashMap();
 
    public ContainerLocalMenu(String id, IChatComponent title, int slotCount) {
       super(title, slotCount);
@@ -21,17 +21,17 @@ public class ContainerLocalMenu extends InventoryBasic implements ILockableConta
 
    @Override
    public int getField(int id) {
-      return this.field_174895_b.containsKey(id) ? this.field_174895_b.get(id) : 0;
+      return this.dataValues.containsKey(id) ? this.dataValues.get(id) : 0;
    }
 
    @Override
    public void setField(int id, int value) {
-      this.field_174895_b.put(id, value);
+      this.dataValues.put(id, value);
    }
 
    @Override
    public int getFieldCount() {
-      return this.field_174895_b.size();
+      return this.dataValues.size();
    }
 
    @Override

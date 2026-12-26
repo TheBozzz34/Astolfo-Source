@@ -14,8 +14,8 @@ import net.minecraft.world.World;
 public class EntityAIHarvestFarmland extends EntityAIMoveToBlock {
    private final EntityVillager theVillager;
    private boolean hasFarmItem;
-   private boolean field_179503_e;
-   private int field_179501_f;
+   private boolean wantsToReapStuff;
+   private int currentTask;
 
    public EntityAIHarvestFarmland(EntityVillager theVillagerIn, double speedIn) {
       super(theVillagerIn, speedIn, 16);
@@ -29,9 +29,9 @@ public class EntityAIHarvestFarmland extends EntityAIMoveToBlock {
             return false;
          }
 
-         this.field_179501_f = -1;
+         this.currentTask = -1;
          this.hasFarmItem = this.theVillager.isFarmItemInInventory();
-         this.field_179503_e = this.theVillager.func_175557_cr();
+         this.wantsToReapStuff = this.theVillager.wantsMoreFood();
       }
 
       return super.shouldExecute();
@@ -39,7 +39,7 @@ public class EntityAIHarvestFarmland extends EntityAIMoveToBlock {
 
    @Override
    public boolean continueExecuting() {
-      return this.field_179501_f >= 0 && super.continueExecuting();
+      return this.currentTask >= 0 && super.continueExecuting();
    }
 
    @Override
@@ -69,9 +69,9 @@ public class EntityAIHarvestFarmland extends EntityAIMoveToBlock {
          BlockPos blockPos = this.destinationBlock.up();
          IBlockState iBlockState = world.getBlockState(blockPos);
          Block block = iBlockState.getBlock();
-         if (this.field_179501_f == 0 && block instanceof BlockCrops && iBlockState.getValue(BlockCrops.AGE) == 7) {
+         if (this.currentTask == 0 && block instanceof BlockCrops && iBlockState.getValue(BlockCrops.AGE) == 7) {
             world.destroyBlock(blockPos, true);
-         } else if (this.field_179501_f == 1 && block == Blocks.air) {
+         } else if (this.currentTask == 1 && block == Blocks.air) {
             InventoryBasic inventoryBasic = this.theVillager.getVillagerInventory();
 
             for (int i = 0; i < inventoryBasic.getSizeInventory(); i++) {
@@ -100,7 +100,7 @@ public class EntityAIHarvestFarmland extends EntityAIMoveToBlock {
             }
          }
 
-         this.field_179501_f = -1;
+         this.currentTask = -1;
          this.runDelay = 10;
       }
    }
@@ -112,13 +112,13 @@ public class EntityAIHarvestFarmland extends EntityAIMoveToBlock {
          pos = pos.up();
          IBlockState iBlockState = worldIn.getBlockState(pos);
          block = iBlockState.getBlock();
-         if (block instanceof BlockCrops && iBlockState.getValue(BlockCrops.AGE) == 7 && this.field_179503_e && (this.field_179501_f == 0 || this.field_179501_f < 0)) {
-            this.field_179501_f = 0;
+         if (block instanceof BlockCrops && iBlockState.getValue(BlockCrops.AGE) == 7 && this.wantsToReapStuff && (this.currentTask == 0 || this.currentTask < 0)) {
+            this.currentTask = 0;
             return true;
          }
 
-         if (block == Blocks.air && this.hasFarmItem && (this.field_179501_f == 1 || this.field_179501_f < 0)) {
-            this.field_179501_f = 1;
+         if (block == Blocks.air && this.hasFarmItem && (this.currentTask == 1 || this.currentTask < 0)) {
+            this.currentTask = 1;
             return true;
          }
       }

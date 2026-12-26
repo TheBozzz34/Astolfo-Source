@@ -8,12 +8,12 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 
 public class WorldGenHellLava extends WorldGenerator {
-   private final Block field_150553_a;
-   private final boolean field_94524_b;
+   private final Block block;
+   private final boolean insideRock;
 
    public WorldGenHellLava(Block block, boolean bl) {
-      this.field_150553_a = block;
-      this.field_94524_b = bl;
+      this.block = block;
+      this.insideRock = bl;
    }
 
    @Override
@@ -68,9 +68,9 @@ public class WorldGenHellLava extends WorldGenerator {
          j++;
       }
 
-      if (!this.field_94524_b && i == 4 && j == 1 || i == 5) {
-         worldIn.setBlockState(position, this.field_150553_a.getDefaultState(), 2);
-         worldIn.forceBlockUpdateTick(this.field_150553_a, position, rand);
+      if (!this.insideRock && i == 4 && j == 1 || i == 5) {
+         worldIn.setBlockState(position, this.block.getDefaultState(), 2);
+         worldIn.forceBlockUpdateTick(this.block, position, rand);
       }
 
       return true;

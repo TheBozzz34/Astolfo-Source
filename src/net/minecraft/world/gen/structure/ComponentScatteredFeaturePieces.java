@@ -581,7 +581,7 @@ public class ComponentScatteredFeaturePieces {
       public int scatteredFeatureSizeX;
       public int scatteredFeatureSizeY;
       public int scatteredFeatureSizeZ;
-      public int field_74936_d = -1;
+      public int horizontalPos = -1;
 
       public Feature() {
       }
@@ -607,7 +607,7 @@ public class ComponentScatteredFeaturePieces {
          tagCompound.setInteger("Width", this.scatteredFeatureSizeX);
          tagCompound.setInteger("Height", this.scatteredFeatureSizeY);
          tagCompound.setInteger("Depth", this.scatteredFeatureSizeZ);
-         tagCompound.setInteger("HPos", this.field_74936_d);
+         tagCompound.setInteger("HPos", this.horizontalPos);
       }
 
       @Override
@@ -615,11 +615,11 @@ public class ComponentScatteredFeaturePieces {
          this.scatteredFeatureSizeX = tagCompound.getInteger("Width");
          this.scatteredFeatureSizeY = tagCompound.getInteger("Height");
          this.scatteredFeatureSizeZ = tagCompound.getInteger("Depth");
-         this.field_74936_d = tagCompound.getInteger("HPos");
+         this.horizontalPos = tagCompound.getInteger("HPos");
       }
 
-      public boolean func_74935_a(World worldIn, StructureBoundingBox structureBoundingBox, int i) {
-         if (this.field_74936_d >= 0) {
+      public boolean offsetToAverageGroundLevel(World worldIn, StructureBoundingBox structureBoundingBox, int i) {
+         if (this.horizontalPos >= 0) {
             return true;
          }
 
@@ -641,8 +641,8 @@ public class ComponentScatteredFeaturePieces {
             return false;
          }
 
-         this.field_74936_d = j / k;
-         this.boundingBox.offset(0, this.field_74936_d - this.boundingBox.minY + i, 0);
+         this.horizontalPos = j / k;
+         this.boundingBox.offset(0, this.horizontalPos - this.boundingBox.minY + i, 0);
          return true;
       }
    }
@@ -694,7 +694,7 @@ public class ComponentScatteredFeaturePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (!this.func_74935_a(worldIn, structureBoundingBoxIn, 0)) {
+         if (!this.offsetToAverageGroundLevel(worldIn, structureBoundingBoxIn, 0)) {
             return false;
          }
 
@@ -1027,7 +1027,7 @@ public class ComponentScatteredFeaturePieces {
 
       @Override
       public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
-         if (!this.func_74935_a(worldIn, structureBoundingBoxIn, 0)) {
+         if (!this.offsetToAverageGroundLevel(worldIn, structureBoundingBoxIn, 0)) {
             return false;
          }
 

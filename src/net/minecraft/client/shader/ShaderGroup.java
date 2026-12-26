@@ -34,14 +34,14 @@ public class ShaderGroup {
    private Matrix4f projectionMatrix;
    private int mainFramebufferWidth;
    private int mainFramebufferHeight;
-   private float field_148036_j;
-   private float field_148037_k;
+   private float time;
+   private float lastStamp;
 
    public ShaderGroup(TextureManager textureManager, IResourceManager iResourceManager, Framebuffer framebuffer, ResourceLocation resourceLocation) throws JsonException, IOException, JsonSyntaxException {
       this.resourceManager = iResourceManager;
       this.mainFramebuffer = framebuffer;
-      this.field_148036_j = 0.0F;
-      this.field_148037_k = 0.0F;
+      this.time = 0.0F;
+      this.lastStamp = 0.0F;
       this.mainFramebufferWidth = framebuffer.framebufferWidth;
       this.mainFramebufferHeight = framebuffer.framebufferHeight;
       this.shaderGroupName = resourceLocation.toString();
@@ -65,8 +65,8 @@ public class ShaderGroup {
                try {
                   this.initTarget(jsonElement);
                } catch (Exception exception) {
-                  JsonException jsonException = JsonException.func_151379_a(exception);
-                  jsonException.func_151380_a("targets[" + i + "]");
+                  JsonException jsonException = JsonException.forException(exception);
+                  jsonException.prependJsonKey("targets[" + i + "]");
                   throw jsonException;
                }
 
@@ -82,8 +82,8 @@ public class ShaderGroup {
                try {
                   this.parsePass(textureManager, jsonElement2);
                } catch (Exception exception2) {
-                  JsonException jsonException2 = JsonException.func_151379_a(exception2);
-                  jsonException2.func_151380_a("passes[" + j + "]");
+                  JsonException jsonException2 = JsonException.forException(exception2);
+                  jsonException2.prependJsonKey("passes[" + j + "]");
                   throw jsonException2;
                }
 
@@ -91,8 +91,8 @@ public class ShaderGroup {
             }
          }
       } catch (Exception exception3) {
-         JsonException jsonException3 = JsonException.func_151379_a(exception3);
-         jsonException3.func_151381_b(resourceLocation.getResourcePath());
+         JsonException jsonException3 = JsonException.forException(exception3);
+         jsonException3.setFilenameAndFlush(resourceLocation.getResourcePath());
          throw jsonException3;
       } finally {
          IOUtils.closeQuietly(inputStream);
@@ -168,8 +168,8 @@ public class ShaderGroup {
                   shader.addAuxFramebuffer(string4, framebuffer3, framebuffer3.framebufferTextureWidth, framebuffer3.framebufferTextureHeight);
                }
             } catch (Exception exception) {
-               JsonException jsonException = JsonException.func_151379_a(exception);
-               jsonException.func_151380_a("auxtargets[" + i + "]");
+               JsonException jsonException = JsonException.forException(exception);
+               jsonException.prependJsonKey("auxtargets[" + i + "]");
                throw jsonException;
             }
 
@@ -185,8 +185,8 @@ public class ShaderGroup {
             try {
                this.initUniform(jsonElement3);
             } catch (Exception exception2) {
-               JsonException jsonException2 = JsonException.func_151379_a(exception2);
-               jsonException2.func_151380_a("uniforms[" + l + "]");
+               JsonException jsonException2 = JsonException.forException(exception2);
+               jsonException2.prependJsonKey("uniforms[" + l + "]");
                throw jsonException2;
             }
 
@@ -210,8 +210,8 @@ public class ShaderGroup {
          try {
             floats[i] = JsonUtils.getFloat(jsonElement2, "value");
          } catch (Exception exception) {
-            JsonException jsonException = JsonException.func_151379_a(exception);
-            jsonException.func_151380_a("values[" + i + "]");
+            JsonException jsonException = JsonException.forException(exception);
+            jsonException.prependJsonKey("values[" + i + "]");
             throw jsonException;
          }
 
@@ -294,40 +294,40 @@ public class ShaderGroup {
    }
 
    public void loadShaderGroup(float partialTicks) {
-      if (partialTicks < this.field_148037_k) {
-         this.field_148036_j = this.field_148036_j + (1.0F - this.field_148037_k);
-         this.field_148036_j += partialTicks;
+      if (partialTicks < this.lastStamp) {
+         this.time = this.time + (1.0F - this.lastStamp);
+         this.time += partialTicks;
       } else {
-         this.field_148036_j = this.field_148036_j + (partialTicks - this.field_148037_k);
+         this.time = this.time + (partialTicks - this.lastStamp);
       }
 
-      this.field_148037_k = partialTicks;
+      this.lastStamp = partialTicks;
 
-      while (this.field_148036_j > 20.0F) {
-         this.field_148036_j -= 20.0F;
+      while (this.time > 20.0F) {
+         this.time -= 20.0F;
       }
 
       for (Shader shader : this.listShaders) {
-         shader.loadShader(this.field_148036_j / 20.0F);
+         shader.loadShader(this.time / 20.0F);
       }
    }
 
    public void loadShaderGroupBlended(float f) {
-      if (f < this.field_148037_k) {
-         this.field_148036_j = this.field_148036_j + (1.0F - this.field_148037_k);
-         this.field_148036_j += f;
+      if (f < this.lastStamp) {
+         this.time = this.time + (1.0F - this.lastStamp);
+         this.time += f;
       } else {
-         this.field_148036_j = this.field_148036_j + (f - this.field_148037_k);
+         this.time = this.time + (f - this.lastStamp);
       }
 
-      this.field_148037_k = f;
+      this.lastStamp = f;
 
-      while (this.field_148036_j > 20.0F) {
-         this.field_148036_j -= 20.0F;
+      while (this.time > 20.0F) {
+         this.time -= 20.0F;
       }
 
       for (Shader shader : this.listShaders) {
-         shader.renderBlended(this.field_148036_j / 20.0F);
+         shader.renderBlended(this.time / 20.0F);
       }
    }
 

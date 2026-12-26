@@ -6,7 +6,7 @@ import net.minecraft.entity.passive.EntityTameable;
 public class EntityAIOwnerHurtByTarget extends EntityAITarget {
    public EntityTameable theDefendingTameable;
    public EntityLivingBase theOwnerAttacker;
-   private int field_142051_e;
+   private int timestamp;
 
    public EntityAIOwnerHurtByTarget(EntityTameable theDefendingTameableIn) {
       super(theDefendingTameableIn, false);
@@ -27,7 +27,7 @@ public class EntityAIOwnerHurtByTarget extends EntityAITarget {
 
       this.theOwnerAttacker = entityLivingBase.getAITarget();
       int i = entityLivingBase.getRevengeTimer();
-      return i != this.field_142051_e
+      return i != this.timestamp
          && this.isSuitableTarget(this.theOwnerAttacker, false)
          && this.theDefendingTameable.shouldAttackEntity(this.theOwnerAttacker, entityLivingBase);
    }
@@ -37,7 +37,7 @@ public class EntityAIOwnerHurtByTarget extends EntityAITarget {
       this.taskOwner.setAttackTarget(this.theOwnerAttacker);
       EntityLivingBase entityLivingBase = this.theDefendingTameable.getOwner();
       if (entityLivingBase != null) {
-         this.field_142051_e = entityLivingBase.getRevengeTimer();
+         this.timestamp = entityLivingBase.getRevengeTimer();
       }
 
       super.startExecuting();

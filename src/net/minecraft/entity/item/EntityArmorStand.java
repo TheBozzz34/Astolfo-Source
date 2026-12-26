@@ -34,7 +34,7 @@ public class EntityArmorStand extends EntityLivingBase {
    private boolean canInteract;
    private long punchCooldown;
    private int disabledSlots;
-   private boolean field_181028_bj;
+   private boolean wasMarker;
    private Rotations headRotation = DEFAULT_HEAD_ROTATION;
    private Rotations bodyRotation = DEFAULT_BODY_ROTATION;
    private Rotations leftArmRotation = DEFAULT_LEFTARM_ROTATION;
@@ -166,7 +166,7 @@ public class EntityArmorStand extends EntityLivingBase {
       this.setNoGravity(tagCompund.getBoolean("NoGravity"));
       this.setNoBasePlate(tagCompund.getBoolean("NoBasePlate"));
       this.setMarker(tagCompund.getBoolean("Marker"));
-      this.field_181028_bj = !this.hasMarker();
+      this.wasMarker = !this.hasMarker();
       this.noClip = this.hasNoGravity();
       NBTTagCompound nbtTagCompound = tagCompund.getCompoundTag("Pose");
       this.writePoseToNBT(nbtTagCompound);
@@ -537,20 +537,20 @@ public class EntityArmorStand extends EntityLivingBase {
       }
 
       boolean bl = this.hasMarker();
-      if (!this.field_181028_bj && bl) {
-         this.func_181550_a(false);
+      if (!this.wasMarker && bl) {
+         this.updateBoundingBox(false);
       } else {
-         if (!this.field_181028_bj || bl) {
+         if (!this.wasMarker || bl) {
             return;
          }
 
-         this.func_181550_a(true);
+         this.updateBoundingBox(true);
       }
 
-      this.field_181028_bj = bl;
+      this.wasMarker = bl;
    }
 
-   private void func_181550_a(boolean bl) {
+   private void updateBoundingBox(boolean bl) {
       double d = this.posX;
       double e = this.posY;
       double d2 = this.posZ;

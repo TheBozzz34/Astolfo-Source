@@ -25,25 +25,25 @@ public class GuiWinGame extends GuiScreen {
    private static final Logger logger = LogManager.getLogger();
    private static final ResourceLocation MINECRAFT_LOGO = new ResourceLocation("textures/gui/title/minecraft.png");
    private static final ResourceLocation VIGNETTE_TEXTURE = new ResourceLocation("textures/misc/vignette.png");
-   private int field_146581_h;
-   private List<String> field_146582_i;
-   private int field_146579_r;
-   private float field_146578_s = 0.5F;
+   private int time;
+   private List<String> lines;
+   private int totalScrollLength;
+   private float scrollSpeed = 0.5F;
 
    @Override
    public void updateScreen() {
       MusicTicker musicTicker = this.mc.getMusicTicker();
       SoundHandler soundHandler = this.mc.getSoundHandler();
-      if (this.field_146581_h == 0) {
-         musicTicker.func_181557_a();
-         musicTicker.func_181558_a(MusicTicker.MusicType.CREDITS);
+      if (this.time == 0) {
+         musicTicker.stopMusic();
+         musicTicker.playMusic(MusicTicker.MusicType.CREDITS);
          soundHandler.resumeSounds();
       }
 
       soundHandler.update();
-      this.field_146581_h++;
-      float f = (this.field_146579_r + this.height + this.height + 24) / this.field_146578_s;
-      if (this.field_146581_h > f) {
+      this.time++;
+      float f = (this.totalScrollLength + this.height + this.height + 24) / this.scrollSpeed;
+      if (this.time > f) {
          this.sendRespawnPacket();
       }
    }
@@ -67,8 +67,8 @@ public class GuiWinGame extends GuiScreen {
 
    @Override
    public void initGui() {
-      if (this.field_146582_i == null) {
-         this.field_146582_i = Lists.newArrayList();
+      if (this.lines == null) {
+         this.lines = Lists.newArrayList();
 
          try {
             String string = "";
@@ -88,14 +88,14 @@ public class GuiWinGame extends GuiScreen {
                   string = string3 + EnumChatFormatting.WHITE + EnumChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string4;
                }
 
-               this.field_146582_i.addAll(this.mc.fontRendererObj.listFormattedStringToWidth(string, s));
-               this.field_146582_i.add("");
+               this.lines.addAll(this.mc.fontRendererObj.listFormattedStringToWidth(string, s));
+               this.lines.add("");
             }
 
             inputStream.close();
 
             for (int j = 0; j < 8; j++) {
-               this.field_146582_i.add("");
+               this.lines.add("");
             }
 
             inputStream = this.mc.getResourceManager().getResource(new ResourceLocation("texts/credits.txt")).getInputStream();
@@ -104,12 +104,12 @@ public class GuiWinGame extends GuiScreen {
             while ((string = bufferedReader.readLine()) != null) {
                string = string.replaceAll("PLAYERNAME", this.mc.getSession().getUsername());
                string = string.replaceAll("\t", "    ");
-               this.field_146582_i.addAll(this.mc.fontRendererObj.listFormattedStringToWidth(string, s));
-               this.field_146582_i.add("");
+               this.lines.addAll(this.mc.fontRendererObj.listFormattedStringToWidth(string, s));
+               this.lines.add("");
             }
 
             inputStream.close();
-            this.field_146579_r = this.field_146582_i.size() * 12;
+            this.totalScrollLength = this.lines.size() * 12;
          } catch (Exception exception) {
             logger.error("Couldn't load credits", exception);
          }
@@ -122,12 +122,12 @@ public class GuiWinGame extends GuiScreen {
       this.mc.getTextureManager().bindTexture(Gui.optionsBackground);
       worldRenderer.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
       int k = this.width;
-      float g = 0.0F - (this.field_146581_h + f) * 0.5F * this.field_146578_s;
-      float h = this.height - (this.field_146581_h + f) * 0.5F * this.field_146578_s;
+      float g = 0.0F - (this.time + f) * 0.5F * this.scrollSpeed;
+      float h = this.height - (this.time + f) * 0.5F * this.scrollSpeed;
       float f2 = 0.015625F;
-      float f3 = (this.field_146581_h + f - 0.0F) * 0.02F;
-      float f4 = (this.field_146579_r + this.height + this.height + 24) / this.field_146578_s;
-      float f5 = (f4 - 20.0F - (this.field_146581_h + f)) * 0.005F;
+      float f3 = (this.time + f - 0.0F) * 0.02F;
+      float f4 = (this.totalScrollLength + this.height + this.height + 24) / this.scrollSpeed;
+      float f5 = (f4 - 20.0F - (this.time + f)) * 0.005F;
       if (f5 < f3) {
          f3 = f5;
       }
@@ -153,7 +153,7 @@ public class GuiWinGame extends GuiScreen {
       short s = 274;
       int i = this.width / 2 - s / 2;
       int j = this.height + 50;
-      float f = -(this.field_146581_h + partialTicks) * this.field_146578_s;
+      float f = -(this.time + partialTicks) * this.scrollSpeed;
       GlStateManager.pushMatrix();
       GlStateManager.translate(0.0F, f, 0.0F);
       this.mc.getTextureManager().bindTexture(MINECRAFT_LOGO);
@@ -162,8 +162,8 @@ public class GuiWinGame extends GuiScreen {
       this.drawTexturedModalRect(i + 155, j, 0, 45, 155, 44);
       int k = j + 200;
 
-      for (int l = 0; l < this.field_146582_i.size(); l++) {
-         if (l == this.field_146582_i.size() - 1) {
+      for (int l = 0; l < this.lines.size(); l++) {
+         if (l == this.lines.size() - 1) {
             float g = k + f - (this.height / 2 - 6);
             if (g < 0.0F) {
                GlStateManager.translate(0.0F, -g, 0.0F);
@@ -171,12 +171,12 @@ public class GuiWinGame extends GuiScreen {
          }
 
          if (k + f + 12.0F + 8.0F > 0.0F && k + f < this.height) {
-            String string = this.field_146582_i.get(l);
+            String string = this.lines.get(l);
             if (string.startsWith("[C]")) {
                this.fontRendererObj
                   .drawStringWithShadow(string.substring(3), i + (s - this.fontRendererObj.getStringWidth(string.substring(3))) / 2, k, 16777215);
             } else {
-               this.fontRendererObj.fontRandom.setSeed(l * 4238972211L + this.field_146581_h / 4);
+               this.fontRendererObj.fontRandom.setSeed(l * 4238972211L + this.time / 4);
                this.fontRendererObj.drawStringWithShadow(string, i, k, 16777215);
             }
          }

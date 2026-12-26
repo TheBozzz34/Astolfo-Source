@@ -163,7 +163,7 @@ public class ModelBlock {
    }
 
    private ItemTransformVec3f getTransform(ItemCameraTransforms.TransformType typeIn) {
-      return this.parent != null && !this.cameraTransforms.func_181687_c(typeIn)
+      return this.parent != null && !this.cameraTransforms.hasCustomTransform(typeIn)
          ? this.parent.getTransform(typeIn)
          : this.cameraTransforms.getTransform(typeIn);
    }

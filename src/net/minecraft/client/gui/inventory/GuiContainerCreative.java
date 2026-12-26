@@ -34,16 +34,16 @@ import org.lwjgl.input.Mouse;
 
 public class GuiContainerCreative extends InventoryEffectRenderer {
    private static final ResourceLocation creativeInventoryTabs = new ResourceLocation("textures/gui/container/creative_inventory/tabs.png");
-   private static InventoryBasic field_147060_v = new InventoryBasic("tmp", true, 45);
+   private static InventoryBasic basicInventory = new InventoryBasic("tmp", true, 45);
    private static int selectedTabIndex = CreativeTabs.tabBlock.getTabIndex();
    private float currentScroll;
    private boolean isScrolling;
    private boolean wasClicking;
    private GuiTextField searchField;
-   private List<Slot> field_147063_B;
-   private Slot field_147064_C;
-   private boolean field_147057_D;
-   private CreativeCrafting field_147059_E;
+   private List<Slot> originalSlots;
+   private Slot destroyItemSlot;
+   private boolean clearSearch;
+   private CreativeCrafting listener;
 
    public GuiContainerCreative(EntityPlayer entityPlayer) {
       super(new GuiContainerCreative.ContainerCreative(entityPlayer));
@@ -64,7 +64,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 
    @Override
    public void handleMouseClick(Slot slotIn, int slotId, int clickedButton, int clickType) {
-      this.field_147057_D = true;
+      this.clearSearch = true;
       boolean bl = clickType == 1;
       clickType = slotId == -999 && clickType == 0 ? 4 : clickType;
       if (slotIn == null && selectedTabIndex != CreativeTabs.tabInventory.getTabIndex() && clickType != 5) {
@@ -85,12 +85,12 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
                }
             }
          }
-      } else if (slotIn == this.field_147064_C && bl) {
+      } else if (slotIn == this.destroyItemSlot && bl) {
          for (int i = 0; i < this.mc.thePlayer.inventoryContainer.getInventory().size(); i++) {
             this.mc.playerController.sendSlotPacket((ItemStack)null, i);
          }
       } else if (selectedTabIndex == CreativeTabs.tabInventory.getTabIndex()) {
-         if (slotIn == this.field_147064_C) {
+         if (slotIn == this.destroyItemSlot) {
             this.mc.thePlayer.inventory.setItemStack((ItemStack)null);
          } else if (clickType == 4 && slotIn != null && slotIn.getHasStack()) {
             ItemStack itemStack2 = slotIn.decrStackSize(clickedButton == 0 ? 1 : slotIn.getStack().getMaxStackSize());
@@ -107,7 +107,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
                .slotClick(slotIn == null ? slotId : ((GuiContainerCreative.CreativeSlot)slotIn).slot.slotNumber, clickedButton, clickType, this.mc.thePlayer);
             this.mc.thePlayer.inventoryContainer.detectAndSendChanges();
          }
-      } else if (clickType != 5 && slotIn.inventory == field_147060_v) {
+      } else if (clickType != 5 && slotIn.inventory == basicInventory) {
          InventoryPlayer inventoryPlayer2 = this.mc.thePlayer.inventory;
          ItemStack itemStack3 = inventoryPlayer2.getItemStack();
          ItemStack itemStack4 = slotIn.getStack();
@@ -200,8 +200,8 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
          int i = selectedTabIndex;
          selectedTabIndex = -1;
          this.setCurrentCreativeTab(CreativeTabs.creativeTabArray[i]);
-         this.field_147059_E = new CreativeCrafting(this.mc);
-         this.mc.thePlayer.inventoryContainer.onCraftGuiOpened(this.field_147059_E);
+         this.listener = new CreativeCrafting(this.mc);
+         this.mc.thePlayer.inventoryContainer.onCraftGuiOpened(this.listener);
       } else {
          this.mc.displayGuiScreen(new GuiInventory(this.mc.thePlayer));
       }
@@ -211,7 +211,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
    public void onGuiClosed() {
       super.onGuiClosed();
       if (this.mc.thePlayer != null && this.mc.thePlayer.inventory != null) {
-         this.mc.thePlayer.inventoryContainer.removeCraftingFromCrafters(this.field_147059_E);
+         this.mc.thePlayer.inventoryContainer.removeCraftingFromCrafters(this.listener);
       }
 
       Keyboard.enableRepeatEvents(false);
@@ -226,8 +226,8 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
             super.keyTyped(typedChar, keyCode);
          }
       } else {
-         if (this.field_147057_D) {
-            this.field_147057_D = false;
+         if (this.clearSearch) {
+            this.clearSearch = false;
             this.searchField.setText("");
          }
 
@@ -296,7 +296,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
          int j = mouseY - this.guiTop;
 
          for (CreativeTabs creativeTabs : CreativeTabs.creativeTabArray) {
-            if (this.func_147049_a(creativeTabs, i, j)) {
+            if (this.isMouseOverTab(creativeTabs, i, j)) {
                return;
             }
          }
@@ -312,7 +312,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
          int j = mouseY - this.guiTop;
 
          for (CreativeTabs creativeTabs : CreativeTabs.creativeTabArray) {
-            if (this.func_147049_a(creativeTabs, i, j)) {
+            if (this.isMouseOverTab(creativeTabs, i, j)) {
                this.setCurrentCreativeTab(creativeTabs);
                return;
             }
@@ -325,7 +325,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
    private boolean needsScrollBars() {
       return selectedTabIndex != CreativeTabs.tabInventory.getTabIndex()
          && CreativeTabs.creativeTabArray[selectedTabIndex].shouldHidePlayerInventory()
-         && ((GuiContainerCreative.ContainerCreative)this.inventorySlots).func_148328_e();
+         && ((GuiContainerCreative.ContainerCreative)this.inventorySlots).canScroll();
    }
 
    private void setCurrentCreativeTab(CreativeTabs creativeTabs) {
@@ -337,8 +337,8 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
       creativeTabs.displayAllReleventItems(containerCreative.itemList);
       if (creativeTabs == CreativeTabs.tabInventory) {
          Container container = this.mc.thePlayer.inventoryContainer;
-         if (this.field_147063_B == null) {
-            this.field_147063_B = containerCreative.inventorySlots;
+         if (this.originalSlots == null) {
+            this.originalSlots = containerCreative.inventorySlots;
          }
 
          containerCreative.inventorySlots = Lists.newArrayList();
@@ -368,11 +368,11 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
             }
          }
 
-         this.field_147064_C = new Slot(field_147060_v, 0, 173, 112);
-         containerCreative.inventorySlots.add(this.field_147064_C);
+         this.destroyItemSlot = new Slot(basicInventory, 0, 173, 112);
+         containerCreative.inventorySlots.add(this.destroyItemSlot);
       } else if (i == CreativeTabs.tabInventory.getTabIndex()) {
-         containerCreative.inventorySlots = this.field_147063_B;
-         this.field_147063_B = null;
+         containerCreative.inventorySlots = this.originalSlots;
+         this.originalSlots = null;
       }
 
       if (this.searchField != null) {
@@ -445,9 +445,9 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
          }
       }
 
-      if (this.field_147064_C != null
+      if (this.destroyItemSlot != null
          && selectedTabIndex == CreativeTabs.tabInventory.getTabIndex()
-         && this.isPointInRegion(this.field_147064_C.xDisplayPosition, this.field_147064_C.yDisplayPosition, 16, 16, mouseX, mouseY)) {
+         && this.isPointInRegion(this.destroyItemSlot.xDisplayPosition, this.destroyItemSlot.yDisplayPosition, 16, 16, mouseX, mouseY)) {
          this.drawCreativeTabHoveringText(I18n.format("inventory.binSlot"), mouseX, mouseY);
       }
 
@@ -501,7 +501,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
       for (CreativeTabs creativeTabs2 : CreativeTabs.creativeTabArray) {
          this.mc.getTextureManager().bindTexture(creativeInventoryTabs);
          if (creativeTabs2.getTabIndex() != selectedTabIndex) {
-            this.func_147051_a(creativeTabs2);
+            this.drawTab(creativeTabs2);
          }
       }
 
@@ -517,13 +517,13 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
          this.drawTexturedModalRect(i, j + (int)((k - j - 17) * this.currentScroll), 232 + (this.needsScrollBars() ? 0 : 12), 0, 12, 15);
       }
 
-      this.func_147051_a(creativeTabs);
+      this.drawTab(creativeTabs);
       if (creativeTabs == CreativeTabs.tabInventory) {
          GuiInventory.drawEntityOnScreen(this.guiLeft + 43, this.guiTop + 45, 20, this.guiLeft + 43 - mouseX, this.guiTop + 45 - 30 - mouseY, this.mc.thePlayer);
       }
    }
 
-   public boolean func_147049_a(CreativeTabs creativeTabs, int i, int j) {
+   public boolean isMouseOverTab(CreativeTabs creativeTabs, int i, int j) {
       int k = creativeTabs.getTabColumn();
       int l = 28 * k;
       int m = 0;
@@ -566,7 +566,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
       }
    }
 
-   public void func_147051_a(CreativeTabs creativeTabs) {
+   public void drawTab(CreativeTabs creativeTabs) {
       boolean bl = creativeTabs.getTabIndex() == selectedTabIndex;
       boolean bl2 = creativeTabs.isTabInFirstRow();
       int i = creativeTabs.getTabColumn();
@@ -631,7 +631,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 
          for (int i = 0; i < 5; i++) {
             for (int j = 0; j < 9; j++) {
-               this.addSlotToContainer(new Slot(GuiContainerCreative.field_147060_v, i * 9 + j, 9 + j * 18, 18 + i * 18));
+               this.addSlotToContainer(new Slot(GuiContainerCreative.basicInventory, i * 9 + j, 9 + j * 18, 18 + i * 18));
             }
          }
 
@@ -658,15 +658,15 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
             for (int l = 0; l < 9; l++) {
                int m = l + (k + j) * 9;
                if (m >= 0 && m < this.itemList.size()) {
-                  GuiContainerCreative.field_147060_v.setInventorySlotContents(l + k * 9, this.itemList.get(m));
+                  GuiContainerCreative.basicInventory.setInventorySlotContents(l + k * 9, this.itemList.get(m));
                } else {
-                  GuiContainerCreative.field_147060_v.setInventorySlotContents(l + k * 9, (ItemStack)null);
+                  GuiContainerCreative.basicInventory.setInventorySlotContents(l + k * 9, (ItemStack)null);
                }
             }
          }
       }
 
-      public boolean func_148328_e() {
+      public boolean canScroll() {
          return this.itemList.size() > 45;
       }
 

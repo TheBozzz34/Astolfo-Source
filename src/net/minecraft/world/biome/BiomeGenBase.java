@@ -240,7 +240,7 @@ public abstract class BiomeGenBase {
       .setColor(13274213)
       .setBiomeName("Mesa Plateau")
       .setHeight(height_HighPlateaus);
-   public static final BiomeGenBase field_180279_ad = ocean;
+   public static final BiomeGenBase DEFAULT = ocean;
    public static final NoiseGeneratorPerlin temperatureNoise;
    public static final NoiseGeneratorPerlin GRASS_COLOR_NOISE;
    public static final WorldGenDoublePlant DOUBLE_PLANT_GENERATOR;
@@ -407,7 +407,7 @@ public abstract class BiomeGenBase {
 
    public final float getFloatTemperature(BlockPos pos) {
       if (pos.getY() > 64) {
-         float f = (float)(temperatureNoise.func_151601_a(pos.getX() * 1.0 / 8.0, pos.getZ() * 1.0 / 8.0) * 4.0);
+         float f = (float)(temperatureNoise.getValue(pos.getX() * 1.0 / 8.0, pos.getZ() * 1.0 / 8.0) * 4.0);
          return this.temperature - (f + pos.getY() - 64.0F) * 0.05F / 30.0F;
       } else {
          return this.temperature;

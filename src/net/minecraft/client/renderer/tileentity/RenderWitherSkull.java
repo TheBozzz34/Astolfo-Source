@@ -16,7 +16,7 @@ public class RenderWitherSkull extends Render<EntityWitherSkull> {
       super(renderManagerIn);
    }
 
-   private float func_82400_a(float f, float g, float h) {
+   private float getRenderYaw(float f, float g, float h) {
       float f2 = g - f;
 
       while (f2 < -180.0F) {
@@ -33,7 +33,7 @@ public class RenderWitherSkull extends Render<EntityWitherSkull> {
    public void doRender(EntityWitherSkull entity, double x, double y, double z, float entityYaw, float partialTicks) {
       GlStateManager.pushMatrix();
       GlStateManager.disableCull();
-      float f = this.func_82400_a(entity.prevRotationYaw, entity.rotationYaw, partialTicks);
+      float f = this.getRenderYaw(entity.prevRotationYaw, entity.rotationYaw, partialTicks);
       float g = entity.prevRotationPitch + (entity.rotationPitch - entity.prevRotationPitch) * partialTicks;
       GlStateManager.translate((float)x, (float)y, (float)z);
       float h = 0.0625F;

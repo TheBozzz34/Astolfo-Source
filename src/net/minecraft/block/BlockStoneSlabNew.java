@@ -108,7 +108,7 @@ public abstract class BlockStoneSlabNew extends BlockSlab {
 
    @Override
    public MapColor getMapColor(IBlockState state) {
-      return state.getValue(VARIANT).func_181068_c();
+      return state.getValue(VARIANT).getMapColor();
    }
 
    @Override
@@ -122,20 +122,20 @@ public abstract class BlockStoneSlabNew extends BlockSlab {
       private static final BlockStoneSlabNew.EnumType[] META_LOOKUP = new BlockStoneSlabNew.EnumType[values().length];
       private final int meta;
       private final String name;
-      private final MapColor field_181069_e;
+      private final MapColor mapColor;
 
       EnumType(int j, String string2, MapColor mapColor) {
          this.meta = j;
          this.name = string2;
-         this.field_181069_e = mapColor;
+         this.mapColor = mapColor;
       }
 
       public int getMetadata() {
          return this.meta;
       }
 
-      public MapColor func_181068_c() {
-         return this.field_181069_e;
+      public MapColor getMapColor() {
+         return this.mapColor;
       }
 
       @Override

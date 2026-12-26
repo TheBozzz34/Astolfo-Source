@@ -67,7 +67,7 @@ public class BlockSapling extends BlockBush implements IGrowable {
             label68:
             for (i = 0; i >= -1; i--) {
                for (j = 0; j >= -1; j--) {
-                  if (this.func_181624_a(worldIn, pos, i, j, BlockPlanks.EnumType.SPRUCE)) {
+                  if (this.isTwoByTwoOfType(worldIn, pos, i, j, BlockPlanks.EnumType.SPRUCE)) {
                      worldGenAbstractTree = new WorldGenMegaPineTree(false, rand.nextBoolean());
                      bl = true;
                      break label68;
@@ -94,7 +94,7 @@ public class BlockSapling extends BlockBush implements IGrowable {
             label82:
             for (i = 0; i >= -1; i--) {
                for (j = 0; j >= -1; j--) {
-                  if (this.func_181624_a(worldIn, pos, i, j, BlockPlanks.EnumType.JUNGLE)) {
+                  if (this.isTwoByTwoOfType(worldIn, pos, i, j, BlockPlanks.EnumType.JUNGLE)) {
                      worldGenAbstractTree = new WorldGenMegaJungle(true, 10, 20, iBlockState, iBlockState2);
                      bl = true;
                      break label82;
@@ -115,7 +115,7 @@ public class BlockSapling extends BlockBush implements IGrowable {
             label96:
             for (i = 0; i >= -1; i--) {
                for (j = 0; j >= -1; j--) {
-                  if (this.func_181624_a(worldIn, pos, i, j, BlockPlanks.EnumType.DARK_OAK)) {
+                  if (this.isTwoByTwoOfType(worldIn, pos, i, j, BlockPlanks.EnumType.DARK_OAK)) {
                      worldGenAbstractTree = new WorldGenCanopyTree(true);
                      bl = true;
                      break label96;
@@ -151,7 +151,7 @@ public class BlockSapling extends BlockBush implements IGrowable {
       }
    }
 
-   private boolean func_181624_a(World world, BlockPos blockPos, int i, int j, BlockPlanks.EnumType enumType) {
+   private boolean isTwoByTwoOfType(World world, BlockPos blockPos, int i, int j, BlockPlanks.EnumType enumType) {
       return this.isTypeAt(world, blockPos.add(i, 0, j), enumType)
          && this.isTypeAt(world, blockPos.add(i + 1, 0, j), enumType)
          && this.isTypeAt(world, blockPos.add(i, 0, j + 1), enumType)

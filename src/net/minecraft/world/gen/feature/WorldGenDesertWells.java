@@ -13,14 +13,13 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.world.World;
 
 public class WorldGenDesertWells extends WorldGenerator {
-   private static final BlockStateHelper field_175913_a = BlockStateHelper.forBlock(Blocks.sand)
-      .where(BlockSand.VARIANT, Predicates.equalTo(BlockSand.EnumType.SAND));
-   private final IBlockState field_175911_b = Blocks.stone_slab
+   private static final BlockStateHelper IS_SAND = BlockStateHelper.forBlock(Blocks.sand).where(BlockSand.VARIANT, Predicates.equalTo(BlockSand.EnumType.SAND));
+   private final IBlockState sandSlab = Blocks.stone_slab
       .getDefaultState()
       .withProperty(BlockStoneSlab.VARIANT, BlockStoneSlab.EnumType.SAND)
       .withProperty(BlockSlab.HALF, BlockSlab.EnumBlockHalf.BOTTOM);
-   private final IBlockState field_175912_c = Blocks.sandstone.getDefaultState();
-   private final IBlockState field_175910_d = Blocks.flowing_water.getDefaultState();
+   private final IBlockState sandstone = Blocks.sandstone.getDefaultState();
+   private final IBlockState water = Blocks.flowing_water.getDefaultState();
 
    @Override
    public boolean generate(World worldIn, Random rand, BlockPos position) {
@@ -28,7 +27,7 @@ public class WorldGenDesertWells extends WorldGenerator {
          position = position.down();
       }
 
-      if (!field_175913_a.apply(worldIn.getBlockState(position))) {
+      if (!IS_SAND.apply(worldIn.getBlockState(position))) {
          return false;
       }
 
@@ -43,45 +42,45 @@ public class WorldGenDesertWells extends WorldGenerator {
       for (int k = -1; k <= 0; k++) {
          for (int l = -2; l <= 2; l++) {
             for (int m = -2; m <= 2; m++) {
-               worldIn.setBlockState(position.add(l, k, m), this.field_175912_c, 2);
+               worldIn.setBlockState(position.add(l, k, m), this.sandstone, 2);
             }
          }
       }
 
-      worldIn.setBlockState(position, this.field_175910_d, 2);
+      worldIn.setBlockState(position, this.water, 2);
 
       for (Object object : EnumFacing.Plane.HORIZONTAL) {
-         worldIn.setBlockState(position.offset((EnumFacing)object), this.field_175910_d, 2);
+         worldIn.setBlockState(position.offset((EnumFacing)object), this.water, 2);
       }
 
       for (int n = -2; n <= 2; n++) {
          for (int i2 = -2; i2 <= 2; i2++) {
             if (n == -2 || n == 2 || i2 == -2 || i2 == 2) {
-               worldIn.setBlockState(position.add(n, 1, i2), this.field_175912_c, 2);
+               worldIn.setBlockState(position.add(n, 1, i2), this.sandstone, 2);
             }
          }
       }
 
-      worldIn.setBlockState(position.add(2, 1, 0), this.field_175911_b, 2);
-      worldIn.setBlockState(position.add(-2, 1, 0), this.field_175911_b, 2);
-      worldIn.setBlockState(position.add(0, 1, 2), this.field_175911_b, 2);
-      worldIn.setBlockState(position.add(0, 1, -2), this.field_175911_b, 2);
+      worldIn.setBlockState(position.add(2, 1, 0), this.sandSlab, 2);
+      worldIn.setBlockState(position.add(-2, 1, 0), this.sandSlab, 2);
+      worldIn.setBlockState(position.add(0, 1, 2), this.sandSlab, 2);
+      worldIn.setBlockState(position.add(0, 1, -2), this.sandSlab, 2);
 
       for (int i3 = -1; i3 <= 1; i3++) {
          for (int i4 = -1; i4 <= 1; i4++) {
             if (i3 == 0 && i4 == 0) {
-               worldIn.setBlockState(position.add(i3, 4, i4), this.field_175912_c, 2);
+               worldIn.setBlockState(position.add(i3, 4, i4), this.sandstone, 2);
             } else {
-               worldIn.setBlockState(position.add(i3, 4, i4), this.field_175911_b, 2);
+               worldIn.setBlockState(position.add(i3, 4, i4), this.sandSlab, 2);
             }
          }
       }
 
       for (int i5 = 1; i5 <= 3; i5++) {
-         worldIn.setBlockState(position.add(-1, i5, -1), this.field_175912_c, 2);
-         worldIn.setBlockState(position.add(-1, i5, 1), this.field_175912_c, 2);
-         worldIn.setBlockState(position.add(1, i5, -1), this.field_175912_c, 2);
-         worldIn.setBlockState(position.add(1, i5, 1), this.field_175912_c, 2);
+         worldIn.setBlockState(position.add(-1, i5, -1), this.sandstone, 2);
+         worldIn.setBlockState(position.add(-1, i5, 1), this.sandstone, 2);
+         worldIn.setBlockState(position.add(1, i5, -1), this.sandstone, 2);
+         worldIn.setBlockState(position.add(1, i5, 1), this.sandstone, 2);
       }
 
       return true;

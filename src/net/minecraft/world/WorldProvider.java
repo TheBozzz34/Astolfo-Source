@@ -47,7 +47,7 @@ public abstract class WorldProvider {
       WorldType worldType = this.worldObj.getWorldInfo().getTerrainType();
       if (worldType == WorldType.FLAT) {
          FlatGeneratorInfo flatGeneratorInfo = FlatGeneratorInfo.createFlatGeneratorFromString(this.worldObj.getWorldInfo().getGeneratorOptions());
-         this.worldChunkMgr = new WorldChunkManagerHell(BiomeGenBase.getBiomeFromBiomeList(flatGeneratorInfo.getBiome(), BiomeGenBase.field_180279_ad), 0.5F);
+         this.worldChunkMgr = new WorldChunkManagerHell(BiomeGenBase.getBiomeFromBiomeList(flatGeneratorInfo.getBiome(), BiomeGenBase.DEFAULT), 0.5F);
       } else if (worldType == WorldType.DEBUG_WORLD) {
          this.worldChunkMgr = new WorldChunkManagerHell(BiomeGenBase.plains, 0.0F);
       } else {

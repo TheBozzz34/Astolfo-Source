@@ -35,13 +35,13 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
    private GuiStats.StatsItem itemStats;
    private GuiStats.StatsBlock blockStats;
    private GuiStats.StatsMobsList mobStats;
-   private StatFileWriter field_146546_t;
+   private StatFileWriter stats;
    private GuiSlot displaySlot;
    private boolean doesGuiPauseGame = true;
 
    public GuiStats(GuiScreen guiScreen, StatFileWriter statFileWriter) {
       this.parentScreen = guiScreen;
-      this.field_146546_t = statFileWriter;
+      this.stats = statFileWriter;
    }
 
    @Override
@@ -59,7 +59,7 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
       }
    }
 
-   public void func_175366_f() {
+   public void initLists() {
       this.generalStats = new GuiStats.StatsGeneral(this.mc);
       this.generalStats.registerScrollButtons(1, 1);
       this.itemStats = new GuiStats.StatsItem(this.mc);
@@ -133,7 +133,7 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
    @Override
    public void doneLoading() {
       if (this.doesGuiPauseGame) {
-         this.func_175366_f();
+         this.initLists();
          this.createButtons();
          this.displaySlot = this.generalStats;
          this.doesGuiPauseGame = false;
@@ -172,11 +172,11 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
    }
 
    public abstract class Stats extends GuiSlot {
-      public int field_148218_l = -1;
+      public int headerPressed = -1;
       public List<StatCrafting> statsHolder;
       public Comparator<StatCrafting> statSorter;
-      public int field_148217_o = -1;
-      public int field_148215_p;
+      public int sortColumn = -1;
+      public int sortOrder;
 
       public Stats(Minecraft mcIn) {
          super(mcIn, GuiStats.this.width, GuiStats.this.height, 32, GuiStats.this.height - 64, 20);
@@ -201,37 +201,37 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
       @Override
       public void drawListHeader(int i, int j, Tessellator tessellator) {
          if (!Mouse.isButtonDown(0)) {
-            this.field_148218_l = -1;
+            this.headerPressed = -1;
          }
 
-         if (this.field_148218_l == 0) {
+         if (this.headerPressed == 0) {
             GuiStats.this.drawSprite(i + 115 - 18, j + 1, 0, 0);
          } else {
             GuiStats.this.drawSprite(i + 115 - 18, j + 1, 0, 18);
          }
 
-         if (this.field_148218_l == 1) {
+         if (this.headerPressed == 1) {
             GuiStats.this.drawSprite(i + 165 - 18, j + 1, 0, 0);
          } else {
             GuiStats.this.drawSprite(i + 165 - 18, j + 1, 0, 18);
          }
 
-         if (this.field_148218_l == 2) {
+         if (this.headerPressed == 2) {
             GuiStats.this.drawSprite(i + 215 - 18, j + 1, 0, 0);
          } else {
             GuiStats.this.drawSprite(i + 215 - 18, j + 1, 0, 18);
          }
 
-         if (this.field_148217_o != -1) {
+         if (this.sortColumn != -1) {
             short s = 79;
             byte b = 18;
-            if (this.field_148217_o == 1) {
+            if (this.sortColumn == 1) {
                s = 129;
-            } else if (this.field_148217_o == 2) {
+            } else if (this.sortColumn == 2) {
                s = 179;
             }
 
-            if (this.field_148215_p == 1) {
+            if (this.sortOrder == 1) {
                b = 36;
             }
 
@@ -240,18 +240,18 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
       }
 
       @Override
-      public void func_148132_a(int i, int j) {
-         this.field_148218_l = -1;
+      public void clickedHeader(int i, int j) {
+         this.headerPressed = -1;
          if (i >= 79 && i < 115) {
-            this.field_148218_l = 0;
+            this.headerPressed = 0;
          } else if (i >= 129 && i < 165) {
-            this.field_148218_l = 1;
+            this.headerPressed = 1;
          } else if (i >= 179 && i < 215) {
-            this.field_148218_l = 2;
+            this.headerPressed = 2;
          }
 
-         if (this.field_148218_l >= 0) {
-            this.func_148212_h(this.field_148218_l);
+         if (this.headerPressed >= 0) {
+            this.sortByColumn(this.headerPressed);
             this.mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
          }
       }
@@ -261,15 +261,15 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
          return this.statsHolder.size();
       }
 
-      public final StatCrafting func_148211_c(int i) {
+      public final StatCrafting getSlotStat(int i) {
          return this.statsHolder.get(i);
       }
 
-      public abstract String func_148210_b(int i);
+      public abstract String getHeaderDescriptionId(int i);
 
-      public void func_148209_a(StatBase statBase, int i, int j, boolean bl) {
+      public void renderStat(StatBase statBase, int i, int j, boolean bl) {
          if (statBase != null) {
-            String string = statBase.format(GuiStats.this.field_146546_t.readStat(statBase));
+            String string = statBase.format(GuiStats.this.stats.readStat(statBase));
             GuiStats.this.drawString(
                GuiStats.this.fontRendererObj, string, i - GuiStats.this.fontRendererObj.getStringWidth(string), j + 5, bl ? 16777215 : 9474192
             );
@@ -282,7 +282,7 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
       }
 
       @Override
-      public void func_148142_b(int i, int j) {
+      public void renderDecorations(int i, int j) {
          if (j >= this.top && j <= this.bottom) {
             int k = this.getSlotIndexFromScreenCoords(i, j);
             int l = this.width / 2 - 92 - 16;
@@ -291,20 +291,20 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
                   return;
                }
 
-               StatCrafting statCrafting = this.func_148211_c(k);
-               this.func_148213_a(statCrafting, i, j);
+               StatCrafting statCrafting = this.getSlotStat(k);
+               this.renderMouseHoverToolTip(statCrafting, i, j);
             } else {
                String string = "";
                if (i >= l + 115 - 18 && i <= l + 115) {
-                  string = this.func_148210_b(0);
+                  string = this.getHeaderDescriptionId(0);
                } else if (i >= l + 165 - 18 && i <= l + 165) {
-                  string = this.func_148210_b(1);
+                  string = this.getHeaderDescriptionId(1);
                } else {
                   if (i < l + 215 - 18 || i > l + 215) {
                      return;
                   }
 
-                  string = this.func_148210_b(2);
+                  string = this.getHeaderDescriptionId(2);
                }
 
                string = ("" + I18n.format(string)).trim();
@@ -319,9 +319,9 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
          }
       }
 
-      public void func_148213_a(StatCrafting statCrafting, int i, int j) {
+      public void renderMouseHoverToolTip(StatCrafting statCrafting, int i, int j) {
          if (statCrafting != null) {
-            Item item = statCrafting.func_150959_a();
+            Item item = statCrafting.getItem();
             ItemStack itemStack = new ItemStack(item);
             String string = itemStack.getUnlocalizedName();
             String string2 = ("" + I18n.format(string + ".name")).trim();
@@ -335,15 +335,15 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
          }
       }
 
-      public void func_148212_h(int i) {
-         if (i != this.field_148217_o) {
-            this.field_148217_o = i;
-            this.field_148215_p = -1;
-         } else if (this.field_148215_p == -1) {
-            this.field_148215_p = 1;
+      public void sortByColumn(int i) {
+         if (i != this.sortColumn) {
+            this.sortColumn = i;
+            this.sortOrder = -1;
+         } else if (this.sortOrder == -1) {
+            this.sortOrder = 1;
          } else {
-            this.field_148217_o = -1;
-            this.field_148215_p = 0;
+            this.sortColumn = -1;
+            this.sortOrder = 0;
          }
 
          Collections.sort(this.statsHolder, this.statSorter);
@@ -357,12 +357,12 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
 
          for (StatCrafting statCrafting3 : StatList.objectMineStats) {
             boolean bl = false;
-            int i = Item.getIdFromItem(statCrafting3.func_150959_a());
-            if (GuiStats.this.field_146546_t.readStat(statCrafting3) > 0) {
+            int i = Item.getIdFromItem(statCrafting3.getItem());
+            if (GuiStats.this.stats.readStat(statCrafting3) > 0) {
                bl = true;
-            } else if (StatList.objectUseStats[i] != null && GuiStats.this.field_146546_t.readStat(StatList.objectUseStats[i]) > 0) {
+            } else if (StatList.objectUseStats[i] != null && GuiStats.this.stats.readStat(StatList.objectUseStats[i]) > 0) {
                bl = true;
-            } else if (StatList.objectCraftStats[i] != null && GuiStats.this.field_146546_t.readStat(StatList.objectCraftStats[i]) > 0) {
+            } else if (StatList.objectCraftStats[i] != null && GuiStats.this.stats.readStat(StatList.objectCraftStats[i]) > 0) {
                bl = true;
             }
 
@@ -373,17 +373,17 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
 
          this.statSorter = new Comparator<StatCrafting>() {
             public int compare(StatCrafting statCrafting, StatCrafting statCrafting2) {
-               int j = Item.getIdFromItem(statCrafting.func_150959_a());
-               int k = Item.getIdFromItem(statCrafting2.func_150959_a());
+               int j = Item.getIdFromItem(statCrafting.getItem());
+               int k = Item.getIdFromItem(statCrafting2.getItem());
                StatBase statBase = null;
                StatBase statBase2 = null;
-               if (StatsBlock.this.field_148217_o == 2) {
+               if (StatsBlock.this.sortColumn == 2) {
                   statBase = StatList.mineBlockStatArray[j];
                   statBase2 = StatList.mineBlockStatArray[k];
-               } else if (StatsBlock.this.field_148217_o == 0) {
+               } else if (StatsBlock.this.sortColumn == 0) {
                   statBase = StatList.objectCraftStats[j];
                   statBase2 = StatList.objectCraftStats[k];
-               } else if (StatsBlock.this.field_148217_o == 1) {
+               } else if (StatsBlock.this.sortColumn == 1) {
                   statBase = StatList.objectUseStats[j];
                   statBase2 = StatList.objectUseStats[k];
                }
@@ -397,10 +397,10 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
                      return -1;
                   }
 
-                  int l = GuiStats.this.field_146546_t.readStat(statBase);
-                  int m = GuiStats.this.field_146546_t.readStat(statBase2);
+                  int l = GuiStats.this.stats.readStat(statBase);
+                  int m = GuiStats.this.stats.readStat(statBase2);
                   if (l != m) {
-                     return (l - m) * StatsBlock.this.field_148215_p;
+                     return (l - m) * StatsBlock.this.sortOrder;
                   }
                }
 
@@ -412,19 +412,19 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
       @Override
       public void drawListHeader(int i, int j, Tessellator tessellator) {
          super.drawListHeader(i, j, tessellator);
-         if (this.field_148218_l == 0) {
+         if (this.headerPressed == 0) {
             GuiStats.this.drawSprite(i + 115 - 18 + 1, j + 1 + 1, 18, 18);
          } else {
             GuiStats.this.drawSprite(i + 115 - 18, j + 1, 18, 18);
          }
 
-         if (this.field_148218_l == 1) {
+         if (this.headerPressed == 1) {
             GuiStats.this.drawSprite(i + 165 - 18 + 1, j + 1 + 1, 36, 18);
          } else {
             GuiStats.this.drawSprite(i + 165 - 18, j + 1, 36, 18);
          }
 
-         if (this.field_148218_l == 2) {
+         if (this.headerPressed == 2) {
             GuiStats.this.drawSprite(i + 215 - 18 + 1, j + 1 + 1, 54, 18);
          } else {
             GuiStats.this.drawSprite(i + 215 - 18, j + 1, 54, 18);
@@ -433,17 +433,17 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
 
       @Override
       public void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn) {
-         StatCrafting statCrafting = this.func_148211_c(entryID);
-         Item item = statCrafting.func_150959_a();
+         StatCrafting statCrafting = this.getSlotStat(entryID);
+         Item item = statCrafting.getItem();
          GuiStats.this.drawStatsScreen(i + 40, j, item);
          int l = Item.getIdFromItem(item);
-         this.func_148209_a(StatList.objectCraftStats[l], i + 115, j, entryID % 2 == 0);
-         this.func_148209_a(StatList.objectUseStats[l], i + 165, j, entryID % 2 == 0);
-         this.func_148209_a(statCrafting, i + 215, j, entryID % 2 == 0);
+         this.renderStat(StatList.objectCraftStats[l], i + 115, j, entryID % 2 == 0);
+         this.renderStat(StatList.objectUseStats[l], i + 165, j, entryID % 2 == 0);
+         this.renderStat(statCrafting, i + 215, j, entryID % 2 == 0);
       }
 
       @Override
-      public String func_148210_b(int i) {
+      public String getHeaderDescriptionId(int i) {
          return i == 0 ? "stat.crafted" : (i == 1 ? "stat.used" : "stat.mined");
       }
    }
@@ -482,7 +482,7 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
       public void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn) {
          StatBase statBase = StatList.generalStats.get(entryID);
          GuiStats.this.drawString(GuiStats.this.fontRendererObj, statBase.getStatName().getUnformattedText(), i + 2, j + 1, entryID % 2 == 0 ? 16777215 : 9474192);
-         String string = statBase.format(GuiStats.this.field_146546_t.readStat(statBase));
+         String string = statBase.format(GuiStats.this.stats.readStat(statBase));
          GuiStats.this.drawString(
             GuiStats.this.fontRendererObj,
             string,
@@ -500,12 +500,12 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
 
          for (StatCrafting statCrafting3 : StatList.itemStats) {
             boolean bl = false;
-            int i = Item.getIdFromItem(statCrafting3.func_150959_a());
-            if (GuiStats.this.field_146546_t.readStat(statCrafting3) > 0) {
+            int i = Item.getIdFromItem(statCrafting3.getItem());
+            if (GuiStats.this.stats.readStat(statCrafting3) > 0) {
                bl = true;
-            } else if (StatList.objectBreakStats[i] != null && GuiStats.this.field_146546_t.readStat(StatList.objectBreakStats[i]) > 0) {
+            } else if (StatList.objectBreakStats[i] != null && GuiStats.this.stats.readStat(StatList.objectBreakStats[i]) > 0) {
                bl = true;
-            } else if (StatList.objectCraftStats[i] != null && GuiStats.this.field_146546_t.readStat(StatList.objectCraftStats[i]) > 0) {
+            } else if (StatList.objectCraftStats[i] != null && GuiStats.this.stats.readStat(StatList.objectCraftStats[i]) > 0) {
                bl = true;
             }
 
@@ -516,17 +516,17 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
 
          this.statSorter = new Comparator<StatCrafting>() {
             public int compare(StatCrafting statCrafting, StatCrafting statCrafting2) {
-               int j = Item.getIdFromItem(statCrafting.func_150959_a());
-               int k = Item.getIdFromItem(statCrafting2.func_150959_a());
+               int j = Item.getIdFromItem(statCrafting.getItem());
+               int k = Item.getIdFromItem(statCrafting2.getItem());
                StatBase statBase = null;
                StatBase statBase2 = null;
-               if (StatsItem.this.field_148217_o == 0) {
+               if (StatsItem.this.sortColumn == 0) {
                   statBase = StatList.objectBreakStats[j];
                   statBase2 = StatList.objectBreakStats[k];
-               } else if (StatsItem.this.field_148217_o == 1) {
+               } else if (StatsItem.this.sortColumn == 1) {
                   statBase = StatList.objectCraftStats[j];
                   statBase2 = StatList.objectCraftStats[k];
-               } else if (StatsItem.this.field_148217_o == 2) {
+               } else if (StatsItem.this.sortColumn == 2) {
                   statBase = StatList.objectUseStats[j];
                   statBase2 = StatList.objectUseStats[k];
                }
@@ -540,10 +540,10 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
                      return -1;
                   }
 
-                  int l = GuiStats.this.field_146546_t.readStat(statBase);
-                  int m = GuiStats.this.field_146546_t.readStat(statBase2);
+                  int l = GuiStats.this.stats.readStat(statBase);
+                  int m = GuiStats.this.stats.readStat(statBase2);
                   if (l != m) {
-                     return (l - m) * StatsItem.this.field_148215_p;
+                     return (l - m) * StatsItem.this.sortOrder;
                   }
                }
 
@@ -555,19 +555,19 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
       @Override
       public void drawListHeader(int i, int j, Tessellator tessellator) {
          super.drawListHeader(i, j, tessellator);
-         if (this.field_148218_l == 0) {
+         if (this.headerPressed == 0) {
             GuiStats.this.drawSprite(i + 115 - 18 + 1, j + 1 + 1, 72, 18);
          } else {
             GuiStats.this.drawSprite(i + 115 - 18, j + 1, 72, 18);
          }
 
-         if (this.field_148218_l == 1) {
+         if (this.headerPressed == 1) {
             GuiStats.this.drawSprite(i + 165 - 18 + 1, j + 1 + 1, 18, 18);
          } else {
             GuiStats.this.drawSprite(i + 165 - 18, j + 1, 18, 18);
          }
 
-         if (this.field_148218_l == 2) {
+         if (this.headerPressed == 2) {
             GuiStats.this.drawSprite(i + 215 - 18 + 1, j + 1 + 1, 36, 18);
          } else {
             GuiStats.this.drawSprite(i + 215 - 18, j + 1, 36, 18);
@@ -576,38 +576,38 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
 
       @Override
       public void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn) {
-         StatCrafting statCrafting = this.func_148211_c(entryID);
-         Item item = statCrafting.func_150959_a();
+         StatCrafting statCrafting = this.getSlotStat(entryID);
+         Item item = statCrafting.getItem();
          GuiStats.this.drawStatsScreen(i + 40, j, item);
          int l = Item.getIdFromItem(item);
-         this.func_148209_a(StatList.objectBreakStats[l], i + 115, j, entryID % 2 == 0);
-         this.func_148209_a(StatList.objectCraftStats[l], i + 165, j, entryID % 2 == 0);
-         this.func_148209_a(statCrafting, i + 215, j, entryID % 2 == 0);
+         this.renderStat(StatList.objectBreakStats[l], i + 115, j, entryID % 2 == 0);
+         this.renderStat(StatList.objectCraftStats[l], i + 165, j, entryID % 2 == 0);
+         this.renderStat(statCrafting, i + 215, j, entryID % 2 == 0);
       }
 
       @Override
-      public String func_148210_b(int i) {
+      public String getHeaderDescriptionId(int i) {
          return i == 1 ? "stat.crafted" : (i == 2 ? "stat.used" : "stat.depleted");
       }
    }
 
    public class StatsMobsList extends GuiSlot {
-      private final List<EntityList.EntityEggInfo> field_148222_l = Lists.newArrayList();
+      private final List<EntityList.EntityEggInfo> mobs = Lists.newArrayList();
 
       public StatsMobsList(Minecraft mcIn) {
          super(mcIn, GuiStats.this.width, GuiStats.this.height, 32, GuiStats.this.height - 64, GuiStats.this.fontRendererObj.FONT_HEIGHT * 4);
          this.setShowSelectionBox(false);
 
          for (EntityList.EntityEggInfo entityEggInfo : EntityList.entityEggs.values()) {
-            if (GuiStats.this.field_146546_t.readStat(entityEggInfo.field_151512_d) > 0 || GuiStats.this.field_146546_t.readStat(entityEggInfo.field_151513_e) > 0) {
-               this.field_148222_l.add(entityEggInfo);
+            if (GuiStats.this.stats.readStat(entityEggInfo.killEntityStat) > 0 || GuiStats.this.stats.readStat(entityEggInfo.entityKilledByStat) > 0) {
+               this.mobs.add(entityEggInfo);
             }
          }
       }
 
       @Override
       public int getSize() {
-         return this.field_148222_l.size();
+         return this.mobs.size();
       }
 
       @Override
@@ -631,10 +631,10 @@ public class GuiStats extends GuiScreen implements IProgressMeter {
 
       @Override
       public void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn) {
-         EntityList.EntityEggInfo entityEggInfo = this.field_148222_l.get(entryID);
+         EntityList.EntityEggInfo entityEggInfo = this.mobs.get(entryID);
          String string = I18n.format("entity." + EntityList.getStringFromID(entityEggInfo.spawnedID) + ".name");
-         int l = GuiStats.this.field_146546_t.readStat(entityEggInfo.field_151512_d);
-         int m = GuiStats.this.field_146546_t.readStat(entityEggInfo.field_151513_e);
+         int l = GuiStats.this.stats.readStat(entityEggInfo.killEntityStat);
+         int m = GuiStats.this.stats.readStat(entityEggInfo.entityKilledByStat);
          String string2 = I18n.format("stat.entityKills", l, string);
          String string3 = I18n.format("stat.entityKilledBy", string, m);
          if (l == 0) {

@@ -13,40 +13,39 @@ import net.minecraft.world.gen.ChunkProviderSettings;
 import org.lwjgl.input.Keyboard;
 
 public class GuiScreenCustomizePresets extends GuiScreen {
-   private static final List<GuiScreenCustomizePresets.Info> field_175310_f = Lists.newArrayList();
-   private GuiScreenCustomizePresets.ListPreset field_175311_g;
-   private GuiButton field_175316_h;
-   private GuiTextField field_175317_i;
-   private GuiCustomizeWorldScreen field_175314_r;
-   public String field_175315_a = "Customize World Presets";
-   private String field_175313_s;
-   private String field_175312_t;
+   private static final List<GuiScreenCustomizePresets.Info> PRESETS = Lists.newArrayList();
+   private GuiScreenCustomizePresets.ListPreset list;
+   private GuiButton select;
+   private GuiTextField export;
+   private GuiCustomizeWorldScreen parent;
+   public String title = "Customize World Presets";
+   private String shareText;
+   private String listText;
 
    public GuiScreenCustomizePresets(GuiCustomizeWorldScreen guiCustomizeWorldScreen) {
-      this.field_175314_r = guiCustomizeWorldScreen;
+      this.parent = guiCustomizeWorldScreen;
    }
 
    @Override
    public void initGui() {
       this.buttonList.clear();
       Keyboard.enableRepeatEvents(true);
-      this.field_175315_a = I18n.format("createWorld.customize.custom.presets.title");
-      this.field_175313_s = I18n.format("createWorld.customize.presets.share");
-      this.field_175312_t = I18n.format("createWorld.customize.presets.list");
-      this.field_175317_i = new GuiTextField(2, this.fontRendererObj, 50, 40, this.width - 100, 20);
-      this.field_175311_g = new GuiScreenCustomizePresets.ListPreset();
-      this.field_175317_i.setMaxStringLength(2000);
-      this.field_175317_i.setText(this.field_175314_r.func_175323_a());
-      this.buttonList
-         .add(this.field_175316_h = new GuiButton(0, this.width / 2 - 102, this.height - 27, 100, 20, I18n.format("createWorld.customize.presets.select")));
+      this.title = I18n.format("createWorld.customize.custom.presets.title");
+      this.shareText = I18n.format("createWorld.customize.presets.share");
+      this.listText = I18n.format("createWorld.customize.presets.list");
+      this.export = new GuiTextField(2, this.fontRendererObj, 50, 40, this.width - 100, 20);
+      this.list = new GuiScreenCustomizePresets.ListPreset();
+      this.export.setMaxStringLength(2000);
+      this.export.setText(this.parent.saveValues());
+      this.buttonList.add(this.select = new GuiButton(0, this.width / 2 - 102, this.height - 27, 100, 20, I18n.format("createWorld.customize.presets.select")));
       this.buttonList.add(new GuiButton(1, this.width / 2 + 3, this.height - 27, 100, 20, I18n.format("gui.cancel")));
-      this.func_175304_a();
+      this.updateButtonValidity();
    }
 
    @Override
    public void handleMouseInput() throws IOException {
       super.handleMouseInput();
-      this.field_175311_g.handleMouseInput();
+      this.list.handleMouseInput();
    }
 
    @Override
@@ -56,13 +55,13 @@ public class GuiScreenCustomizePresets extends GuiScreen {
 
    @Override
    public void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
-      this.field_175317_i.mouseClicked(mouseX, mouseY, mouseButton);
+      this.export.mouseClicked(mouseX, mouseY, mouseButton);
       super.mouseClicked(mouseX, mouseY, mouseButton);
    }
 
    @Override
    public void keyTyped(char typedChar, int keyCode) throws IOException {
-      if (!this.field_175317_i.textboxKeyTyped(typedChar, keyCode)) {
+      if (!this.export.textboxKeyTyped(typedChar, keyCode)) {
          super.keyTyped(typedChar, keyCode);
       }
    }
@@ -71,38 +70,37 @@ public class GuiScreenCustomizePresets extends GuiScreen {
    public void actionPerformed(GuiButton button) throws IOException {
       switch (button.id) {
          case 0:
-            this.field_175314_r.func_175324_a(this.field_175317_i.getText());
-            this.mc.displayGuiScreen(this.field_175314_r);
+            this.parent.loadValues(this.export.getText());
+            this.mc.displayGuiScreen(this.parent);
             break;
          case 1:
-            this.mc.displayGuiScreen(this.field_175314_r);
+            this.mc.displayGuiScreen(this.parent);
       }
    }
 
    @Override
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       this.drawDefaultBackground();
-      this.field_175311_g.drawScreen(mouseX, mouseY, partialTicks);
-      this.drawCenteredString(this.fontRendererObj, this.field_175315_a, this.width / 2, 8, 16777215);
-      this.drawString(this.fontRendererObj, this.field_175313_s, 50, 30, 10526880);
-      this.drawString(this.fontRendererObj, this.field_175312_t, 50, 70, 10526880);
-      this.field_175317_i.drawTextBox();
+      this.list.drawScreen(mouseX, mouseY, partialTicks);
+      this.drawCenteredString(this.fontRendererObj, this.title, this.width / 2, 8, 16777215);
+      this.drawString(this.fontRendererObj, this.shareText, 50, 30, 10526880);
+      this.drawString(this.fontRendererObj, this.listText, 50, 70, 10526880);
+      this.export.drawTextBox();
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 
    @Override
    public void updateScreen() {
-      this.field_175317_i.updateCursorCounter();
+      this.export.updateCursorCounter();
       super.updateScreen();
    }
 
-   public void func_175304_a() {
-      this.field_175316_h.enabled = this.func_175305_g();
+   public void updateButtonValidity() {
+      this.select.enabled = this.hasValidSelection();
    }
 
-   private boolean func_175305_g() {
-      return this.field_175311_g.field_178053_u > -1 && this.field_175311_g.field_178053_u < field_175310_f.size()
-         || this.field_175317_i.getText().length() > 1;
+   private boolean hasValidSelection() {
+      return this.list.selected > -1 && this.list.selected < PRESETS.size() || this.export.getText().length() > 1;
    }
 
    static {
@@ -110,53 +108,53 @@ public class GuiScreenCustomizePresets extends GuiScreen {
          "{ \"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":512.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":5000.0, \"mainNoiseScaleY\":1000.0, \"mainNoiseScaleZ\":5000.0, \"baseSize\":8.5, \"stretchY\":8.0, \"biomeDepthWeight\":2.0, \"biomeDepthOffset\":0.5, \"biomeScaleWeight\":2.0, \"biomeScaleOffset\":0.375, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":255 }"
       );
       ResourceLocation resourceLocation = new ResourceLocation("textures/gui/presets/water.png");
-      field_175310_f.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.waterWorld"), resourceLocation, factory));
+      PRESETS.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.waterWorld"), resourceLocation, factory));
       factory = ChunkProviderSettings.Factory.jsonToFactory(
          "{\"coordinateScale\":3000.0, \"heightScale\":6000.0, \"upperLimitScale\":250.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":80.0, \"mainNoiseScaleY\":160.0, \"mainNoiseScaleZ\":80.0, \"baseSize\":8.5, \"stretchY\":10.0, \"biomeDepthWeight\":1.0, \"biomeDepthOffset\":0.0, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":0.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":63 }"
       );
       resourceLocation = new ResourceLocation("textures/gui/presets/isles.png");
-      field_175310_f.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.isleLand"), resourceLocation, factory));
+      PRESETS.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.isleLand"), resourceLocation, factory));
       factory = ChunkProviderSettings.Factory.jsonToFactory(
          "{\"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":512.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":5000.0, \"mainNoiseScaleY\":1000.0, \"mainNoiseScaleZ\":5000.0, \"baseSize\":8.5, \"stretchY\":5.0, \"biomeDepthWeight\":2.0, \"biomeDepthOffset\":1.0, \"biomeScaleWeight\":4.0, \"biomeScaleOffset\":1.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":63 }"
       );
       resourceLocation = new ResourceLocation("textures/gui/presets/delight.png");
-      field_175310_f.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.caveDelight"), resourceLocation, factory));
+      PRESETS.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.caveDelight"), resourceLocation, factory));
       factory = ChunkProviderSettings.Factory.jsonToFactory(
          "{\"coordinateScale\":738.41864, \"heightScale\":157.69133, \"upperLimitScale\":801.4267, \"lowerLimitScale\":1254.1643, \"depthNoiseScaleX\":374.93652, \"depthNoiseScaleZ\":288.65228, \"depthNoiseScaleExponent\":1.2092624, \"mainNoiseScaleX\":1355.9908, \"mainNoiseScaleY\":745.5343, \"mainNoiseScaleZ\":1183.464, \"baseSize\":1.8758626, \"stretchY\":1.7137525, \"biomeDepthWeight\":1.7553768, \"biomeDepthOffset\":3.4701107, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":2.535211, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":63 }"
       );
       resourceLocation = new ResourceLocation("textures/gui/presets/madness.png");
-      field_175310_f.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.mountains"), resourceLocation, factory));
+      PRESETS.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.mountains"), resourceLocation, factory));
       factory = ChunkProviderSettings.Factory.jsonToFactory(
          "{\"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":512.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":1000.0, \"mainNoiseScaleY\":3000.0, \"mainNoiseScaleZ\":1000.0, \"baseSize\":8.5, \"stretchY\":10.0, \"biomeDepthWeight\":1.0, \"biomeDepthOffset\":0.0, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":0.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":20 }"
       );
       resourceLocation = new ResourceLocation("textures/gui/presets/drought.png");
-      field_175310_f.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.drought"), resourceLocation, factory));
+      PRESETS.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.drought"), resourceLocation, factory));
       factory = ChunkProviderSettings.Factory.jsonToFactory(
          "{\"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":2.0, \"lowerLimitScale\":64.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":80.0, \"mainNoiseScaleY\":160.0, \"mainNoiseScaleZ\":80.0, \"baseSize\":8.5, \"stretchY\":12.0, \"biomeDepthWeight\":1.0, \"biomeDepthOffset\":0.0, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":0.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":6 }"
       );
       resourceLocation = new ResourceLocation("textures/gui/presets/chaos.png");
-      field_175310_f.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.caveChaos"), resourceLocation, factory));
+      PRESETS.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.caveChaos"), resourceLocation, factory));
       factory = ChunkProviderSettings.Factory.jsonToFactory(
          "{\"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":512.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":80.0, \"mainNoiseScaleY\":160.0, \"mainNoiseScaleZ\":80.0, \"baseSize\":8.5, \"stretchY\":12.0, \"biomeDepthWeight\":1.0, \"biomeDepthOffset\":0.0, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":0.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":true, \"seaLevel\":40 }"
       );
       resourceLocation = new ResourceLocation("textures/gui/presets/luck.png");
-      field_175310_f.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.goodLuck"), resourceLocation, factory));
+      PRESETS.add(new GuiScreenCustomizePresets.Info(I18n.format("createWorld.customize.custom.preset.goodLuck"), resourceLocation, factory));
    }
 
    public static class Info {
-      public String field_178955_a;
-      public ResourceLocation field_178953_b;
-      public ChunkProviderSettings.Factory field_178954_c;
+      public String name;
+      public ResourceLocation texture;
+      public ChunkProviderSettings.Factory settings;
 
       public Info(String string, ResourceLocation resourceLocation, ChunkProviderSettings.Factory factory) {
-         this.field_178955_a = string;
-         this.field_178953_b = resourceLocation;
-         this.field_178954_c = factory;
+         this.name = string;
+         this.texture = resourceLocation;
+         this.settings = factory;
       }
    }
 
    public class ListPreset extends GuiSlot {
-      public int field_178053_u = -1;
+      public int selected = -1;
 
       public ListPreset() {
          super(
@@ -171,27 +169,26 @@ public class GuiScreenCustomizePresets extends GuiScreen {
 
       @Override
       public int getSize() {
-         return GuiScreenCustomizePresets.field_175310_f.size();
+         return GuiScreenCustomizePresets.PRESETS.size();
       }
 
       @Override
       public void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
-         this.field_178053_u = slotIndex;
-         GuiScreenCustomizePresets.this.func_175304_a();
-         GuiScreenCustomizePresets.this.field_175317_i
-            .setText(GuiScreenCustomizePresets.field_175310_f.get(GuiScreenCustomizePresets.this.field_175311_g.field_178053_u).field_178954_c.toString());
+         this.selected = slotIndex;
+         GuiScreenCustomizePresets.this.updateButtonValidity();
+         GuiScreenCustomizePresets.this.export.setText(GuiScreenCustomizePresets.PRESETS.get(GuiScreenCustomizePresets.this.list.selected).settings.toString());
       }
 
       @Override
       public boolean isSelected(int slotIndex) {
-         return slotIndex == this.field_178053_u;
+         return slotIndex == this.selected;
       }
 
       @Override
       public void drawBackground() {
       }
 
-      private void func_178051_a(int i, int j, ResourceLocation resourceLocation) {
+      private void blitIcon(int i, int j, ResourceLocation resourceLocation) {
          int k = i + 5;
          GuiScreenCustomizePresets.drawHorizontalLine(k - 1, k + 32, j - 1, -2039584);
          GuiScreenCustomizePresets.drawHorizontalLine(k - 1, k + 32, j + 32, -6250336);
@@ -211,9 +208,9 @@ public class GuiScreenCustomizePresets extends GuiScreen {
 
       @Override
       public void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn) {
-         GuiScreenCustomizePresets.Info info = GuiScreenCustomizePresets.field_175310_f.get(entryID);
-         this.func_178051_a(i, j, info.field_178953_b);
-         GuiScreenCustomizePresets.this.fontRendererObj.drawStringNoShadow(info.field_178955_a, i + 32 + 10, j + 14, 16777215);
+         GuiScreenCustomizePresets.Info info = GuiScreenCustomizePresets.PRESETS.get(entryID);
+         this.blitIcon(i, j, info.texture);
+         GuiScreenCustomizePresets.this.fontRendererObj.drawStringNoShadow(info.name, i + 32 + 10, j + 14, 16777215);
       }
    }
 }

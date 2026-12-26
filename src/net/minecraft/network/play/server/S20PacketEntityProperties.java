@@ -14,7 +14,7 @@ import net.minecraft.network.play.INetHandlerPlayClient;
 
 public class S20PacketEntityProperties implements Packet<INetHandlerPlayClient> {
    private int entityId;
-   private final List<S20PacketEntityProperties.Snapshot> field_149444_b = Lists.newArrayList();
+   private final List<S20PacketEntityProperties.Snapshot> snapshots = Lists.newArrayList();
 
    public S20PacketEntityProperties() {
    }
@@ -23,8 +23,8 @@ public class S20PacketEntityProperties implements Packet<INetHandlerPlayClient> 
       this.entityId = entityIdIn;
 
       for (IAttributeInstance iAttributeInstance : collection) {
-         this.field_149444_b
-            .add(new S20PacketEntityProperties.Snapshot(iAttributeInstance.getAttribute().getAttributeUnlocalizedName(), iAttributeInstance.getBaseValue(), iAttributeInstance.func_111122_c()));
+         this.snapshots
+            .add(new S20PacketEntityProperties.Snapshot(iAttributeInstance.getAttribute().getAttributeUnlocalizedName(), iAttributeInstance.getBaseValue(), iAttributeInstance.getModifiers()));
       }
    }
 
@@ -44,21 +44,21 @@ public class S20PacketEntityProperties implements Packet<INetHandlerPlayClient> 
             arrayList.add(new AttributeModifier(uuid, "Unknown synced attribute modifier", buf.readDouble(), buf.readByte()));
          }
 
-         this.field_149444_b.add(new S20PacketEntityProperties.Snapshot(string, d, arrayList));
+         this.snapshots.add(new S20PacketEntityProperties.Snapshot(string, d, arrayList));
       }
    }
 
    @Override
    public void writePacketData(PacketBuffer buf) throws IOException {
       buf.writeVarIntToBuffer(this.entityId);
-      buf.writeInt(this.field_149444_b.size());
+      buf.writeInt(this.snapshots.size());
 
-      for (S20PacketEntityProperties.Snapshot snapshot : this.field_149444_b) {
-         buf.writeString(snapshot.func_151409_a());
-         buf.writeDouble(snapshot.func_151410_b());
-         buf.writeVarIntToBuffer(snapshot.func_151408_c().size());
+      for (S20PacketEntityProperties.Snapshot snapshot : this.snapshots) {
+         buf.writeString(snapshot.getName());
+         buf.writeDouble(snapshot.getBaseValue());
+         buf.writeVarIntToBuffer(snapshot.getModifiers().size());
 
-         for (AttributeModifier attributeModifier : snapshot.func_151408_c()) {
+         for (AttributeModifier attributeModifier : snapshot.getModifiers()) {
             buf.writeUuid(attributeModifier.getID());
             buf.writeDouble(attributeModifier.getAmount());
             buf.writeByte(attributeModifier.getOperation());
@@ -74,31 +74,31 @@ public class S20PacketEntityProperties implements Packet<INetHandlerPlayClient> 
       return this.entityId;
    }
 
-   public List<S20PacketEntityProperties.Snapshot> func_149441_d() {
-      return this.field_149444_b;
+   public List<S20PacketEntityProperties.Snapshot> getSnapshots() {
+      return this.snapshots;
    }
 
    public class Snapshot {
-      private final String field_151412_b;
-      private final double field_151413_c;
-      private final Collection<AttributeModifier> field_151411_d;
+      private final String name;
+      private final double baseValue;
+      private final Collection<AttributeModifier> modifiers;
 
       public Snapshot(String string, double d, Collection<AttributeModifier> collection) {
-         this.field_151412_b = string;
-         this.field_151413_c = d;
-         this.field_151411_d = collection;
+         this.name = string;
+         this.baseValue = d;
+         this.modifiers = collection;
       }
 
-      public String func_151409_a() {
-         return this.field_151412_b;
+      public String getName() {
+         return this.name;
       }
 
-      public double func_151410_b() {
-         return this.field_151413_c;
+      public double getBaseValue() {
+         return this.baseValue;
       }
 
-      public Collection<AttributeModifier> func_151408_c() {
-         return this.field_151411_d;
+      public Collection<AttributeModifier> getModifiers() {
+         return this.modifiers;
       }
    }
 }

@@ -9,7 +9,7 @@ import net.minecraft.network.play.INetHandlerPlayClient;
 
 public class S1CPacketEntityMetadata implements Packet<INetHandlerPlayClient> {
    private int entityId;
-   private List<DataWatcher.WatchableObject> field_149378_b;
+   private List<DataWatcher.WatchableObject> dataManagerEntries;
 
    public S1CPacketEntityMetadata() {
    }
@@ -17,30 +17,30 @@ public class S1CPacketEntityMetadata implements Packet<INetHandlerPlayClient> {
    public S1CPacketEntityMetadata(int entityIdIn, DataWatcher dataWatcher, boolean bl) {
       this.entityId = entityIdIn;
       if (bl) {
-         this.field_149378_b = dataWatcher.getAllWatched();
+         this.dataManagerEntries = dataWatcher.getAllWatched();
       } else {
-         this.field_149378_b = dataWatcher.getChanged();
+         this.dataManagerEntries = dataWatcher.getChanged();
       }
    }
 
    @Override
    public void readPacketData(PacketBuffer buf) throws IOException {
       this.entityId = buf.readVarIntFromBuffer();
-      this.field_149378_b = DataWatcher.readWatchedListFromPacketBuffer(buf);
+      this.dataManagerEntries = DataWatcher.readWatchedListFromPacketBuffer(buf);
    }
 
    @Override
    public void writePacketData(PacketBuffer buf) throws IOException {
       buf.writeVarIntToBuffer(this.entityId);
-      DataWatcher.writeWatchedListToPacketBuffer(this.field_149378_b, buf);
+      DataWatcher.writeWatchedListToPacketBuffer(this.dataManagerEntries, buf);
    }
 
    public void processPacket(INetHandlerPlayClient handler) {
       handler.handleEntityMetadata(this);
    }
 
-   public List<DataWatcher.WatchableObject> func_149376_c() {
-      return this.field_149378_b;
+   public List<DataWatcher.WatchableObject> getDataManagerEntries() {
+      return this.dataManagerEntries;
    }
 
    public int getEntityId() {

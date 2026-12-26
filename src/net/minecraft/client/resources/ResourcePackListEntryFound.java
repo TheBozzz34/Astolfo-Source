@@ -3,34 +3,34 @@ package net.minecraft.client.resources;
 import net.minecraft.client.gui.GuiScreenResourcePacks;
 
 public class ResourcePackListEntryFound extends ResourcePackListEntry {
-   private final ResourcePackRepository.Entry field_148319_c;
+   private final ResourcePackRepository.Entry resourcePackEntry;
 
    public ResourcePackListEntryFound(GuiScreenResourcePacks resourcePacksGUIIn, ResourcePackRepository.Entry entry) {
       super(resourcePacksGUIIn);
-      this.field_148319_c = entry;
+      this.resourcePackEntry = entry;
    }
 
    @Override
-   public void func_148313_c() {
-      this.field_148319_c.bindTexturePackIcon(this.mc.getTextureManager());
+   public void bindResourcePackIcon() {
+      this.resourcePackEntry.bindTexturePackIcon(this.mc.getTextureManager());
    }
 
    @Override
-   public int func_183019_a() {
-      return this.field_148319_c.func_183027_f();
+   public int getResourcePackFormat() {
+      return this.resourcePackEntry.getPackFormat();
    }
 
    @Override
-   public String func_148311_a() {
-      return this.field_148319_c.getTexturePackDescription();
+   public String getResourcePackDescription() {
+      return this.resourcePackEntry.getTexturePackDescription();
    }
 
    @Override
-   public String func_148312_b() {
-      return this.field_148319_c.getResourcePackName();
+   public String getResourcePackName() {
+      return this.resourcePackEntry.getResourcePackName();
    }
 
-   public ResourcePackRepository.Entry func_148318_i() {
-      return this.field_148319_c;
+   public ResourcePackRepository.Entry getResourcePackEntry() {
+      return this.resourcePackEntry;
    }
 }

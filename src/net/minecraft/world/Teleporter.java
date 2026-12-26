@@ -105,18 +105,18 @@ public class Teleporter {
          double d2 = blockPos.getX() + 0.5;
          double d3 = blockPos.getY() + 0.5;
          double d4 = blockPos.getZ() + 0.5;
-         BlockPattern.PatternHelper patternHelper = Blocks.portal.func_181089_f(this.worldServerInstance, blockPos);
+         BlockPattern.PatternHelper patternHelper = Blocks.portal.createPatternHelper(this.worldServerInstance, blockPos);
          boolean bl2 = patternHelper.getFinger().rotateY().getAxisDirection() == EnumFacing.AxisDirection.NEGATIVE;
          double d5 = patternHelper.getFinger().getAxis() == EnumFacing.Axis.X ? patternHelper.getPos().getZ() : patternHelper.getPos().getX();
-         d3 = patternHelper.getPos().getY() + 1 - entityIn.func_181014_aG().yCoord * patternHelper.func_181119_e();
+         d3 = patternHelper.getPos().getY() + 1 - entityIn.getLastPortalVec().yCoord * patternHelper.getHeight();
          if (bl2) {
             d5++;
          }
 
          if (patternHelper.getFinger().getAxis() == EnumFacing.Axis.X) {
-            d4 = d5 + (1.0 - entityIn.func_181014_aG().xCoord) * patternHelper.func_181118_d() * patternHelper.getFinger().rotateY().getAxisDirection().getOffset();
+            d4 = d5 + (1.0 - entityIn.getLastPortalVec().xCoord) * patternHelper.getWidth() * patternHelper.getFinger().rotateY().getAxisDirection().getOffset();
          } else {
-            d2 = d5 + (1.0 - entityIn.func_181014_aG().xCoord) * patternHelper.func_181118_d() * patternHelper.getFinger().rotateY().getAxisDirection().getOffset();
+            d2 = d5 + (1.0 - entityIn.getLastPortalVec().xCoord) * patternHelper.getWidth() * patternHelper.getFinger().rotateY().getAxisDirection().getOffset();
          }
 
          float f = 0.0F;

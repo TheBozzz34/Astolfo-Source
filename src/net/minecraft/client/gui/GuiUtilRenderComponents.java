@@ -9,7 +9,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 
 public class GuiUtilRenderComponents {
-   public static String func_178909_a(String string, boolean bl) {
+   public static String removeTextColorsIfConfigured(String string, boolean bl) {
       return !bl && !Minecraft.getMinecraft().gameSettings.chatColours ? EnumChatFormatting.getTextWithoutFormattingCodes(string) : string;
    }
 
@@ -33,7 +33,7 @@ public class GuiUtilRenderComponents {
             bl3 = true;
          }
 
-         String string3 = func_178909_a(iChatComponent2.getChatStyle().getFormattingCode() + string, bl2);
+         String string3 = removeTextColorsIfConfigured(iChatComponent2.getChatStyle().getFormattingCode() + string, bl2);
          String string4 = string3.endsWith("\n") ? string3.substring(0, string3.length() - 1) : string3;
          int m = fontRenderer.getStringWidth(string4);
          ChatComponentText chatComponentText3 = new ChatComponentText(string4);

@@ -39,7 +39,7 @@ public class CommandSetSpawnpoint extends CommandBase {
    public List<String> addTabCompletionOptions(ICommandSender sender, String[] args, BlockPos pos) {
       return args.length == 1
          ? getListOfStringsMatchingLastWord(args, MinecraftServer.getServer().getAllUsernames())
-         : (args.length > 1 && args.length <= 4 ? func_175771_a(args, 1, pos) : null);
+         : (args.length > 1 && args.length <= 4 ? getTabCompletionCoordinate(args, 1, pos) : null);
    }
 
    @Override

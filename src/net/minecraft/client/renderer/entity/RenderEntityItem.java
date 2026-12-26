@@ -20,7 +20,7 @@ import org.lwjgl.opengl.GL11;
 
 public class RenderEntityItem extends Render<EntityItem> {
    private final RenderItem itemRenderer;
-   private final Random field_177079_e = new Random();
+   private final Random random = new Random();
    public static long lastFrameNanoTime;
    public static double physicsRotationDelta;
 
@@ -31,7 +31,7 @@ public class RenderEntityItem extends Render<EntityItem> {
       this.shadowOpaque = 0.75F;
    }
 
-   private int func_177077_a(EntityItem itemIn, double d, double e, double d2, float f, IBakedModel iBakedModel) {
+   private int transformModelCount(EntityItem itemIn, double d, double e, double d2, float f, IBakedModel iBakedModel) {
       ItemStack itemStack = itemIn.getEntityItem();
       Item item = itemStack.getItem();
       if (item == null) {
@@ -39,7 +39,7 @@ public class RenderEntityItem extends Render<EntityItem> {
       }
 
       boolean bl = iBakedModel.isGui3d();
-      int i = this.func_177078_a(itemStack);
+      int i = this.getModelCount(itemStack);
       float g = MathHelper.sin((itemIn.getAge() + f) / 10.0F + itemIn.hoverStart) * 0.1F + 0.1F;
       float h = iBakedModel.getItemCameraTransforms().getTransform(ItemCameraTransforms.TransformType.GROUND).scale.y;
       GlStateManager.translate((float)d, (float)e + g + 0.25F * h, (float)d2);
@@ -59,7 +59,7 @@ public class RenderEntityItem extends Render<EntityItem> {
       return i;
    }
 
-   private int func_177078_a(ItemStack stack) {
+   private int getModelCount(ItemStack stack) {
       byte b = 1;
       if (stack.stackSize > 48) {
          b = 5;
@@ -79,7 +79,7 @@ public class RenderEntityItem extends Render<EntityItem> {
          this.renderItemPhysics(entity, x, y, z, entityYaw, partialTicks);
       } else {
          ItemStack itemStack = entity.getEntityItem();
-         this.field_177079_e.setSeed(187L);
+         this.random.setSeed(187L);
          boolean bl = false;
          if (this.bindEntityTexture(entity)) {
             this.renderManager.renderEngine.getTexture(this.getEntityTexture(entity)).setBlurMipmap(false, false);
@@ -92,15 +92,15 @@ public class RenderEntityItem extends Render<EntityItem> {
          GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
          GlStateManager.pushMatrix();
          IBakedModel iBakedModel = this.itemRenderer.getItemModelMesher().getItemModel(itemStack);
-         int i = this.func_177077_a(entity, x, y, z, partialTicks, iBakedModel);
+         int i = this.transformModelCount(entity, x, y, z, partialTicks, iBakedModel);
 
          for (int j = 0; j < i; j++) {
             if (iBakedModel.isGui3d()) {
                GlStateManager.pushMatrix();
                if (j > 0) {
-                  float f = (this.field_177079_e.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                  float g = (this.field_177079_e.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                  float h = (this.field_177079_e.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                  float f = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                  float g = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                  float h = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                   GlStateManager.translate(f, g, h);
                }
 
@@ -147,7 +147,7 @@ public class RenderEntityItem extends Render<EntityItem> {
          i = 187;
       }
 
-      this.field_177079_e.setSeed(i);
+      this.random.setSeed(i);
       boolean bl = true;
       this.bindTexture(resourceLocation);
       this.getRenderManager().renderEngine.getTexture(resourceLocation).setBlurMipmap(false, false);
@@ -160,7 +160,7 @@ public class RenderEntityItem extends Render<EntityItem> {
       IBakedModel iBakedModel = this.itemRenderer.getItemModelMesher().getItemModel(itemStack);
       boolean bl2 = iBakedModel.isGui3d();
       boolean bl3 = iBakedModel.isGui3d();
-      int j = this.func_177078_a(itemStack);
+      int j = this.getModelCount(itemStack);
       float h = iBakedModel.getItemCameraTransforms().getTransform(ItemCameraTransforms.TransformType.GROUND).scale.y;
       GlStateManager.translate((float)d, (float)e, (float)d2);
       if (iBakedModel.isGui3d()) {
@@ -209,7 +209,7 @@ public class RenderEntityItem extends Render<EntityItem> {
          GlStateManager.pushMatrix();
          if (bl2) {
             if (k > 0) {
-               float f4 = (this.field_177079_e.nextFloat() * 2.0F - 1.0F) * 0.15F;
+               float f4 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                GlStateManager.translate(0.0F, 0.0F, f4);
             }
 

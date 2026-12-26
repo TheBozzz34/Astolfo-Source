@@ -275,7 +275,7 @@ public class BlockRedstoneWire extends Block {
       EnumSet enumSet = EnumSet.noneOf(EnumFacing.class);
 
       for (Object object : EnumFacing.Plane.HORIZONTAL) {
-         if (this.func_176339_d(worldIn, pos, (EnumFacing)object)) {
+         if (this.isPowerSourceAt(worldIn, pos, (EnumFacing)object)) {
             enumSet.add((EnumFacing)object);
          }
       }
@@ -287,7 +287,7 @@ public class BlockRedstoneWire extends Block {
       }
    }
 
-   private boolean func_176339_d(IBlockAccess worldIn, BlockPos pos, EnumFacing side) {
+   private boolean isPowerSourceAt(IBlockAccess worldIn, BlockPos pos, EnumFacing side) {
       BlockPos blockPos = pos.offset(side);
       IBlockState iBlockState = worldIn.getBlockState(blockPos);
       Block block = iBlockState.getBlock();

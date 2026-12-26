@@ -15,9 +15,9 @@ public class S27PacketExplosion implements Packet<INetHandlerPlayClient> {
    private double posZ;
    private float strength;
    private List<BlockPos> affectedBlockPositions;
-   public float field_149152_f;
-   public float field_149153_g;
-   public float field_149159_h;
+   public float motionX;
+   public float motionY;
+   public float motionZ;
 
    public S27PacketExplosion() {
    }
@@ -29,9 +29,9 @@ public class S27PacketExplosion implements Packet<INetHandlerPlayClient> {
       this.strength = strengthIn;
       this.affectedBlockPositions = Lists.newArrayList(affectedBlocksIn);
       if (vec3 != null) {
-         this.field_149152_f = (float)vec3.xCoord;
-         this.field_149153_g = (float)vec3.yCoord;
-         this.field_149159_h = (float)vec3.zCoord;
+         this.motionX = (float)vec3.xCoord;
+         this.motionY = (float)vec3.yCoord;
+         this.motionZ = (float)vec3.zCoord;
       }
    }
 
@@ -54,9 +54,9 @@ public class S27PacketExplosion implements Packet<INetHandlerPlayClient> {
          this.affectedBlockPositions.add(new BlockPos(n, i2, i3));
       }
 
-      this.field_149152_f = buf.readFloat();
-      this.field_149153_g = buf.readFloat();
-      this.field_149159_h = buf.readFloat();
+      this.motionX = buf.readFloat();
+      this.motionY = buf.readFloat();
+      this.motionZ = buf.readFloat();
    }
 
    @Override
@@ -79,25 +79,25 @@ public class S27PacketExplosion implements Packet<INetHandlerPlayClient> {
          buf.writeByte(n);
       }
 
-      buf.writeFloat(this.field_149152_f);
-      buf.writeFloat(this.field_149153_g);
-      buf.writeFloat(this.field_149159_h);
+      buf.writeFloat(this.motionX);
+      buf.writeFloat(this.motionY);
+      buf.writeFloat(this.motionZ);
    }
 
    public void processPacket(INetHandlerPlayClient handler) {
       handler.handleExplosion(this);
    }
 
-   public float func_149149_c() {
-      return this.field_149152_f;
+   public float getMotionX() {
+      return this.motionX;
    }
 
-   public float func_149144_d() {
-      return this.field_149153_g;
+   public float getMotionY() {
+      return this.motionY;
    }
 
-   public float func_149147_e() {
-      return this.field_149159_h;
+   public float getMotionZ() {
+      return this.motionZ;
    }
 
    public double getX() {

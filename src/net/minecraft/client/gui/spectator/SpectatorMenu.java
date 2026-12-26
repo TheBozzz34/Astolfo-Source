@@ -12,13 +12,13 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 
 public class SpectatorMenu {
-   private static final ISpectatorMenuObject field_178655_b = new SpectatorMenu.EndSpectatorObject();
-   private static final ISpectatorMenuObject field_178656_c = new SpectatorMenu.MoveMenuObject(-1, true);
-   private static final ISpectatorMenuObject field_178653_d = new SpectatorMenu.MoveMenuObject(1, true);
-   private static final ISpectatorMenuObject field_178654_e = new SpectatorMenu.MoveMenuObject(1, false);
-   public static final ISpectatorMenuObject field_178657_a = new ISpectatorMenuObject() {
+   private static final ISpectatorMenuObject CLOSE_ITEM = new SpectatorMenu.EndSpectatorObject();
+   private static final ISpectatorMenuObject SCROLL_LEFT = new SpectatorMenu.MoveMenuObject(-1, true);
+   private static final ISpectatorMenuObject SCROLL_RIGHT_ENABLED = new SpectatorMenu.MoveMenuObject(1, true);
+   private static final ISpectatorMenuObject SCROLL_RIGHT_DISABLED = new SpectatorMenu.MoveMenuObject(1, false);
+   public static final ISpectatorMenuObject EMPTY_SLOT = new ISpectatorMenuObject() {
       @Override
-      public void func_178661_a(SpectatorMenu menu) {
+      public void selectItem(SpectatorMenu menu) {
       }
 
       @Override
@@ -27,89 +27,85 @@ public class SpectatorMenu {
       }
 
       @Override
-      public void func_178663_a(float f, int alpha) {
+      public void renderIcon(float f, int alpha) {
       }
 
       @Override
-      public boolean func_178662_A_() {
+      public boolean isEnabled() {
          return false;
       }
    };
-   private final ISpectatorMenuRecipient field_178651_f;
-   private final List<SpectatorDetails> field_178652_g = Lists.newArrayList();
-   private ISpectatorMenuView field_178659_h = new BaseSpectatorGroup();
-   private int field_178660_i = -1;
-   private int field_178658_j;
+   private final ISpectatorMenuRecipient listener;
+   private final List<SpectatorDetails> previousCategories = Lists.newArrayList();
+   private ISpectatorMenuView category = new BaseSpectatorGroup();
+   private int selectedSlot = -1;
+   private int page;
 
    public SpectatorMenu(ISpectatorMenuRecipient iSpectatorMenuRecipient) {
-      this.field_178651_f = iSpectatorMenuRecipient;
+      this.listener = iSpectatorMenuRecipient;
    }
 
-   public ISpectatorMenuObject func_178643_a(int i) {
-      int j = i + this.field_178658_j * 6;
-      return this.field_178658_j > 0 && i == 0
-         ? field_178656_c
+   public ISpectatorMenuObject getItem(int i) {
+      int j = i + this.page * 6;
+      return this.page > 0 && i == 0
+         ? SCROLL_LEFT
          : (
             i == 7
-               ? (j < this.field_178659_h.func_178669_a().size() ? field_178653_d : field_178654_e)
+               ? (j < this.category.getItems().size() ? SCROLL_RIGHT_ENABLED : SCROLL_RIGHT_DISABLED)
                : (
                   i == 8
-                     ? field_178655_b
-                     : (
-                        j >= 0 && j < this.field_178659_h.func_178669_a().size()
-                           ? Objects.firstNonNull(this.field_178659_h.func_178669_a().get(j), field_178657_a)
-                           : field_178657_a
-                     )
+                     ? CLOSE_ITEM
+                     : (j >= 0 && j < this.category.getItems().size() ? Objects.firstNonNull(this.category.getItems().get(j), EMPTY_SLOT) : EMPTY_SLOT)
                )
          );
    }
 
-   public List<ISpectatorMenuObject> func_178642_a() {
+   public List<ISpectatorMenuObject> getItems() {
       ArrayList arrayList = Lists.newArrayList();
 
       for (int i = 0; i <= 8; i++) {
-         arrayList.add(this.func_178643_a(i));
+         arrayList.add(this.getItem(i));
       }
 
       return arrayList;
    }
 
-   public ISpectatorMenuObject func_178645_b() {
-      return this.func_178643_a(this.field_178660_i);
+   public ISpectatorMenuObject getSelectedItem() {
+      return this.getItem(this.selectedSlot);
    }
 
-   public ISpectatorMenuView func_178650_c() {
-      return this.field_178659_h;
+   public ISpectatorMenuView getSelectedCategory() {
+      return this.category;
    }
 
-   public void func_178644_b(int i) {
-      ISpectatorMenuObject iSpectatorMenuObject = this.func_178643_a(i);
-      if (iSpectatorMenuObject != field_178657_a) {
-         if (this.field_178660_i == i && iSpectatorMenuObject.func_178662_A_()) {
-            iSpectatorMenuObject.func_178661_a(this);
+   public void selectSlot(int i) {
+      ISpectatorMenuObject iSpectatorMenuObject = this.getItem(i);
+      if (iSpectatorMenuObject != EMPTY_SLOT) {
+         if (this.selectedSlot == i && iSpectatorMenuObject.isEnabled()) {
+            iSpectatorMenuObject.selectItem(this);
          } else {
-            this.field_178660_i = i;
+            this.selectedSlot = i;
          }
       }
    }
 
-   public void func_178641_d() {
-      this.field_178651_f.func_175257_a(this);
+   public void exit() {
+      this.listener.onSpectatorMenuClosed(this);
    }
 
-   public int func_178648_e() {
-      return this.field_178660_i;
+   public int getSelectedSlot() {
+      return this.selectedSlot;
    }
 
-   public void func_178647_a(ISpectatorMenuView iSpectatorMenuView) {
-      this.field_178652_g.add(this.func_178646_f());
-      this.field_178659_h = iSpectatorMenuView;
-      this.field_178660_i = -1;
-      this.field_178658_j = 0;
+   public void selectCategory(ISpectatorMenuView iSpectatorMenuView) {
+      this.previousCategories.add(this.getCurrentPage());
+      this.category = iSpectatorMenuView;
+      this.selectedSlot = -1;
+      this.page = 0;
    }
 
-   public SpectatorDetails func_178646_f() {
-      return new SpectatorDetails(this.field_178659_h, this.func_178642_a(), this.field_178660_i);
+   public SpectatorDetails getCurrentPage() {
+      return new SpectatorDetails(this.category, this.getItems(), this.selectedSlot);
    }
 
    public static class EndSpectatorObject implements ISpectatorMenuObject {
@@ -117,8 +113,8 @@ public class SpectatorMenu {
       }
 
       @Override
-      public void func_178661_a(SpectatorMenu menu) {
-         menu.func_178641_d();
+      public void selectItem(SpectatorMenu menu) {
+         menu.exit();
       }
 
       @Override
@@ -127,40 +123,40 @@ public class SpectatorMenu {
       }
 
       @Override
-      public void func_178663_a(float f, int alpha) {
-         Minecraft.getMinecraft().getTextureManager().bindTexture(GuiSpectator.field_175269_a);
+      public void renderIcon(float f, int alpha) {
+         Minecraft.getMinecraft().getTextureManager().bindTexture(GuiSpectator.SPECTATOR_WIDGETS);
          Gui.drawModalRectWithCustomSizedTexture(0, 0, 128.0F, 0.0F, 16, 16, 256.0F, 256.0F);
       }
 
       @Override
-      public boolean func_178662_A_() {
+      public boolean isEnabled() {
          return true;
       }
    }
 
    public static class MoveMenuObject implements ISpectatorMenuObject {
-      private final int field_178666_a;
-      private final boolean field_178665_b;
+      private final int direction;
+      private final boolean enabled;
 
       public MoveMenuObject(int i, boolean bl) {
-         this.field_178666_a = i;
-         this.field_178665_b = bl;
+         this.direction = i;
+         this.enabled = bl;
       }
 
       @Override
-      public void func_178661_a(SpectatorMenu menu) {
-         menu.field_178658_j = this.field_178666_a;
+      public void selectItem(SpectatorMenu menu) {
+         menu.page = this.direction;
       }
 
       @Override
       public IChatComponent getSpectatorName() {
-         return this.field_178666_a < 0 ? new ChatComponentText("Previous Page") : new ChatComponentText("Next Page");
+         return this.direction < 0 ? new ChatComponentText("Previous Page") : new ChatComponentText("Next Page");
       }
 
       @Override
-      public void func_178663_a(float f, int alpha) {
-         Minecraft.getMinecraft().getTextureManager().bindTexture(GuiSpectator.field_175269_a);
-         if (this.field_178666_a < 0) {
+      public void renderIcon(float f, int alpha) {
+         Minecraft.getMinecraft().getTextureManager().bindTexture(GuiSpectator.SPECTATOR_WIDGETS);
+         if (this.direction < 0) {
             Gui.drawModalRectWithCustomSizedTexture(0, 0, 144.0F, 0.0F, 16, 16, 256.0F, 256.0F);
          } else {
             Gui.drawModalRectWithCustomSizedTexture(0, 0, 160.0F, 0.0F, 16, 16, 256.0F, 256.0F);
@@ -168,8 +164,8 @@ public class SpectatorMenu {
       }
 
       @Override
-      public boolean func_178662_A_() {
-         return this.field_178665_b;
+      public boolean isEnabled() {
+         return this.enabled;
       }
    }
 }

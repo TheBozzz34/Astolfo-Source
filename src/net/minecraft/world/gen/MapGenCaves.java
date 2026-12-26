@@ -12,11 +12,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkPrimer;
 
 public class MapGenCaves extends MapGenBase {
-   public void func_180703_a(long l, int i, int j, ChunkPrimer chunkPrimer, double d, double e, double d2) {
-      this.func_180702_a(l, i, j, chunkPrimer, d, e, d2, 1.0F + this.rand.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
+   public void addRoom(long l, int i, int j, ChunkPrimer chunkPrimer, double d, double e, double d2) {
+      this.addTunnel(l, i, j, chunkPrimer, d, e, d2, 1.0F + this.rand.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
    }
 
-   public void func_180702_a(long l, int i, int j, ChunkPrimer chunkPrimer, double d, double e, double d2, float f, float g, float h, int k, int m, double d3) {
+   public void addTunnel(long l, int i, int j, ChunkPrimer chunkPrimer, double d, double e, double d2, float f, float g, float h, int k, int m, double d3) {
       double d4 = i * 16 + 8;
       double d5 = j * 16 + 8;
       float f2 = 0.0F;
@@ -57,8 +57,8 @@ public class MapGenCaves extends MapGenBase {
          f3 += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
          f2 += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
          if (!bl && k == i2 && f > 1.0F && m > 0) {
-            this.func_180702_a(random.nextLong(), i, j, chunkPrimer, d, e, d2, random.nextFloat() * 0.5F + 0.5F, g - (float) (Math.PI / 2), h / 3.0F, k, m, 1.0);
-            this.func_180702_a(random.nextLong(), i, j, chunkPrimer, d, e, d2, random.nextFloat() * 0.5F + 0.5F, g + (float) (Math.PI / 2), h / 3.0F, k, m, 1.0);
+            this.addTunnel(random.nextLong(), i, j, chunkPrimer, d, e, d2, random.nextFloat() * 0.5F + 0.5F, g - (float) (Math.PI / 2), h / 3.0F, k, m, 1.0);
+            this.addTunnel(random.nextLong(), i, j, chunkPrimer, d, e, d2, random.nextFloat() * 0.5F + 0.5F, g + (float) (Math.PI / 2), h / 3.0F, k, m, 1.0);
             return;
          }
 
@@ -140,7 +140,7 @@ public class MapGenCaves extends MapGenBase {
                                     bl4 = true;
                                  }
 
-                                 if (this.func_175793_a(iBlockState2, iBlockState3)) {
+                                 if (this.canReplaceBlock(iBlockState2, iBlockState3)) {
                                     if (i14 - 1 < 10) {
                                        chunkPrimer.setBlockState(i12, i14, i13, Blocks.lava.getDefaultState());
                                     } else {
@@ -181,7 +181,7 @@ public class MapGenCaves extends MapGenBase {
       }
    }
 
-   public boolean func_175793_a(IBlockState iBlockState, IBlockState iBlockState2) {
+   public boolean canReplaceBlock(IBlockState iBlockState, IBlockState iBlockState2) {
       return iBlockState.getBlock() == Blocks.stone
          ? true
          : (
@@ -233,7 +233,7 @@ public class MapGenCaves extends MapGenBase {
          double d2 = chunkZ * 16 + this.rand.nextInt(16);
          int m = 1;
          if (this.rand.nextInt(4) == 0) {
-            this.func_180703_a(this.rand.nextLong(), i, j, chunkPrimerIn, d, e, d2);
+            this.addRoom(this.rand.nextLong(), i, j, chunkPrimerIn, d, e, d2);
             m += this.rand.nextInt(4);
          }
 
@@ -245,7 +245,7 @@ public class MapGenCaves extends MapGenBase {
                h *= this.rand.nextFloat() * this.rand.nextFloat() * 3.0F + 1.0F;
             }
 
-            this.func_180702_a(this.rand.nextLong(), i, j, chunkPrimerIn, d, e, d2, h, f, g, 0, 0, 1.0);
+            this.addTunnel(this.rand.nextLong(), i, j, chunkPrimerIn, d, e, d2, h, f, g, 0, 0, 1.0);
          }
       }
    }

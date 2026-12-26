@@ -8,26 +8,26 @@ import net.minecraft.network.play.INetHandlerPlayClient;
 public class S2BPacketChangeGameState implements Packet<INetHandlerPlayClient> {
    public static final String[] MESSAGE_NAMES = new String[]{"tile.bed.notValid"};
    private int state;
-   private float field_149141_c;
+   private float value;
 
    public S2BPacketChangeGameState() {
    }
 
    public S2BPacketChangeGameState(int stateIn, float f) {
       this.state = stateIn;
-      this.field_149141_c = f;
+      this.value = f;
    }
 
    @Override
    public void readPacketData(PacketBuffer buf) throws IOException {
       this.state = buf.readUnsignedByte();
-      this.field_149141_c = buf.readFloat();
+      this.value = buf.readFloat();
    }
 
    @Override
    public void writePacketData(PacketBuffer buf) throws IOException {
       buf.writeByte(this.state);
-      buf.writeFloat(this.field_149141_c);
+      buf.writeFloat(this.value);
    }
 
    public void processPacket(INetHandlerPlayClient handler) {
@@ -38,7 +38,7 @@ public class S2BPacketChangeGameState implements Packet<INetHandlerPlayClient> {
       return this.state;
    }
 
-   public float func_149137_d() {
-      return this.field_149141_c;
+   public float getValue() {
+      return this.value;
    }
 }

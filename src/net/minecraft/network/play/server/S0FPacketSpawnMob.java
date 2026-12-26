@@ -22,7 +22,7 @@ public class S0FPacketSpawnMob implements Packet<INetHandlerPlayClient> {
    private byte yaw;
    private byte pitch;
    private byte headPitch;
-   private DataWatcher field_149043_l;
+   private DataWatcher dataManager;
    private List<DataWatcher.WatchableObject> watcher;
 
    public S0FPacketSpawnMob() {
@@ -68,7 +68,7 @@ public class S0FPacketSpawnMob implements Packet<INetHandlerPlayClient> {
       this.velocityX = (int)(e * 8000.0);
       this.velocityY = (int)(d2 * 8000.0);
       this.velocityZ = (int)(d3 * 8000.0);
-      this.field_149043_l = entityIn.getDataWatcher();
+      this.dataManager = entityIn.getDataWatcher();
    }
 
    @Override
@@ -100,16 +100,16 @@ public class S0FPacketSpawnMob implements Packet<INetHandlerPlayClient> {
       buf.writeShort(this.velocityX);
       buf.writeShort(this.velocityY);
       buf.writeShort(this.velocityZ);
-      this.field_149043_l.writeTo(buf);
+      this.dataManager.writeTo(buf);
    }
 
    public void processPacket(INetHandlerPlayClient handler) {
       handler.handleSpawnMob(this);
    }
 
-   public List<DataWatcher.WatchableObject> func_149027_c() {
-      if (this.watcher == null && this.field_149043_l != null) {
-         this.watcher = this.field_149043_l.getAllWatched();
+   public List<DataWatcher.WatchableObject> getDataManagerEntries() {
+      if (this.watcher == null && this.dataManager != null) {
+         this.watcher = this.dataManager.getAllWatched();
       }
 
       return this.watcher;

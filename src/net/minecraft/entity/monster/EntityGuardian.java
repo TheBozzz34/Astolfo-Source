@@ -37,14 +37,14 @@ import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 
 public class EntityGuardian extends EntityMob {
-   private float field_175482_b;
-   private float field_175484_c;
-   private float field_175483_bk;
-   private float field_175485_bl;
-   private float field_175486_bm;
+   private float clientSideTailAnimation;
+   private float clientSideTailAnimationO;
+   private float clientSideTailAnimationSpeed;
+   private float clientSideSpikesAnimation;
+   private float clientSideSpikesAnimationO;
    private EntityLivingBase targetedEntity;
-   private int field_175479_bo;
-   private boolean field_175480_bp;
+   private int clientSideAttackTime;
+   private boolean clientSideTouchedGround;
    private EntityAIWander wander;
 
    public EntityGuardian(World worldIn) {
@@ -63,7 +63,7 @@ public class EntityGuardian extends EntityMob {
       this.targetTasks
          .addTask(1, new EntityAINearestAttackableTarget<>(this, EntityLivingBase.class, 10, true, false, new EntityGuardian.GuardianTargetSelector(this)));
       this.moveHelper = new EntityGuardian.GuardianMoveHelper(this);
-      this.field_175484_c = this.field_175482_b = this.rand.nextFloat();
+      this.clientSideTailAnimationO = this.clientSideTailAnimation = this.rand.nextFloat();
    }
 
    @Override
@@ -112,15 +112,15 @@ public class EntityGuardian extends EntityMob {
       }
    }
 
-   public boolean func_175472_n() {
+   public boolean isMoving() {
       return this.isSyncedFlagSet(2);
    }
 
-   private void func_175476_l(boolean bl) {
+   private void setMoving(boolean bl) {
       this.setSyncedFlag(2, bl);
    }
 
-   public int func_175464_ck() {
+   public int getAttackDuration() {
       return this.isElder() ? 60 : 80;
    }
 
@@ -142,7 +142,7 @@ public class EntityGuardian extends EntityMob {
 
    public void setElder() {
       this.setElder(true);
-      this.field_175486_bm = this.field_175485_bl = 1.0F;
+      this.clientSideSpikesAnimationO = this.clientSideSpikesAnimation = 1.0F;
    }
 
    private void setTargetedEntity(int entityId) {
@@ -183,7 +183,7 @@ public class EntityGuardian extends EntityMob {
             this.setSize(1.9975F, 1.9975F);
          }
       } else if (dataID == 17) {
-         this.field_175479_bo = 0;
+         this.clientSideAttackTime = 0;
          this.targetedEntity = null;
       }
    }
@@ -228,35 +228,35 @@ public class EntityGuardian extends EntityMob {
    @Override
    public void onLivingUpdate() {
       if (this.worldObj.isRemote) {
-         this.field_175484_c = this.field_175482_b;
+         this.clientSideTailAnimationO = this.clientSideTailAnimation;
          if (!this.isInWater()) {
-            this.field_175483_bk = 2.0F;
-            if (this.motionY > 0.0 && this.field_175480_bp && !this.isSilent()) {
+            this.clientSideTailAnimationSpeed = 2.0F;
+            if (this.motionY > 0.0 && this.clientSideTouchedGround && !this.isSilent()) {
                this.worldObj.playSound(this.posX, this.posY, this.posZ, "mob.guardian.flop", 1.0F, 1.0F, false);
             }
 
-            this.field_175480_bp = this.motionY < 0.0 && this.worldObj.isBlockNormalCube(new BlockPos(this).down(), false);
-         } else if (this.func_175472_n()) {
-            if (this.field_175483_bk < 0.5F) {
-               this.field_175483_bk = 4.0F;
+            this.clientSideTouchedGround = this.motionY < 0.0 && this.worldObj.isBlockNormalCube(new BlockPos(this).down(), false);
+         } else if (this.isMoving()) {
+            if (this.clientSideTailAnimationSpeed < 0.5F) {
+               this.clientSideTailAnimationSpeed = 4.0F;
             } else {
-               this.field_175483_bk = this.field_175483_bk + (0.5F - this.field_175483_bk) * 0.1F;
+               this.clientSideTailAnimationSpeed = this.clientSideTailAnimationSpeed + (0.5F - this.clientSideTailAnimationSpeed) * 0.1F;
             }
          } else {
-            this.field_175483_bk = this.field_175483_bk + (0.125F - this.field_175483_bk) * 0.2F;
+            this.clientSideTailAnimationSpeed = this.clientSideTailAnimationSpeed + (0.125F - this.clientSideTailAnimationSpeed) * 0.2F;
          }
 
-         this.field_175482_b = this.field_175482_b + this.field_175483_bk;
-         this.field_175486_bm = this.field_175485_bl;
+         this.clientSideTailAnimation = this.clientSideTailAnimation + this.clientSideTailAnimationSpeed;
+         this.clientSideSpikesAnimationO = this.clientSideSpikesAnimation;
          if (!this.isInWater()) {
-            this.field_175485_bl = this.rand.nextFloat();
-         } else if (this.func_175472_n()) {
-            this.field_175485_bl = this.field_175485_bl + (0.0F - this.field_175485_bl) * 0.25F;
+            this.clientSideSpikesAnimation = this.rand.nextFloat();
+         } else if (this.isMoving()) {
+            this.clientSideSpikesAnimation = this.clientSideSpikesAnimation + (0.0F - this.clientSideSpikesAnimation) * 0.25F;
          } else {
-            this.field_175485_bl = this.field_175485_bl + (1.0F - this.field_175485_bl) * 0.06F;
+            this.clientSideSpikesAnimation = this.clientSideSpikesAnimation + (1.0F - this.clientSideSpikesAnimation) * 0.06F;
          }
 
-         if (this.func_175472_n() && this.isInWater()) {
+         if (this.isMoving() && this.isInWater()) {
             Vec3 vec3 = this.getLook(0.0F);
 
             for (int i = 0; i < 2; i++) {
@@ -274,15 +274,15 @@ public class EntityGuardian extends EntityMob {
          }
 
          if (this.hasTargetedEntity()) {
-            if (this.field_175479_bo < this.func_175464_ck()) {
-               this.field_175479_bo++;
+            if (this.clientSideAttackTime < this.getAttackDuration()) {
+               this.clientSideAttackTime++;
             }
 
             EntityLivingBase entityLivingBase = this.getTargetedEntity();
             if (entityLivingBase != null) {
                this.getLookHelper().setLookPositionWithEntity(entityLivingBase, 90.0F, 90.0F);
                this.getLookHelper().onUpdateLook();
-               double d = this.func_175477_p(0.0F);
+               double d = this.getAttackAnimationScale(0.0F);
                double e = entityLivingBase.posX - this.posX;
                double d2 = entityLivingBase.posY + entityLivingBase.height * 0.5F - (this.posY + this.getEyeHeight());
                double d3 = entityLivingBase.posZ - this.posZ;
@@ -327,16 +327,16 @@ public class EntityGuardian extends EntityMob {
       super.onLivingUpdate();
    }
 
-   public float func_175471_a(float f) {
-      return this.field_175484_c + (this.field_175482_b - this.field_175484_c) * f;
+   public float getTailAnimation(float f) {
+      return this.clientSideTailAnimationO + (this.clientSideTailAnimation - this.clientSideTailAnimationO) * f;
    }
 
-   public float func_175469_o(float f) {
-      return this.field_175486_bm + (this.field_175485_bl - this.field_175486_bm) * f;
+   public float getSpikesAnimation(float f) {
+      return this.clientSideSpikesAnimationO + (this.clientSideSpikesAnimation - this.clientSideSpikesAnimationO) * f;
    }
 
-   public float func_175477_p(float f) {
-      return (this.field_175479_bo + f) / this.func_175464_ck();
+   public float getAttackAnimationScale(float f) {
+      return (this.clientSideAttackTime + f) / this.getAttackDuration();
    }
 
    @Override
@@ -408,7 +408,7 @@ public class EntityGuardian extends EntityMob {
 
    @Override
    public boolean attackEntityFrom(DamageSource source, float amount) {
-      if (!this.func_175472_n() && !source.isMagicDamage() && source.getSourceOfDamage() instanceof EntityLivingBase) {
+      if (!this.isMoving() && !source.isMagicDamage() && source.getSourceOfDamage() instanceof EntityLivingBase) {
          EntityLivingBase entityLivingBase = (EntityLivingBase)source.getSourceOfDamage();
          if (!source.isExplosion()) {
             entityLivingBase.attackEntityFrom(DamageSource.causeThornsDamage(this), 2.0F);
@@ -434,7 +434,7 @@ public class EntityGuardian extends EntityMob {
             this.motionX *= 0.9F;
             this.motionY *= 0.9F;
             this.motionZ *= 0.9F;
-            if (!this.func_175472_n() && this.getAttackTarget() == null) {
+            if (!this.isMoving() && this.getAttackTarget() == null) {
                this.motionY -= 0.005;
             }
          } else {
@@ -492,7 +492,7 @@ public class EntityGuardian extends EntityMob {
             if (this.tickCounter == 0) {
                this.theEntity.setTargetedEntity(this.theEntity.getAttackTarget().getEntityId());
                this.theEntity.worldObj.setEntityState(this.theEntity, (byte)21);
-            } else if (this.tickCounter >= this.theEntity.func_175464_ck()) {
+            } else if (this.tickCounter >= this.theEntity.getAttackDuration()) {
                float f = 1.0F;
                if (this.theEntity.worldObj.getDifficulty() == EnumDifficulty.HARD) {
                   f += 2.0F;
@@ -562,10 +562,10 @@ public class EntityGuardian extends EntityMob {
             this.entityGuardian
                .getLookHelper()
                .setLookPosition(d10 + (d7 - d10) * 0.125, d11 + (d8 - d11) * 0.125, d12 + (d9 - d12) * 0.125, 10.0F, 40.0F);
-            this.entityGuardian.func_175476_l(true);
+            this.entityGuardian.setMoving(true);
          } else {
             this.entityGuardian.setAIMoveSpeed(0.0F);
-            this.entityGuardian.func_175476_l(false);
+            this.entityGuardian.setMoving(false);
          }
       }
    }

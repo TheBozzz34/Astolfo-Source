@@ -14,7 +14,7 @@ public class RealmsClickableScrolledSelectionList {
    }
 
    public int width() {
-      return this.proxy.func_178044_e();
+      return this.proxy.width();
    }
 
    public int ym() {
@@ -51,7 +51,7 @@ public class RealmsClickableScrolledSelectionList {
    }
 
    public int getScrollbarPosition() {
-      return this.proxy.func_178044_e() / 2 + 124;
+      return this.proxy.width() / 2 + 124;
    }
 
    public void mouseEvent() {

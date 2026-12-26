@@ -41,9 +41,9 @@ import net.minecraft.world.World;
 public class EntityRabbit extends EntityAnimal {
    private EntityRabbit.AIAvoidEntity<EntityWolf> aiAvoidWolves;
    private int field_175540_bm = 0;
-   private int field_175535_bn = 0;
+   private int jumpDuration = 0;
    private boolean field_175536_bo = false;
-   private boolean field_175537_bp = false;
+   private boolean wasOnGround = false;
    private int currentMoveTypeDuration = 0;
    private EntityRabbit.EnumMoveType moveType = EntityRabbit.EnumMoveType.HOP;
    private int carrotTicks = 0;
@@ -79,8 +79,8 @@ public class EntityRabbit extends EntityAnimal {
       this.moveType = typeIn;
    }
 
-   public float func_175521_o(float f) {
-      return this.field_175535_bn == 0 ? 0.0F : (this.field_175540_bm + f) / this.field_175535_bn;
+   public float getJumpCompletion(float f) {
+      return this.jumpDuration == 0 ? 0.0F : (this.field_175540_bm + f) / this.jumpDuration;
    }
 
    public void setMovementSpeed(double newSpeed) {
@@ -104,7 +104,7 @@ public class EntityRabbit extends EntityAnimal {
 
    public void doMovementAction(EntityRabbit.EnumMoveType movetype) {
       this.setJumping(true, movetype);
-      this.field_175535_bn = movetype.func_180073_d();
+      this.jumpDuration = movetype.func_180073_d();
       this.field_175540_bm = 0;
    }
 
@@ -138,9 +138,9 @@ public class EntityRabbit extends EntityAnimal {
       }
 
       if (this.onGround) {
-         if (!this.field_175537_bp) {
+         if (!this.wasOnGround) {
             this.setJumping(false, EntityRabbit.EnumMoveType.NONE);
-            this.func_175517_cu();
+            this.checkLandingDelay();
          }
 
          if (this.getRabbitType() == 99 && this.currentMoveTypeDuration == 0) {
@@ -149,7 +149,7 @@ public class EntityRabbit extends EntityAnimal {
                this.calculateRotationYaw(entityLivingBase.posX, entityLivingBase.posZ);
                this.moveHelper.setMoveTo(entityLivingBase.posX, entityLivingBase.posY, entityLivingBase.posZ, this.moveHelper.getSpeed());
                this.doMovementAction(EntityRabbit.EnumMoveType.ATTACK);
-               this.field_175537_bp = true;
+               this.wasOnGround = true;
             }
          }
 
@@ -165,12 +165,12 @@ public class EntityRabbit extends EntityAnimal {
                this.calculateRotationYaw(vec3.xCoord, vec3.zCoord);
                this.doMovementAction(this.moveType);
             }
-         } else if (!rabbitJumpHelper.func_180065_d()) {
-            this.func_175518_cr();
+         } else if (!rabbitJumpHelper.canJump()) {
+            this.enableJumpControl();
          }
       }
 
-      this.field_175537_bp = this.onGround;
+      this.wasOnGround = this.onGround;
    }
 
    @Override
@@ -181,35 +181,35 @@ public class EntityRabbit extends EntityAnimal {
       this.rotationYaw = (float)(MathHelper.atan2(z - this.posZ, x - this.posX) * 180.0 / Math.PI) - 90.0F;
    }
 
-   private void func_175518_cr() {
-      ((EntityRabbit.RabbitJumpHelper)this.jumpHelper).func_180066_a(true);
+   private void enableJumpControl() {
+      ((EntityRabbit.RabbitJumpHelper)this.jumpHelper).setCanJump(true);
    }
 
-   private void func_175520_cs() {
-      ((EntityRabbit.RabbitJumpHelper)this.jumpHelper).func_180066_a(false);
+   private void disableJumpControl() {
+      ((EntityRabbit.RabbitJumpHelper)this.jumpHelper).setCanJump(false);
    }
 
    private void updateMoveTypeDuration() {
       this.currentMoveTypeDuration = this.getMoveTypeDuration();
    }
 
-   private void func_175517_cu() {
+   private void checkLandingDelay() {
       this.updateMoveTypeDuration();
-      this.func_175520_cs();
+      this.disableJumpControl();
    }
 
    @Override
    public void onLivingUpdate() {
       super.onLivingUpdate();
-      if (this.field_175540_bm != this.field_175535_bn) {
+      if (this.field_175540_bm != this.jumpDuration) {
          if (this.field_175540_bm == 0 && !this.worldObj.isRemote) {
             this.worldObj.setEntityState(this, (byte)1);
          }
 
          this.field_175540_bm++;
-      } else if (this.field_175535_bn != 0) {
+      } else if (this.jumpDuration != 0) {
          this.field_175540_bm = 0;
-         this.field_175535_bn = 0;
+         this.jumpDuration = 0;
       }
    }
 
@@ -381,7 +381,7 @@ public class EntityRabbit extends EntityAnimal {
    public void handleStatusUpdate(byte id) {
       if (id == 1) {
          this.createRunningParticles();
-         this.field_175535_bn = 10;
+         this.jumpDuration = 10;
          this.field_175540_bm = 0;
       } else {
          super.handleStatusUpdate(id);
@@ -408,7 +408,7 @@ public class EntityRabbit extends EntityAnimal {
       }
 
       @Override
-      public double func_179512_a(EntityLivingBase attackTargetIn) {
+      public double getAttackReachSqr(EntityLivingBase attackTargetIn) {
          return 4.0F + attackTargetIn.width;
       }
    }
@@ -430,8 +430,8 @@ public class EntityRabbit extends EntityAnimal {
 
    public static class AIRaidFarm extends EntityAIMoveToBlock {
       private final EntityRabbit rabbit;
-      private boolean field_179498_d;
-      private boolean field_179499_e = false;
+      private boolean wantsToRaid;
+      private boolean canRaid = false;
 
       public AIRaidFarm(EntityRabbit rabbitIn) {
          super(rabbitIn, 0.7F, 16);
@@ -445,8 +445,8 @@ public class EntityRabbit extends EntityAnimal {
                return false;
             }
 
-            this.field_179499_e = false;
-            this.field_179498_d = this.rabbit.isCarrotEaten();
+            this.canRaid = false;
+            this.wantsToRaid = this.rabbit.isCarrotEaten();
          }
 
          return super.shouldExecute();
@@ -454,7 +454,7 @@ public class EntityRabbit extends EntityAnimal {
 
       @Override
       public boolean continueExecuting() {
-         return this.field_179499_e && super.continueExecuting();
+         return this.canRaid && super.continueExecuting();
       }
 
       @Override
@@ -484,13 +484,13 @@ public class EntityRabbit extends EntityAnimal {
             BlockPos blockPos = this.destinationBlock.up();
             IBlockState iBlockState = world.getBlockState(blockPos);
             Block block = iBlockState.getBlock();
-            if (this.field_179499_e && block instanceof BlockCarrot && iBlockState.getValue(BlockCarrot.AGE) == 7) {
+            if (this.canRaid && block instanceof BlockCarrot && iBlockState.getValue(BlockCarrot.AGE) == 7) {
                world.setBlockState(blockPos, Blocks.air.getDefaultState(), 2);
                world.destroyBlock(blockPos, true);
                this.rabbit.createEatingParticles();
             }
 
-            this.field_179499_e = false;
+            this.canRaid = false;
             this.runDelay = 10;
          }
       }
@@ -502,8 +502,8 @@ public class EntityRabbit extends EntityAnimal {
             pos = pos.up();
             IBlockState iBlockState = worldIn.getBlockState(pos);
             block = iBlockState.getBlock();
-            if (block instanceof BlockCarrot && iBlockState.getValue(BlockCarrot.AGE) == 7 && this.field_179498_d && !this.field_179499_e) {
-               this.field_179499_e = true;
+            if (block instanceof BlockCarrot && iBlockState.getValue(BlockCarrot.AGE) == 7 && this.wantsToRaid && !this.canRaid) {
+               this.canRaid = true;
                return true;
             }
          }
@@ -550,7 +550,7 @@ public class EntityRabbit extends EntityAnimal {
 
    public class RabbitJumpHelper extends EntityJumpHelper {
       private EntityRabbit theEntity;
-      private boolean field_180068_d = false;
+      private boolean canJump = false;
 
       public RabbitJumpHelper(EntityRabbit rabbit) {
          super(rabbit);
@@ -561,12 +561,12 @@ public class EntityRabbit extends EntityAnimal {
          return this.isJumping;
       }
 
-      public boolean func_180065_d() {
-         return this.field_180068_d;
+      public boolean canJump() {
+         return this.canJump;
       }
 
-      public void func_180066_a(boolean bl) {
-         this.field_180068_d = bl;
+      public void setCanJump(boolean bl) {
+         this.canJump = bl;
       }
 
       @Override

@@ -19,8 +19,8 @@ public class ModelRabbit extends ModelBase {
    public ModelRenderer rabbitLeftEar;
    public ModelRenderer rabbitTail;
    public ModelRenderer rabbitNose;
-   private float field_178701_m = 0.0F;
-   private float field_178699_n = 0.0F;
+   private float jumpRotation = 0.0F;
+   private float jump = 0.0F;
 
    public ModelRabbit() {
       this.setTextureOffset("head.main", 0, 0);
@@ -146,10 +146,10 @@ public class ModelRabbit extends ModelBase {
       this.rabbitNose.rotateAngleY = this.rabbitHead.rotateAngleY = netHeadYaw * (float) (Math.PI / 180.0);
       this.rabbitRightEar.rotateAngleY = this.rabbitNose.rotateAngleY - (float) (Math.PI / 12);
       this.rabbitLeftEar.rotateAngleY = this.rabbitNose.rotateAngleY + (float) (Math.PI / 12);
-      this.field_178701_m = MathHelper.sin(entityRabbit.func_175521_o(f) * (float) Math.PI);
-      this.rabbitLeftThigh.rotateAngleX = this.rabbitRightThigh.rotateAngleX = (this.field_178701_m * 50.0F - 21.0F) * (float) (Math.PI / 180.0);
-      this.rabbitLeftFoot.rotateAngleX = this.rabbitRightFoot.rotateAngleX = this.field_178701_m * 50.0F * (float) (Math.PI / 180.0);
-      this.rabbitLeftArm.rotateAngleX = this.rabbitRightArm.rotateAngleX = (this.field_178701_m * -40.0F - 11.0F) * (float) (Math.PI / 180.0);
+      this.jumpRotation = MathHelper.sin(entityRabbit.getJumpCompletion(f) * (float) Math.PI);
+      this.rabbitLeftThigh.rotateAngleX = this.rabbitRightThigh.rotateAngleX = (this.jumpRotation * 50.0F - 21.0F) * (float) (Math.PI / 180.0);
+      this.rabbitLeftFoot.rotateAngleX = this.rabbitRightFoot.rotateAngleX = this.jumpRotation * 50.0F * (float) (Math.PI / 180.0);
+      this.rabbitLeftArm.rotateAngleX = this.rabbitRightArm.rotateAngleX = (this.jumpRotation * -40.0F - 11.0F) * (float) (Math.PI / 180.0);
    }
 
    @Override

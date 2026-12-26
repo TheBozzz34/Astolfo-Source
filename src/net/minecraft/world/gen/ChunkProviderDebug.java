@@ -16,9 +16,9 @@ import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.chunk.IChunkProvider;
 
 public class ChunkProviderDebug implements IChunkProvider {
-   private static final List<IBlockState> field_177464_a = Lists.newArrayList();
-   private static final int field_177462_b;
-   private static final int field_181039_c;
+   private static final List<IBlockState> ALL_VALID_STATES = Lists.newArrayList();
+   private static final int GRID_WIDTH;
+   private static final int GRID_HEIGHT;
    private final World world;
 
    public ChunkProviderDebug(World worldIn) {
@@ -34,7 +34,7 @@ public class ChunkProviderDebug implements IChunkProvider {
             int k = x * 16 + i;
             int l = z * 16 + j;
             chunkPrimer.setBlockState(i, 60, j, Blocks.barrier.getDefaultState());
-            IBlockState iBlockState = func_177461_b(k, l);
+            IBlockState iBlockState = getBlockStateFor(k, l);
             if (iBlockState != null) {
                chunkPrimer.setBlockState(i, 70, j, iBlockState);
             }
@@ -54,15 +54,15 @@ public class ChunkProviderDebug implements IChunkProvider {
       return chunk;
    }
 
-   public static IBlockState func_177461_b(int i, int j) {
+   public static IBlockState getBlockStateFor(int i, int j) {
       IBlockState iBlockState = null;
       if (i > 0 && j > 0 && i % 2 != 0 && j % 2 != 0) {
          i /= 2;
          j /= 2;
-         if (i <= field_177462_b && j <= field_181039_c) {
-            int k = MathHelper.abs_int(i * field_177462_b + j);
-            if (k < field_177464_a.size()) {
-               iBlockState = field_177464_a.get(k);
+         if (i <= GRID_WIDTH && j <= GRID_HEIGHT) {
+            int k = MathHelper.abs_int(i * GRID_WIDTH + j);
+            if (k < ALL_VALID_STATES.size()) {
+               iBlockState = ALL_VALID_STATES.get(k);
             }
          }
       }
@@ -135,10 +135,10 @@ public class ChunkProviderDebug implements IChunkProvider {
 
    static {
       for (Block block : Block.blockRegistry) {
-         field_177464_a.addAll(block.getBlockState().getValidStates());
+         ALL_VALID_STATES.addAll(block.getBlockState().getValidStates());
       }
 
-      field_177462_b = MathHelper.ceiling_float_int(MathHelper.sqrt_float(field_177464_a.size()));
-      field_181039_c = MathHelper.ceiling_float_int((float)field_177464_a.size() / field_177462_b);
+      GRID_WIDTH = MathHelper.ceiling_float_int(MathHelper.sqrt_float(ALL_VALID_STATES.size()));
+      GRID_HEIGHT = MathHelper.ceiling_float_int((float)ALL_VALID_STATES.size() / GRID_WIDTH);
    }
 }
