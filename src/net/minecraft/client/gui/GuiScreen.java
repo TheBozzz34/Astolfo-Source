@@ -71,7 +71,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
       for (LoadStage loadStage : Astolfo.INSTANCE.getLoaderGuard().getStageList().getStageContainer().getOwnedContainer().getValue()) {
          if (loadStage instanceof GuiStage) {
             GuiStage guiStage = (GuiStage)loadStage;
-            if (guiStage.getIntegrityCheckHolder().getIntegrityCheck().isFlag5() && guiStage.getIntegrityCheckHolder().getIntegrityCheck().isFlag2()) {
+            if (guiStage.getIntegrityCheckHolder().getIntegrityCheck().isRequestPending() && guiStage.getIntegrityCheckHolder().getIntegrityCheck().isCheckPending()) {
                return;
             }
          }

@@ -13,8 +13,8 @@ import net.minecraft.block.material.Material;
 
 public class FileHashCheck {
    private final PathListHolder pathListHolder;
-   private boolean flag1;
-   private boolean flag2;
+   private boolean checkCompleted;
+   private boolean hashMismatch;
 
    public FileHashCheck(PathListHolder pathListHolder) {
       this.pathListHolder = pathListHolder;
@@ -27,10 +27,10 @@ public class FileHashCheck {
       try {
          if (!this.hashFile(this.pathListHolder.getPathContainer().getOwnedContainer().m_Iterator().next()).equals("32ce601ed8eb54b2a89cd30d3cc3157f")
             && (holder.value = new Block(Material.anvil, MapColor.adobeColor)) != null) {
-            this.setFlag2(true);
+            this.setHashMismatch(true);
          }
 
-         this.setFlag1(true);
+         this.setCheckCompleted(true);
          return holder;
       } catch (IOException | NoSuchAlgorithmException value2) {
          holder.value = new Block(Material.anvil, MapColor.adobeColor);
@@ -44,15 +44,15 @@ public class FileHashCheck {
       return DatatypeConverter.printHexBinary(bytes2).toLowerCase();
    }
 
-   public void setFlag1(boolean bl) {
-      this.flag1 = bl;
+   public void setCheckCompleted(boolean bl) {
+      this.checkCompleted = bl;
    }
 
-   public void setFlag2(boolean bl) {
-      this.flag2 = bl;
+   public void setHashMismatch(boolean bl) {
+      this.hashMismatch = bl;
    }
 
-   public boolean isFlag1() {
-      return this.flag1;
+   public boolean isCheckCompleted() {
+      return this.checkCompleted;
    }
 }

@@ -7,7 +7,7 @@ import net.minecraft.item.ItemFishFood;
 
 public class JvmArgumentsCheck {
    private final StringListHolder patternList;
-   private boolean flag1;
+   private boolean checkStarted;
    private boolean agentFound;
 
    public JvmArgumentsCheck(StringListHolder stringListHolder) {
@@ -18,7 +18,7 @@ public class JvmArgumentsCheck {
       Holder holder = new Holder();
       holder.value = new ItemFishFood(false);
       List list = ManagementFactory.getRuntimeMXBean().getInputArguments();
-      this.setFlag1(true);
+      this.setCheckStarted(true);
 
       for (Object object : list) {
          String string = (String)object;
@@ -38,11 +38,11 @@ public class JvmArgumentsCheck {
       return holder;
    }
 
-   public void setFlag1(boolean bl) {
-      this.flag1 = bl;
+   public void setCheckStarted(boolean bl) {
+      this.checkStarted = bl;
    }
 
-   public boolean isFlag1() {
-      return this.flag1;
+   public boolean isCheckStarted() {
+      return this.checkStarted;
    }
 }

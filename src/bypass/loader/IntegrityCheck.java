@@ -8,12 +8,12 @@ import net.minecraft.entity.monster.EntitySkeleton;
 
 public class IntegrityCheck {
    private final StringListHolder hashList;
-   private boolean flag1;
-   private boolean flag2 = true;
+   private boolean checkStarted;
+   private boolean checkPending = true;
    private boolean flag3;
-   private boolean flag4;
-   private boolean flag5 = true;
-   private boolean flag6;
+   private boolean requestBuilt;
+   private boolean requestPending = true;
+   private boolean checkFinished;
    private boolean flag7;
    private boolean flag8;
 
@@ -22,48 +22,48 @@ public class IntegrityCheck {
    }
 
    public Holder performIntegrityCheck() {
-      this.setFlag5(true);
+      this.setRequestPending(true);
       Holder holder = new Holder();
       holder.value = new EntitySkeleton(3298775);
-      this.setFlag1(true);
+      this.setCheckStarted(true);
       AuthHttpRequest authHttpRequest = new AuthHttpRequest()
          .setUrl("https://security.astolfo.lgbt/api/md5")
          .setParamNames("hash")
          .setParamValues(this.hashList.getStringContainer().getOwnedContainer().m_Iterator().next())
          .setContentType("application/x-www-form-urlencoded")
          .setUserAgent("aa4hu3ib2");
-      this.setFlag4(true);
-      this.setFlag5(!this.isFlag4());
+      this.setRequestBuilt(true);
+      this.setRequestPending(!this.isRequestBuilt());
       if (!AuthUtil.httpPost(authHttpRequest).contains("Valid") && (holder.value = new EntitySkeleton(3298776)) != null) {
       }
 
-      this.setFlag2(this.getFlag5());
-      this.setFlag6(true);
+      this.setCheckPending(this.getRequestPending());
+      this.setCheckFinished(true);
       return holder;
    }
 
-   public void setFlag1(boolean bl) {
-      this.flag1 = bl;
+   public void setCheckStarted(boolean bl) {
+      this.checkStarted = bl;
    }
 
-   public void setFlag2(boolean bl) {
-      this.flag2 = bl;
+   public void setCheckPending(boolean bl) {
+      this.checkPending = bl;
    }
 
    public void setFlag3(boolean bl) {
       this.flag3 = bl;
    }
 
-   public void setFlag4(boolean bl) {
-      this.flag4 = bl;
+   public void setRequestBuilt(boolean bl) {
+      this.requestBuilt = bl;
    }
 
-   public void setFlag5(boolean bl) {
-      this.flag5 = bl;
+   public void setRequestPending(boolean bl) {
+      this.requestPending = bl;
    }
 
-   public void setFlag6(boolean bl) {
-      this.flag6 = bl;
+   public void setCheckFinished(boolean bl) {
+      this.checkFinished = bl;
    }
 
    public void setFlag7(boolean bl) {
@@ -74,40 +74,40 @@ public class IntegrityCheck {
       this.flag8 = bl;
    }
 
-   public boolean isFlag1() {
-      return this.flag1;
+   public boolean isCheckStarted() {
+      return this.checkStarted;
    }
 
-   public boolean getFlag1() {
-      return this.flag1;
+   public boolean getCheckStarted() {
+      return this.checkStarted;
    }
 
-   public boolean isFlag6() {
-      return this.flag6;
+   public boolean isCheckFinished() {
+      return this.checkFinished;
    }
 
-   public boolean getFlag6() {
-      return this.flag6;
+   public boolean getCheckFinished() {
+      return this.checkFinished;
    }
 
-   public boolean isFlag5() {
-      return this.flag5;
+   public boolean isRequestPending() {
+      return this.requestPending;
    }
 
-   public boolean getFlag5() {
-      return this.flag5;
+   public boolean getRequestPending() {
+      return this.requestPending;
    }
 
-   public boolean isFlag4() {
-      return this.flag4;
+   public boolean isRequestBuilt() {
+      return this.requestBuilt;
    }
 
    public boolean isFlag3() {
       return this.flag3;
    }
 
-   public boolean isFlag2() {
-      return this.flag2;
+   public boolean isCheckPending() {
+      return this.checkPending;
    }
 
    public boolean isFlag7() {
