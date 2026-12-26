@@ -58,7 +58,7 @@ public class ShaderLoader {
          if (OpenGlHelper.glGetShaderi(i, OpenGlHelper.GL_COMPILE_STATUS) == 0) {
             String string = StringUtils.trim(OpenGlHelper.glGetShaderInfoLog(i, 32768));
             JsonException jsonException = new JsonException("Couldn't compile " + typeIn.getShaderName() + " program: " + string);
-            jsonException.func_151381_b(resourceLocation.getResourcePath());
+            jsonException.setFilenameAndFlush(resourceLocation.getResourcePath());
             throw jsonException;
          }
 

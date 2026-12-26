@@ -9,7 +9,7 @@ public abstract class EntityAIMoveToBlock extends EntityAIBase {
    private final double movementSpeed;
    public int runDelay;
    private int timeoutCounter;
-   private int field_179490_f;
+   private int maxStayTicks;
    public BlockPos destinationBlock = BlockPos.ORIGIN;
    private boolean isAboveDestination;
    private int searchLength;
@@ -34,7 +34,7 @@ public abstract class EntityAIMoveToBlock extends EntityAIBase {
 
    @Override
    public boolean continueExecuting() {
-      return this.timeoutCounter >= -this.field_179490_f && this.timeoutCounter <= 1200 && this.shouldMoveTo(this.theEntity.worldObj, this.destinationBlock);
+      return this.timeoutCounter >= -this.maxStayTicks && this.timeoutCounter <= 1200 && this.shouldMoveTo(this.theEntity.worldObj, this.destinationBlock);
    }
 
    @Override
@@ -43,7 +43,7 @@ public abstract class EntityAIMoveToBlock extends EntityAIBase {
          .getNavigator()
          .tryMoveToXYZ(this.destinationBlock.getX() + 0.5, this.destinationBlock.getY() + 1, this.destinationBlock.getZ() + 0.5, this.movementSpeed);
       this.timeoutCounter = 0;
-      this.field_179490_f = this.theEntity.getRNG().nextInt(this.theEntity.getRNG().nextInt(1200) + 1200) + 1200;
+      this.maxStayTicks = this.theEntity.getRNG().nextInt(this.theEntity.getRNG().nextInt(1200) + 1200) + 1200;
    }
 
    @Override

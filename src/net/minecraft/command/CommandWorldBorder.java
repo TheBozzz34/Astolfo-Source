@@ -177,7 +177,7 @@ public class CommandWorldBorder extends CommandBase {
                ? getListOfStringsMatchingLastWord(args, "buffer", "amount")
                : (
                   args.length >= 2 && args.length <= 3 && args[0].equals("center")
-                     ? func_181043_b(args, 1, pos)
+                     ? getTabCompletionCoordinateXZ(args, 1, pos)
                      : (args.length == 2 && args[0].equals("warning") ? getListOfStringsMatchingLastWord(args, "time", "distance") : null)
                )
          );

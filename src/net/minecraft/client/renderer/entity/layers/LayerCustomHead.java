@@ -21,10 +21,10 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.StringUtils;
 
 public class LayerCustomHead implements LayerRenderer<EntityLivingBase> {
-   private final ModelRenderer field_177209_a;
+   private final ModelRenderer modelRenderer;
 
    public LayerCustomHead(ModelRenderer modelRenderer) {
-      this.field_177209_a = modelRenderer;
+      this.modelRenderer = modelRenderer;
    }
 
    @Override
@@ -47,7 +47,7 @@ public class LayerCustomHead implements LayerRenderer<EntityLivingBase> {
             GlStateManager.translate(0.0F, 16.0F * scale, 0.0F);
          }
 
-         this.field_177209_a.postRender(0.0625F);
+         this.modelRenderer.postRender(0.0625F);
          GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
          if (item instanceof ItemBlock) {
             float f6 = 0.625F;

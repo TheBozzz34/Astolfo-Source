@@ -4,12 +4,12 @@ import java.io.IOException;
 import net.minecraft.client.resources.I18n;
 
 public class GuiErrorScreen extends GuiScreen {
-   private String field_146313_a;
-   private String field_146312_f;
+   private String title;
+   private String message;
 
    public GuiErrorScreen(String string, String string2) {
-      this.field_146313_a = string;
-      this.field_146312_f = string2;
+      this.title = string;
+      this.message = string2;
    }
 
    @Override
@@ -21,8 +21,8 @@ public class GuiErrorScreen extends GuiScreen {
    @Override
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       this.drawGradientRect(0, 0, this.width, this.height, -12574688, -11530224);
-      this.drawCenteredString(this.fontRendererObj, this.field_146313_a, this.width / 2, 90, 16777215);
-      this.drawCenteredString(this.fontRendererObj, this.field_146312_f, this.width / 2, 110, 16777215);
+      this.drawCenteredString(this.fontRendererObj, this.title, this.width / 2, 90, 16777215);
+      this.drawCenteredString(this.fontRendererObj, this.message, this.width / 2, 110, 16777215);
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 

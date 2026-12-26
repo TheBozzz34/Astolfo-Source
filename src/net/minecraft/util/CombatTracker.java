@@ -12,45 +12,45 @@ import net.minecraft.item.ItemStack;
 public class CombatTracker {
    private final List<CombatEntry> combatEntries = Lists.newArrayList();
    private final EntityLivingBase fighter;
-   private int field_94555_c;
-   private int field_152775_d;
-   private int field_152776_e;
-   private boolean field_94552_d;
-   private boolean field_94553_e;
-   private String field_94551_f;
+   private int lastDamageTime;
+   private int combatStartTime;
+   private int combatEndTime;
+   private boolean inCombat;
+   private boolean takingDamage;
+   private String fallSuffix;
 
    public CombatTracker(EntityLivingBase fighterIn) {
       this.fighter = fighterIn;
    }
 
-   public void func_94545_a() {
-      this.func_94542_g();
+   public void calculateFallSuffix() {
+      this.resetFallSuffix();
       if (this.fighter.isOnLadder()) {
          Block block = this.fighter
             .worldObj
             .getBlockState(new BlockPos(this.fighter.posX, this.fighter.getEntityBoundingBox().minY, this.fighter.posZ))
             .getBlock();
          if (block == Blocks.ladder) {
-            this.field_94551_f = "ladder";
+            this.fallSuffix = "ladder";
          } else if (block == Blocks.vine) {
-            this.field_94551_f = "vines";
+            this.fallSuffix = "vines";
          }
       } else if (this.fighter.isInWater()) {
-         this.field_94551_f = "water";
+         this.fallSuffix = "water";
       }
    }
 
    public void trackDamage(DamageSource damageSrc, float healthIn, float damageAmount) {
       this.reset();
-      this.func_94545_a();
-      CombatEntry combatEntry = new CombatEntry(damageSrc, this.fighter.ticksExisted, healthIn, damageAmount, this.field_94551_f, this.fighter.fallDistance);
+      this.calculateFallSuffix();
+      CombatEntry combatEntry = new CombatEntry(damageSrc, this.fighter.ticksExisted, healthIn, damageAmount, this.fallSuffix, this.fighter.fallDistance);
       this.combatEntries.add(combatEntry);
-      this.field_94555_c = this.fighter.ticksExisted;
-      this.field_94553_e = true;
-      if (combatEntry.isLivingDamageSrc() && !this.field_94552_d && this.fighter.isEntityAlive()) {
-         this.field_94552_d = true;
-         this.field_152775_d = this.fighter.ticksExisted;
-         this.field_152776_e = this.field_152775_d;
+      this.lastDamageTime = this.fighter.ticksExisted;
+      this.takingDamage = true;
+      if (combatEntry.isLivingDamageSrc() && !this.inCombat && this.fighter.isEntityAlive()) {
+         this.inCombat = true;
+         this.combatStartTime = this.fighter.ticksExisted;
+         this.combatEndTime = this.combatStartTime;
          this.fighter.sendEnterCombat();
       }
    }
@@ -60,7 +60,7 @@ public class CombatTracker {
          return new ChatComponentTranslation("death.attack.generic", this.fighter.getDisplayName());
       }
 
-      CombatEntry combatEntry = this.func_94544_f();
+      CombatEntry combatEntry = this.getBestCombatEntry();
       CombatEntry combatEntry2 = this.combatEntries.get(this.combatEntries.size() - 1);
       IChatComponent iChatComponent = combatEntry2.getDamageSrcDisplayName();
       Entity entity = combatEntry2.getDamageSrc().getEntity();
@@ -68,7 +68,7 @@ public class CombatTracker {
       if (combatEntry != null && combatEntry2.getDamageSrc() == DamageSource.fall) {
          IChatComponent iChatComponent3 = combatEntry.getDamageSrcDisplayName();
          if (combatEntry.getDamageSrc() == DamageSource.fall || combatEntry.getDamageSrc() == DamageSource.outOfWorld) {
-            iChatComponent2 = new ChatComponentTranslation("death.fell.accident." + this.func_94548_b(combatEntry), this.fighter.getDisplayName());
+            iChatComponent2 = new ChatComponentTranslation("death.fell.accident." + this.getFallSuffix(combatEntry), this.fighter.getDisplayName());
          } else if (iChatComponent3 != null && (iChatComponent == null || !iChatComponent3.equals(iChatComponent))) {
             Entity entity2 = combatEntry.getDamageSrc().getEntity();
             ItemStack itemStack = entity2 instanceof EntityLivingBase ? ((EntityLivingBase)entity2).getHeldItem() : null;
@@ -94,20 +94,20 @@ public class CombatTracker {
       return iChatComponent2;
    }
 
-   public EntityLivingBase func_94550_c() {
+   public EntityLivingBase getBestAttacker() {
       EntityLivingBase entityLivingBase = null;
       EntityPlayer entityPlayer = null;
       float f = 0.0F;
       float g = 0.0F;
 
       for (CombatEntry combatEntry : this.combatEntries) {
-         if (combatEntry.getDamageSrc().getEntity() instanceof EntityPlayer && (entityPlayer == null || combatEntry.func_94563_c() > g)) {
-            g = combatEntry.func_94563_c();
+         if (combatEntry.getDamageSrc().getEntity() instanceof EntityPlayer && (entityPlayer == null || combatEntry.getDamage() > g)) {
+            g = combatEntry.getDamage();
             entityPlayer = (EntityPlayer)combatEntry.getDamageSrc().getEntity();
          }
 
-         if (combatEntry.getDamageSrc().getEntity() instanceof EntityLivingBase && (entityLivingBase == null || combatEntry.func_94563_c() > f)) {
-            f = combatEntry.func_94563_c();
+         if (combatEntry.getDamageSrc().getEntity() instanceof EntityLivingBase && (entityLivingBase == null || combatEntry.getDamage() > f)) {
+            f = combatEntry.getDamage();
             entityLivingBase = (EntityLivingBase)combatEntry.getDamageSrc().getEntity();
          }
       }
@@ -115,7 +115,7 @@ public class CombatTracker {
       return entityPlayer != null && g >= f / 3.0F ? entityPlayer : entityLivingBase;
    }
 
-   private CombatEntry func_94544_f() {
+   private CombatEntry getBestCombatEntry() {
       CombatEntry combatEntry = null;
       CombatEntry combatEntry2 = null;
       byte b = 0;
@@ -136,7 +136,7 @@ public class CombatTracker {
             f = combatEntry3.getDamageAmount();
          }
 
-         if (combatEntry3.func_94562_g() != null && (combatEntry2 == null || combatEntry3.func_94563_c() > b)) {
+         if (combatEntry3.getFallSuffix() != null && (combatEntry2 == null || combatEntry3.getDamage() > b)) {
             combatEntry2 = combatEntry3;
          }
       }
@@ -148,25 +148,25 @@ public class CombatTracker {
       }
    }
 
-   private String func_94548_b(CombatEntry combatEntry) {
-      return combatEntry.func_94562_g() == null ? "generic" : combatEntry.func_94562_g();
+   private String getFallSuffix(CombatEntry combatEntry) {
+      return combatEntry.getFallSuffix() == null ? "generic" : combatEntry.getFallSuffix();
    }
 
-   public int func_180134_f() {
-      return this.field_94552_d ? this.fighter.ticksExisted - this.field_152775_d : this.field_152776_e - this.field_152775_d;
+   public int getCombatDuration() {
+      return this.inCombat ? this.fighter.ticksExisted - this.combatStartTime : this.combatEndTime - this.combatStartTime;
    }
 
-   private void func_94542_g() {
-      this.field_94551_f = null;
+   private void resetFallSuffix() {
+      this.fallSuffix = null;
    }
 
    public void reset() {
-      int i = this.field_94552_d ? 300 : 100;
-      if (this.field_94553_e && (!this.fighter.isEntityAlive() || this.fighter.ticksExisted - this.field_94555_c > i)) {
-         boolean bl = this.field_94552_d;
-         this.field_94553_e = false;
-         this.field_94552_d = false;
-         this.field_152776_e = this.fighter.ticksExisted;
+      int i = this.inCombat ? 300 : 100;
+      if (this.takingDamage && (!this.fighter.isEntityAlive() || this.fighter.ticksExisted - this.lastDamageTime > i)) {
+         boolean bl = this.inCombat;
+         this.takingDamage = false;
+         this.inCombat = false;
+         this.combatEndTime = this.fighter.ticksExisted;
          if (bl) {
             this.fighter.sendEndCombat();
          }

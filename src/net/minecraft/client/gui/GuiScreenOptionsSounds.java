@@ -12,21 +12,21 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 
 public class GuiScreenOptionsSounds extends GuiScreen {
-   private final GuiScreen field_146505_f;
+   private final GuiScreen parent;
    private final GameSettings game_settings_4;
-   public String field_146507_a = "Options";
-   private String field_146508_h;
+   public String title = "Options";
+   private String offDisplayString;
 
    public GuiScreenOptionsSounds(GuiScreen guiScreen, GameSettings gameSettings) {
-      this.field_146505_f = guiScreen;
+      this.parent = guiScreen;
       this.game_settings_4 = gameSettings;
    }
 
    @Override
    public void initGui() {
       int i = 0;
-      this.field_146507_a = I18n.format("options.sounds.title");
-      this.field_146508_h = I18n.format("options.off");
+      this.title = I18n.format("options.sounds.title");
+      this.offDisplayString = I18n.format("options.off");
       this.buttonList
          .add(
             new GuiScreenOptionsSounds.Button(
@@ -54,34 +54,34 @@ public class GuiScreenOptionsSounds extends GuiScreen {
    public void actionPerformed(GuiButton button) throws IOException {
       if (button.enabled && button.id == 200) {
          this.mc.gameSettings.saveOptions();
-         this.mc.displayGuiScreen(this.field_146505_f);
+         this.mc.displayGuiScreen(this.parent);
       }
    }
 
    @Override
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       this.drawDefaultBackground();
-      this.drawCenteredString(this.fontRendererObj, this.field_146507_a, this.width / 2, 15, 16777215);
+      this.drawCenteredString(this.fontRendererObj, this.title, this.width / 2, 15, 16777215);
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 
    public String getSoundVolume(SoundCategory soundCategory) {
       float f = this.game_settings_4.getSoundLevel(soundCategory);
-      return f == 0.0F ? this.field_146508_h : (int)(f * 100.0F) + "%";
+      return f == 0.0F ? this.offDisplayString : (int)(f * 100.0F) + "%";
    }
 
    public class Button extends GuiButton {
       private final SoundCategory field_146153_r;
-      private final String field_146152_s;
-      public float field_146156_o = 1.0F;
-      public boolean field_146155_p;
+      private final String categoryName;
+      public float volume = 1.0F;
+      public boolean pressed;
 
       public Button(int i, int j, int k, SoundCategory soundCategory, boolean bl) {
          super(i, j, k, bl ? 310 : 150, 20, "");
          this.field_146153_r = soundCategory;
-         this.field_146152_s = I18n.format("soundCategory." + soundCategory.getCategoryName());
-         this.displayString = this.field_146152_s + ": " + GuiScreenOptionsSounds.this.getSoundVolume(soundCategory);
-         this.field_146156_o = GuiScreenOptionsSounds.this.game_settings_4.getSoundLevel(soundCategory);
+         this.categoryName = I18n.format("soundCategory." + soundCategory.getCategoryName());
+         this.displayString = this.categoryName + ": " + GuiScreenOptionsSounds.this.getSoundVolume(soundCategory);
+         this.volume = GuiScreenOptionsSounds.this.game_settings_4.getSoundLevel(soundCategory);
       }
 
       @Override
@@ -92,30 +92,30 @@ public class GuiScreenOptionsSounds extends GuiScreen {
       @Override
       public void mouseDragged(Minecraft mcIn, int mouseX, int mouseY) {
          if (this.visible) {
-            if (this.field_146155_p) {
-               this.field_146156_o = (float)(mouseX - (this.xPosition + 4)) / (this.width - 8);
-               this.field_146156_o = MathHelper.clamp_float(this.field_146156_o, 0.0F, 1.0F);
-               mcIn.gameSettings.setSoundLevel(this.field_146153_r, this.field_146156_o);
+            if (this.pressed) {
+               this.volume = (float)(mouseX - (this.xPosition + 4)) / (this.width - 8);
+               this.volume = MathHelper.clamp_float(this.volume, 0.0F, 1.0F);
+               mcIn.gameSettings.setSoundLevel(this.field_146153_r, this.volume);
                mcIn.gameSettings.saveOptions();
-               this.displayString = this.field_146152_s + ": " + GuiScreenOptionsSounds.this.getSoundVolume(this.field_146153_r);
+               this.displayString = this.categoryName + ": " + GuiScreenOptionsSounds.this.getSoundVolume(this.field_146153_r);
             }
 
             mcIn.getTextureManager().bindTexture(buttonTextures);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.drawTexturedModalRect(this.xPosition + (int)(this.field_146156_o * (this.width - 8)), this.yPosition, 0, 66, 4, 20);
-            this.drawTexturedModalRect(this.xPosition + (int)(this.field_146156_o * (this.width - 8)) + 4, this.yPosition, 196, 66, 4, 20);
+            this.drawTexturedModalRect(this.xPosition + (int)(this.volume * (this.width - 8)), this.yPosition, 0, 66, 4, 20);
+            this.drawTexturedModalRect(this.xPosition + (int)(this.volume * (this.width - 8)) + 4, this.yPosition, 196, 66, 4, 20);
          }
       }
 
       @Override
       public boolean mousePressed(Minecraft mcIn, int mouseX, int mouseY) {
          if (super.mousePressed(mcIn, mouseX, mouseY)) {
-            this.field_146156_o = (float)(mouseX - (this.xPosition + 4)) / (this.width - 8);
-            this.field_146156_o = MathHelper.clamp_float(this.field_146156_o, 0.0F, 1.0F);
-            mcIn.gameSettings.setSoundLevel(this.field_146153_r, this.field_146156_o);
+            this.volume = (float)(mouseX - (this.xPosition + 4)) / (this.width - 8);
+            this.volume = MathHelper.clamp_float(this.volume, 0.0F, 1.0F);
+            mcIn.gameSettings.setSoundLevel(this.field_146153_r, this.volume);
             mcIn.gameSettings.saveOptions();
-            this.displayString = this.field_146152_s + ": " + GuiScreenOptionsSounds.this.getSoundVolume(this.field_146153_r);
-            this.field_146155_p = true;
+            this.displayString = this.categoryName + ": " + GuiScreenOptionsSounds.this.getSoundVolume(this.field_146153_r);
+            this.pressed = true;
             return true;
          } else {
             return false;
@@ -128,7 +128,7 @@ public class GuiScreenOptionsSounds extends GuiScreen {
 
       @Override
       public void mouseReleased(int mouseX, int mouseY) {
-         if (this.field_146155_p) {
+         if (this.pressed) {
             if (this.field_146153_r != SoundCategory.MASTER) {
                GuiScreenOptionsSounds.this.game_settings_4.getSoundLevel(this.field_146153_r);
             }
@@ -136,7 +136,7 @@ public class GuiScreenOptionsSounds extends GuiScreen {
             GuiScreenOptionsSounds.this.mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
          }
 
-         this.field_146155_p = false;
+         this.pressed = false;
       }
    }
 }

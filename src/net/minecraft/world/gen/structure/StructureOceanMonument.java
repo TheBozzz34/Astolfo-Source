@@ -19,12 +19,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 
 public class StructureOceanMonument extends MapGenStructure {
-   private int field_175800_f = 32;
-   private int field_175801_g = 5;
-   public static final List<BiomeGenBase> field_175802_d = Arrays.asList(
+   private int spacing = 32;
+   private int separation = 5;
+   public static final List<BiomeGenBase> WATER_BIOMES = Arrays.asList(
       BiomeGenBase.ocean, BiomeGenBase.deepOcean, BiomeGenBase.river, BiomeGenBase.frozenOcean, BiomeGenBase.frozenRiver
    );
-   private static final List<BiomeGenBase.SpawnListEntry> field_175803_h = Lists.newArrayList();
+   private static final List<BiomeGenBase.SpawnListEntry> MONUMENT_ENEMIES = Lists.newArrayList();
 
    public StructureOceanMonument() {
    }
@@ -34,9 +34,9 @@ public class StructureOceanMonument extends MapGenStructure {
 
       for (Entry entry : map.entrySet()) {
          if (((String)entry.getKey()).equals("spacing")) {
-            this.field_175800_f = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.field_175800_f, 1);
+            this.spacing = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.spacing, 1);
          } else if (((String)entry.getKey()).equals("separation")) {
-            this.field_175801_g = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.field_175801_g, 1);
+            this.separation = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.separation, 1);
          }
       }
    }
@@ -51,27 +51,27 @@ public class StructureOceanMonument extends MapGenStructure {
       int i = chunkX;
       int j = chunkZ;
       if (chunkX < 0) {
-         chunkX -= this.field_175800_f - 1;
+         chunkX -= this.spacing - 1;
       }
 
       if (chunkZ < 0) {
-         chunkZ -= this.field_175800_f - 1;
+         chunkZ -= this.spacing - 1;
       }
 
-      int k = chunkX / this.field_175800_f;
-      int l = chunkZ / this.field_175800_f;
+      int k = chunkX / this.spacing;
+      int l = chunkZ / this.spacing;
       Random random = this.worldObj.setRandomSeed(k, l, 10387313);
-      k *= this.field_175800_f;
-      l *= this.field_175800_f;
-      k += (random.nextInt(this.field_175800_f - this.field_175801_g) + random.nextInt(this.field_175800_f - this.field_175801_g)) / 2;
-      l += (random.nextInt(this.field_175800_f - this.field_175801_g) + random.nextInt(this.field_175800_f - this.field_175801_g)) / 2;
+      k *= this.spacing;
+      l *= this.spacing;
+      k += (random.nextInt(this.spacing - this.separation) + random.nextInt(this.spacing - this.separation)) / 2;
+      l += (random.nextInt(this.spacing - this.separation) + random.nextInt(this.spacing - this.separation)) / 2;
       if (i == k && j == l) {
          if (this.worldObj.getWorldChunkManager().getBiomeGenerator(new BlockPos(i * 16 + 8, 64, j * 16 + 8), (BiomeGenBase)null)
             != BiomeGenBase.deepOcean) {
             return false;
          }
 
-         boolean bl = this.worldObj.getWorldChunkManager().areBiomesViable(i * 16 + 8, j * 16 + 8, 29, field_175802_d);
+         boolean bl = this.worldObj.getWorldChunkManager().areBiomesViable(i * 16 + 8, j * 16 + 8, 29, WATER_BIOMES);
          if (bl) {
             return true;
          }
@@ -86,26 +86,26 @@ public class StructureOceanMonument extends MapGenStructure {
    }
 
    public List<BiomeGenBase.SpawnListEntry> getScatteredFeatureSpawnList() {
-      return field_175803_h;
+      return MONUMENT_ENEMIES;
    }
 
    static {
-      field_175803_h.add(new BiomeGenBase.SpawnListEntry(EntityGuardian.class, 1, 2, 4));
+      MONUMENT_ENEMIES.add(new BiomeGenBase.SpawnListEntry(EntityGuardian.class, 1, 2, 4));
    }
 
    public static class StartMonument extends StructureStart {
-      private Set<ChunkCoordIntPair> field_175791_c = Sets.newHashSet();
-      private boolean field_175790_d;
+      private Set<ChunkCoordIntPair> processed = Sets.newHashSet();
+      private boolean wasCreated;
 
       public StartMonument() {
       }
 
       public StartMonument(World worldIn, Random random2, int i, int j) {
          super(i, j);
-         this.func_175789_b(worldIn, random2, i, j);
+         this.create(worldIn, random2, i, j);
       }
 
-      private void func_175789_b(World worldIn, Random random2, int i, int j) {
+      private void create(World worldIn, Random random2, int i, int j) {
          random2.setSeed(worldIn.getSeed());
          long l = random2.nextLong();
          long m = random2.nextLong();
@@ -117,28 +117,28 @@ public class StructureOceanMonument extends MapGenStructure {
          EnumFacing enumFacing = EnumFacing.Plane.HORIZONTAL.random(random2);
          this.components.add(new StructureOceanMonumentPieces.MonumentBuilding(random2, k, i2, enumFacing));
          this.updateBoundingBox();
-         this.field_175790_d = true;
+         this.wasCreated = true;
       }
 
       @Override
       public void generateStructure(World worldIn, Random randIn, StructureBoundingBox structurebb) {
-         if (!this.field_175790_d) {
+         if (!this.wasCreated) {
             this.components.clear();
-            this.func_175789_b(worldIn, randIn, this.getChunkPosX(), this.getChunkPosZ());
+            this.create(worldIn, randIn, this.getChunkPosX(), this.getChunkPosZ());
          }
 
          super.generateStructure(worldIn, randIn, structurebb);
       }
 
       @Override
-      public boolean func_175788_a(ChunkCoordIntPair pair) {
-         return this.field_175791_c.contains(pair) ? false : super.func_175788_a(pair);
+      public boolean isValidForPostProcess(ChunkCoordIntPair pair) {
+         return this.processed.contains(pair) ? false : super.isValidForPostProcess(pair);
       }
 
       @Override
-      public void func_175787_b(ChunkCoordIntPair pair) {
-         super.func_175787_b(pair);
-         this.field_175791_c.add(pair);
+      public void notifyPostProcessAt(ChunkCoordIntPair pair) {
+         super.notifyPostProcessAt(pair);
+         this.processed.add(pair);
       }
 
       @Override
@@ -146,7 +146,7 @@ public class StructureOceanMonument extends MapGenStructure {
          super.writeToNBT(tagCompound);
          NBTTagList nbtTagList = new NBTTagList();
 
-         for (ChunkCoordIntPair chunkCoordIntPair : this.field_175791_c) {
+         for (ChunkCoordIntPair chunkCoordIntPair : this.processed) {
             NBTTagCompound nbtTagCompound = new NBTTagCompound();
             nbtTagCompound.setInteger("X", chunkCoordIntPair.chunkXPos);
             nbtTagCompound.setInteger("Z", chunkCoordIntPair.chunkZPos);
@@ -164,7 +164,7 @@ public class StructureOceanMonument extends MapGenStructure {
 
             for (int i = 0; i < nbtTagList.tagCount(); i++) {
                NBTTagCompound nbtTagCompound = nbtTagList.getCompoundTagAt(i);
-               this.field_175791_c.add(new ChunkCoordIntPair(nbtTagCompound.getInteger("X"), nbtTagCompound.getInteger("Z")));
+               this.processed.add(new ChunkCoordIntPair(nbtTagCompound.getInteger("X"), nbtTagCompound.getInteger("Z")));
             }
          }
       }

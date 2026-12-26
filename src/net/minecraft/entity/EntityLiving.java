@@ -390,7 +390,7 @@ public abstract class EntityLiving extends EntityLivingBase {
             }
          }
 
-         if (bl && this.func_175448_a(itemStack)) {
+         if (bl && this.canEquipItem(itemStack)) {
             if (itemStack2 != null && this.rand.nextFloat() - 0.1F < this.equipmentDropChances[i]) {
                this.entityDropItem(itemStack2, 0.0F);
             }
@@ -411,7 +411,7 @@ public abstract class EntityLiving extends EntityLivingBase {
       }
    }
 
-   public boolean func_175448_a(ItemStack stack) {
+   public boolean canEquipItem(ItemStack stack) {
       return true;
    }
 

@@ -196,7 +196,7 @@ public class EntityTracker {
       }
    }
 
-   public void func_180245_a(EntityPlayerMP entityPlayerMP) {
+   public void updateVisibility(EntityPlayerMP entityPlayerMP) {
       for (EntityTrackerEntry entityTrackerEntry : this.trackedEntities) {
          if (entityTrackerEntry.trackedEntity == entityPlayerMP) {
             entityTrackerEntry.updatePlayerEntities(this.theWorld.playerEntities);
@@ -213,10 +213,10 @@ public class EntityTracker {
       }
    }
 
-   public void func_151248_b(Entity entityIn, Packet packet) {
+   public void sendToTrackingAndSelf(Entity entityIn, Packet packet) {
       EntityTrackerEntry entityTrackerEntry = this.trackedEntityHashTable.lookup(entityIn.getEntityId());
       if (entityTrackerEntry != null) {
-         entityTrackerEntry.func_151261_b(packet);
+         entityTrackerEntry.sendToTrackingAndSelf(packet);
       }
    }
 
@@ -226,7 +226,7 @@ public class EntityTracker {
       }
    }
 
-   public void func_85172_a(EntityPlayerMP entityPlayerMP, Chunk chunk) {
+   public void sendLeashedEntitiesInChunk(EntityPlayerMP entityPlayerMP, Chunk chunk) {
       for (EntityTrackerEntry entityTrackerEntry : this.trackedEntities) {
          if (entityTrackerEntry.trackedEntity != entityPlayerMP && entityTrackerEntry.trackedEntity.chunkCoordX == chunk.xPosition && entityTrackerEntry.trackedEntity.chunkCoordZ == chunk.zPosition) {
             entityTrackerEntry.updatePlayerEntity(entityPlayerMP);

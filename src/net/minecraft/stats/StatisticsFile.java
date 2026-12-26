@@ -29,9 +29,9 @@ public class StatisticsFile extends StatFileWriter {
    private static final Logger logger = LogManager.getLogger();
    private final MinecraftServer mcServer;
    private final File statsFile;
-   private final Set<StatBase> field_150888_e = Sets.newHashSet();
-   private int field_150885_f = -300;
-   private boolean field_150886_g = false;
+   private final Set<StatBase> dirty = Sets.newHashSet();
+   private int lastStatRequest = -300;
+   private boolean hasUnsentAchievement = false;
 
    public StatisticsFile(MinecraftServer serverIn, File statsFileIn) {
       this.mcServer = serverIn;
@@ -63,9 +63,9 @@ public class StatisticsFile extends StatFileWriter {
    public void unlockAchievement(EntityPlayer playerIn, StatBase statIn, int i) {
       int j = statIn.isAchievement() ? this.readStat(statIn) : 0;
       super.unlockAchievement(playerIn, statIn, i);
-      this.field_150888_e.add(statIn);
+      this.dirty.add(statIn);
       if (statIn.isAchievement() && j == 0 && i > 0) {
-         this.field_150886_g = true;
+         this.hasUnsentAchievement = true;
          if (this.mcServer.isAnnouncingPlayerAchievements()) {
             this.mcServer
                .getConfigurationManager()
@@ -74,7 +74,7 @@ public class StatisticsFile extends StatFileWriter {
       }
 
       if (statIn.isAchievement() && j > 0 && i == 0) {
-         this.field_150886_g = true;
+         this.hasUnsentAchievement = true;
          if (this.mcServer.isAnnouncingPlayerAchievements()) {
             this.mcServer
                .getConfigurationManager()
@@ -83,10 +83,10 @@ public class StatisticsFile extends StatFileWriter {
       }
    }
 
-   public Set<StatBase> func_150878_c() {
-      HashSet hashSet = Sets.newHashSet(this.field_150888_e);
-      this.field_150888_e.clear();
-      this.field_150886_g = false;
+   public Set<StatBase> getDirty() {
+      HashSet hashSet = Sets.newHashSet(this.dirty);
+      this.dirty.clear();
+      this.hasUnsentAchievement = false;
       return hashSet;
    }
 
@@ -111,9 +111,9 @@ public class StatisticsFile extends StatFileWriter {
                   tupleIntJsonSerializable.setIntegerValue(jsonObject2.getAsJsonPrimitive("value").getAsInt());
                }
 
-               if (jsonObject2.has("progress") && statBase.func_150954_l() != null) {
+               if (jsonObject2.has("progress") && statBase.getSerializableClazz() != null) {
                   try {
-                     Constructor constructor = statBase.func_150954_l().getConstructor();
+                     Constructor constructor = statBase.getSerializableClazz().getConstructor();
                      IJsonSerializable iJsonSerializable = (IJsonSerializable)constructor.newInstance();
                      iJsonSerializable.fromJson(jsonObject2.get("progress"));
                      tupleIntJsonSerializable.setJsonSerializableValue(iJsonSerializable);
@@ -155,19 +155,19 @@ public class StatisticsFile extends StatFileWriter {
       return jsonObject.toString();
    }
 
-   public void func_150877_d() {
+   public void markAllDirty() {
       for (StatBase statBase : this.statsData.keySet()) {
-         this.field_150888_e.add(statBase);
+         this.dirty.add(statBase);
       }
    }
 
-   public void func_150876_a(EntityPlayerMP entityPlayerMP) {
+   public void sendStats(EntityPlayerMP entityPlayerMP) {
       int i = this.mcServer.getTickCounter();
       HashMap hashMap = Maps.newHashMap();
-      if (this.field_150886_g || i - this.field_150885_f > 300) {
-         this.field_150885_f = i;
+      if (this.hasUnsentAchievement || i - this.lastStatRequest > 300) {
+         this.lastStatRequest = i;
 
-         for (StatBase statBase : this.func_150878_c()) {
+         for (StatBase statBase : this.getDirty()) {
             hashMap.put(statBase, this.readStat(statBase));
          }
       }
@@ -181,14 +181,14 @@ public class StatisticsFile extends StatFileWriter {
       for (Achievement achievement : AchievementList.achievementList) {
          if (this.hasAchievementUnlocked(achievement)) {
             hashMap.put(achievement, this.readStat(achievement));
-            this.field_150888_e.remove(achievement);
+            this.dirty.remove(achievement);
          }
       }
 
       player.playerNetServerHandler.sendPacket(new S37PacketStatistics(hashMap));
    }
 
-   public boolean func_150879_e() {
-      return this.field_150886_g;
+   public boolean hasUnsentAchievement() {
+      return this.hasUnsentAchievement;
    }
 }

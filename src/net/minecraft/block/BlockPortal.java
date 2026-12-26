@@ -81,15 +81,15 @@ public class BlockPortal extends BlockBreakable {
       return false;
    }
 
-   public boolean func_176548_d(World worldIn, BlockPos blockPos) {
+   public boolean trySpawnPortal(World worldIn, BlockPos blockPos) {
       BlockPortal.Size size = new BlockPortal.Size(worldIn, blockPos, EnumFacing.Axis.X);
-      if (size.func_150860_b() && size.field_150864_e == 0) {
-         size.func_150859_c();
+      if (size.isValid() && size.portalBlockCount == 0) {
+         size.placePortalBlocks();
          return true;
       } else {
          BlockPortal.Size size2 = new BlockPortal.Size(worldIn, blockPos, EnumFacing.Axis.Z);
-         if (size2.func_150860_b() && size2.field_150864_e == 0) {
-            size2.func_150859_c();
+         if (size2.isValid() && size2.portalBlockCount == 0) {
+            size2.placePortalBlocks();
             return true;
          } else {
             return false;
@@ -102,12 +102,12 @@ public class BlockPortal extends BlockBreakable {
       EnumFacing.Axis axis = state.getValue(AXIS);
       if (axis == EnumFacing.Axis.X) {
          BlockPortal.Size size = new BlockPortal.Size(worldIn, pos, EnumFacing.Axis.X);
-         if (!size.func_150860_b() || size.field_150864_e < size.field_150868_h * size.field_150862_g) {
+         if (!size.isValid() || size.portalBlockCount < size.width * size.height) {
             worldIn.setBlockState(pos, Blocks.air.getDefaultState());
          }
       } else if (axis == EnumFacing.Axis.Z) {
          BlockPortal.Size size2 = new BlockPortal.Size(worldIn, pos, EnumFacing.Axis.Z);
-         if (!size2.func_150860_b() || size2.field_150864_e < size2.field_150868_h * size2.field_150862_g) {
+         if (!size2.isValid() || size2.portalBlockCount < size2.width * size2.height) {
             worldIn.setBlockState(pos, Blocks.air.getDefaultState());
          }
       }
@@ -206,36 +206,36 @@ public class BlockPortal extends BlockBreakable {
       return new BlockState(this, AXIS);
    }
 
-   public BlockPattern.PatternHelper func_181089_f(World world, BlockPos blockPos) {
+   public BlockPattern.PatternHelper createPatternHelper(World world, BlockPos blockPos) {
       EnumFacing.Axis axis = EnumFacing.Axis.Z;
       BlockPortal.Size size = new BlockPortal.Size(world, blockPos, EnumFacing.Axis.X);
-      LoadingCache loadingCache = BlockPattern.func_181627_a(world, true);
-      if (!size.func_150860_b()) {
+      LoadingCache loadingCache = BlockPattern.createLoadingCache(world, true);
+      if (!size.isValid()) {
          axis = EnumFacing.Axis.X;
          size = new BlockPortal.Size(world, blockPos, EnumFacing.Axis.Z);
       }
 
-      if (!size.func_150860_b()) {
+      if (!size.isValid()) {
          return new BlockPattern.PatternHelper(blockPos, EnumFacing.NORTH, EnumFacing.UP, loadingCache, 1, 1, 1);
       }
 
       int[] ints = new int[EnumFacing.AxisDirection.values().length];
-      EnumFacing enumFacing = size.field_150866_c.rotateYCCW();
-      BlockPos blockPos2 = size.field_150861_f.up(size.func_181100_a() - 1);
+      EnumFacing enumFacing = size.rightDir.rotateYCCW();
+      BlockPos blockPos2 = size.bottomLeft.up(size.getHeight() - 1);
 
       for (EnumFacing.AxisDirection axisDirection : EnumFacing.AxisDirection.values()) {
          BlockPattern.PatternHelper patternHelper = new BlockPattern.PatternHelper(
-            enumFacing.getAxisDirection() == axisDirection ? blockPos2 : blockPos2.offset(size.field_150866_c, size.func_181101_b() - 1),
+            enumFacing.getAxisDirection() == axisDirection ? blockPos2 : blockPos2.offset(size.rightDir, size.getWidth() - 1),
             EnumFacing.getFacingFromAxis(axisDirection, axis),
             EnumFacing.UP,
             loadingCache,
-            size.func_181101_b(),
-            size.func_181100_a(),
+            size.getWidth(),
+            size.getHeight(),
             1
          );
 
-         for (int i = 0; i < size.func_181101_b(); i++) {
-            for (int j = 0; j < size.func_181100_a(); j++) {
+         for (int i = 0; i < size.getWidth(); i++) {
+            for (int j = 0; j < size.getHeight(); j++) {
                BlockWorldState blockWorldState = patternHelper.translateOffset(i, j, 1);
                if (blockWorldState.getBlockState() != null && blockWorldState.getBlockState().getBlock().getMaterial() != Material.air) {
                   ints[axisDirection.ordinal()]++;
@@ -253,12 +253,12 @@ public class BlockPortal extends BlockBreakable {
       }
 
       return new BlockPattern.PatternHelper(
-         enumFacing.getAxisDirection() == axisDirection2 ? blockPos2 : blockPos2.offset(size.field_150866_c, size.func_181101_b() - 1),
+         enumFacing.getAxisDirection() == axisDirection2 ? blockPos2 : blockPos2.offset(size.rightDir, size.getWidth() - 1),
          EnumFacing.getFacingFromAxis(axisDirection2, axis),
          EnumFacing.UP,
          loadingCache,
-         size.func_181101_b(),
-         size.func_181100_a(),
+         size.getWidth(),
+         size.getHeight(),
          1
       );
    }
@@ -266,50 +266,50 @@ public class BlockPortal extends BlockBreakable {
    public static class Size {
       private final World world;
       private final EnumFacing.Axis axis;
-      private final EnumFacing field_150866_c;
-      private final EnumFacing field_150863_d;
-      private int field_150864_e = 0;
-      private BlockPos field_150861_f;
-      private int field_150862_g;
-      private int field_150868_h;
+      private final EnumFacing rightDir;
+      private final EnumFacing leftDir;
+      private int portalBlockCount = 0;
+      private BlockPos bottomLeft;
+      private int height;
+      private int width;
 
       public Size(World worldIn, BlockPos blockPos, EnumFacing.Axis axis) {
          this.world = worldIn;
          this.axis = axis;
          if (axis == EnumFacing.Axis.X) {
-            this.field_150863_d = EnumFacing.EAST;
-            this.field_150866_c = EnumFacing.WEST;
+            this.leftDir = EnumFacing.EAST;
+            this.rightDir = EnumFacing.WEST;
          } else {
-            this.field_150863_d = EnumFacing.NORTH;
-            this.field_150866_c = EnumFacing.SOUTH;
+            this.leftDir = EnumFacing.NORTH;
+            this.rightDir = EnumFacing.SOUTH;
          }
 
          BlockPos blockPos2 = blockPos;
 
-         while (blockPos.getY() > blockPos2.getY() - 21 && blockPos.getY() > 0 && this.func_150857_a(worldIn.getBlockState(blockPos.down()).getBlock())) {
+         while (blockPos.getY() > blockPos2.getY() - 21 && blockPos.getY() > 0 && this.isEmptyBlock(worldIn.getBlockState(blockPos.down()).getBlock())) {
             blockPos = blockPos.down();
          }
 
-         int i = this.func_180120_a(blockPos, this.field_150863_d) - 1;
+         int i = this.getDistanceUntilEdge(blockPos, this.leftDir) - 1;
          if (i >= 0) {
-            this.field_150861_f = blockPos.offset(this.field_150863_d, i);
-            this.field_150868_h = this.func_180120_a(this.field_150861_f, this.field_150866_c);
-            if (this.field_150868_h < 2 || this.field_150868_h > 21) {
-               this.field_150861_f = null;
-               this.field_150868_h = 0;
+            this.bottomLeft = blockPos.offset(this.leftDir, i);
+            this.width = this.getDistanceUntilEdge(this.bottomLeft, this.rightDir);
+            if (this.width < 2 || this.width > 21) {
+               this.bottomLeft = null;
+               this.width = 0;
             }
          }
 
-         if (this.field_150861_f != null) {
-            this.field_150862_g = this.func_150858_a();
+         if (this.bottomLeft != null) {
+            this.height = this.calculatePortalHeight();
          }
       }
 
-      public int func_180120_a(BlockPos blockPos, EnumFacing enumFacing) {
+      public int getDistanceUntilEdge(BlockPos blockPos, EnumFacing enumFacing) {
          int i;
          for (i = 0; i < 22; i++) {
             BlockPos blockPos2 = blockPos.offset(enumFacing, i);
-            if (!this.func_150857_a(this.world.getBlockState(blockPos2).getBlock()) || this.world.getBlockState(blockPos2.down()).getBlock() != Blocks.obsidian) {
+            if (!this.isEmptyBlock(this.world.getBlockState(blockPos2).getBlock()) || this.world.getBlockState(blockPos2.down()).getBlock() != Blocks.obsidian) {
                break;
             }
          }
@@ -318,35 +318,35 @@ public class BlockPortal extends BlockBreakable {
          return block == Blocks.obsidian ? i : 0;
       }
 
-      public int func_181100_a() {
-         return this.field_150862_g;
+      public int getHeight() {
+         return this.height;
       }
 
-      public int func_181101_b() {
-         return this.field_150868_h;
+      public int getWidth() {
+         return this.width;
       }
 
-      public int func_150858_a() {
+      public int calculatePortalHeight() {
          label56:
-         for (this.field_150862_g = 0; this.field_150862_g < 21; this.field_150862_g++) {
-            for (int i = 0; i < this.field_150868_h; i++) {
-               BlockPos blockPos = this.field_150861_f.offset(this.field_150866_c, i).up(this.field_150862_g);
+         for (this.height = 0; this.height < 21; this.height++) {
+            for (int i = 0; i < this.width; i++) {
+               BlockPos blockPos = this.bottomLeft.offset(this.rightDir, i).up(this.height);
                Block block = this.world.getBlockState(blockPos).getBlock();
-               if (!this.func_150857_a(block)) {
+               if (!this.isEmptyBlock(block)) {
                   break label56;
                }
 
                if (block == Blocks.portal) {
-                  this.field_150864_e++;
+                  this.portalBlockCount++;
                }
 
                if (i == 0) {
-                  block = this.world.getBlockState(blockPos.offset(this.field_150863_d)).getBlock();
+                  block = this.world.getBlockState(blockPos.offset(this.leftDir)).getBlock();
                   if (block != Blocks.obsidian) {
                      break label56;
                   }
-               } else if (i == this.field_150868_h - 1) {
-                  block = this.world.getBlockState(blockPos.offset(this.field_150866_c)).getBlock();
+               } else if (i == this.width - 1) {
+                  block = this.world.getBlockState(blockPos.offset(this.rightDir)).getBlock();
                   if (block != Blocks.obsidian) {
                      break label56;
                   }
@@ -354,36 +354,36 @@ public class BlockPortal extends BlockBreakable {
             }
          }
 
-         for (int j = 0; j < this.field_150868_h; j++) {
-            if (this.world.getBlockState(this.field_150861_f.offset(this.field_150866_c, j).up(this.field_150862_g)).getBlock() != Blocks.obsidian) {
-               this.field_150862_g = 0;
+         for (int j = 0; j < this.width; j++) {
+            if (this.world.getBlockState(this.bottomLeft.offset(this.rightDir, j).up(this.height)).getBlock() != Blocks.obsidian) {
+               this.height = 0;
                break;
             }
          }
 
-         if (this.field_150862_g <= 21 && this.field_150862_g >= 3) {
-            return this.field_150862_g;
+         if (this.height <= 21 && this.height >= 3) {
+            return this.height;
          }
 
-         this.field_150861_f = null;
-         this.field_150868_h = 0;
-         this.field_150862_g = 0;
+         this.bottomLeft = null;
+         this.width = 0;
+         this.height = 0;
          return 0;
       }
 
-      public boolean func_150857_a(Block block) {
+      public boolean isEmptyBlock(Block block) {
          return block.blockMaterial == Material.air || block == Blocks.fire || block == Blocks.portal;
       }
 
-      public boolean func_150860_b() {
-         return this.field_150861_f != null && this.field_150868_h >= 2 && this.field_150868_h <= 21 && this.field_150862_g >= 3 && this.field_150862_g <= 21;
+      public boolean isValid() {
+         return this.bottomLeft != null && this.width >= 2 && this.width <= 21 && this.height >= 3 && this.height <= 21;
       }
 
-      public void func_150859_c() {
-         for (int i = 0; i < this.field_150868_h; i++) {
-            BlockPos blockPos = this.field_150861_f.offset(this.field_150866_c, i);
+      public void placePortalBlocks() {
+         for (int i = 0; i < this.width; i++) {
+            BlockPos blockPos = this.bottomLeft.offset(this.rightDir, i);
 
-            for (int j = 0; j < this.field_150862_g; j++) {
+            for (int j = 0; j < this.height; j++) {
                this.world.setBlockState(blockPos.up(j), Blocks.portal.getDefaultState().withProperty(BlockPortal.AXIS, this.axis), 2);
             }
          }

@@ -100,13 +100,13 @@ public class MapItemRenderer {
          int i = 0;
 
          for (Vec4b vec4b : this.mapData.mapDecorations.values()) {
-            if (!noOverlayRendering || vec4b.func_176110_a() == 1) {
+            if (!noOverlayRendering || vec4b.getImage() == 1) {
                GlStateManager.pushMatrix();
-               GlStateManager.translate(b + vec4b.func_176112_b() / 2.0F + 64.0F, b2 + vec4b.func_176113_c() / 2.0F + 64.0F, -0.02F);
-               GlStateManager.rotate(vec4b.func_176111_d() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
+               GlStateManager.translate(b + vec4b.getX() / 2.0F + 64.0F, b2 + vec4b.getY() / 2.0F + 64.0F, -0.02F);
+               GlStateManager.rotate(vec4b.getRotation() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
                GlStateManager.scale(4.0F, 4.0F, 3.0F);
                GlStateManager.translate(-0.125F, 0.125F, 0.0F);
-               byte b3 = vec4b.func_176110_a();
+               byte b3 = vec4b.getImage();
                float g = (b3 % 4 + 0) / 4.0F;
                float h = (b3 / 4 + 0) / 4.0F;
                float f2 = (b3 % 4 + 1) / 4.0F;

@@ -12,7 +12,7 @@ public abstract class WorldGenAbstractTree extends WorldGenerator {
       super(notify);
    }
 
-   public boolean func_150523_a(Block block) {
+   public boolean canGrowInto(Block block) {
       Material material = block.getMaterial();
       return material == Material.air
          || material == Material.leaves
@@ -24,10 +24,10 @@ public abstract class WorldGenAbstractTree extends WorldGenerator {
          || block == Blocks.vine;
    }
 
-   public void func_180711_a(World worldIn, Random random2, BlockPos blockPos) {
+   public void generateSaplings(World worldIn, Random random2, BlockPos blockPos) {
    }
 
-   public void func_175921_a(World worldIn, BlockPos pos) {
+   public void setDirtAt(World worldIn, BlockPos pos) {
       if (worldIn.getBlockState(pos).getBlock() != Blocks.dirt) {
          this.setBlockAndNotifyAdequately(worldIn, pos, Blocks.dirt.getDefaultState());
       }

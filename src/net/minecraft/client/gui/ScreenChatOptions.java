@@ -5,7 +5,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
 
 public class ScreenChatOptions extends GuiScreen {
-   private static final GameSettings.Options[] field_146399_a = new GameSettings.Options[]{
+   private static final GameSettings.Options[] CHAT_OPTIONS = new GameSettings.Options[]{
       GameSettings.Options.CHAT_VISIBILITY,
       GameSettings.Options.CHAT_COLOR,
       GameSettings.Options.CHAT_LINKS,
@@ -19,7 +19,7 @@ public class ScreenChatOptions extends GuiScreen {
    };
    private final GuiScreen parentScreen;
    private final GameSettings game_settings;
-   private String field_146401_i;
+   private String chatTitle;
 
    public ScreenChatOptions(GuiScreen parentScreenIn, GameSettings gameSettingsIn) {
       this.parentScreen = parentScreenIn;
@@ -29,9 +29,9 @@ public class ScreenChatOptions extends GuiScreen {
    @Override
    public void initGui() {
       int i = 0;
-      this.field_146401_i = I18n.format("options.chat.title");
+      this.chatTitle = I18n.format("options.chat.title");
 
-      for (GameSettings.Options options2 : field_146399_a) {
+      for (GameSettings.Options options2 : CHAT_OPTIONS) {
          if (options2.getEnumFloat()) {
             this.buttonList.add(new GuiOptionSlider(options2.returnEnumOrdinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), options2));
          } else {
@@ -71,7 +71,7 @@ public class ScreenChatOptions extends GuiScreen {
    @Override
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       this.drawDefaultBackground();
-      this.drawCenteredString(this.fontRendererObj, this.field_146401_i, this.width / 2, 20, 16777215);
+      this.drawCenteredString(this.fontRendererObj, this.chatTitle, this.width / 2, 20, 16777215);
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 }

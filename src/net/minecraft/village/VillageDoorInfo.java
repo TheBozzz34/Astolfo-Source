@@ -38,7 +38,7 @@ public class VillageDoorInfo {
       return (int)this.insideBlock.distanceSq(pos);
    }
 
-   public boolean func_179850_c(BlockPos pos) {
+   public boolean isInsideSide(BlockPos pos) {
       int i = pos.getX() - this.doorBlockPos.getX();
       int j = pos.getZ() - this.doorBlockPos.getY();
       return i * this.insideDirection.getFrontOffsetX() + j * this.insideDirection.getFrontOffsetZ() >= 0;
@@ -76,7 +76,7 @@ public class VillageDoorInfo {
       return this.lastActivityTimestamp;
    }
 
-   public void func_179849_a(int timestamp) {
+   public void setLastActivityTimestamp(int timestamp) {
       this.lastActivityTimestamp = timestamp;
    }
 

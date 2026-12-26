@@ -9,13 +9,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.IntHashMap;
 
 public class GuiPageButtonList extends GuiListExtended {
-   private final List<GuiPageButtonList.GuiEntry> field_178074_u = Lists.newArrayList();
-   private final IntHashMap<Gui> field_178073_v = new IntHashMap<>();
-   private final List<GuiTextField> field_178072_w = Lists.newArrayList();
-   private final GuiPageButtonList.GuiListEntry[][] field_178078_x;
-   private int field_178077_y;
-   private GuiPageButtonList.GuiResponder field_178076_z;
-   private Gui field_178075_A;
+   private final List<GuiPageButtonList.GuiEntry> entries = Lists.newArrayList();
+   private final IntHashMap<Gui> componentMap = new IntHashMap<>();
+   private final List<GuiTextField> editBoxes = Lists.newArrayList();
+   private final GuiPageButtonList.GuiListEntry[][] pages;
+   private int page;
+   private GuiPageButtonList.GuiResponder responder;
+   private Gui focusedControl;
 
    public GuiPageButtonList(
       Minecraft mcIn,
@@ -28,107 +28,105 @@ public class GuiPageButtonList extends GuiListExtended {
       GuiPageButtonList.GuiListEntry[]... guiListEntrys
    ) {
       super(mcIn, widthIn, heightIn, topIn, bottomIn, slotHeightIn);
-      this.field_178076_z = guiResponder;
-      this.field_178078_x = guiListEntrys;
-      this.field_148163_i = false;
-      this.func_178069_s();
-      this.func_178055_t();
+      this.responder = guiResponder;
+      this.pages = guiListEntrys;
+      this.centerListVertically = false;
+      this.populateComponents();
+      this.populateEntries();
    }
 
-   private void func_178069_s() {
-      for (GuiPageButtonList.GuiListEntry[] guiListEntrys : this.field_178078_x) {
+   private void populateComponents() {
+      for (GuiPageButtonList.GuiListEntry[] guiListEntrys : this.pages) {
          for (int i = 0; i < guiListEntrys.length; i += 2) {
             GuiPageButtonList.GuiListEntry guiListEntry = guiListEntrys[i];
             GuiPageButtonList.GuiListEntry guiListEntry2 = i < guiListEntrys.length - 1 ? guiListEntrys[i + 1] : null;
-            Gui gui = this.func_178058_a(guiListEntry, 0, guiListEntry2 == null);
-            Gui gui2 = this.func_178058_a(guiListEntry2, 160, guiListEntry == null);
+            Gui gui = this.createEntry(guiListEntry, 0, guiListEntry2 == null);
+            Gui gui2 = this.createEntry(guiListEntry2, 160, guiListEntry == null);
             GuiPageButtonList.GuiEntry guiEntry = new GuiPageButtonList.GuiEntry(gui, gui2);
-            this.field_178074_u.add(guiEntry);
+            this.entries.add(guiEntry);
             if (guiListEntry != null && gui != null) {
-               this.field_178073_v.addKey(guiListEntry.func_178935_b(), gui);
+               this.componentMap.addKey(guiListEntry.getId(), gui);
                if (gui instanceof GuiTextField) {
-                  this.field_178072_w.add((GuiTextField)gui);
+                  this.editBoxes.add((GuiTextField)gui);
                }
             }
 
             if (guiListEntry2 != null && gui2 != null) {
-               this.field_178073_v.addKey(guiListEntry2.func_178935_b(), gui2);
+               this.componentMap.addKey(guiListEntry2.getId(), gui2);
                if (gui2 instanceof GuiTextField) {
-                  this.field_178072_w.add((GuiTextField)gui2);
+                  this.editBoxes.add((GuiTextField)gui2);
                }
             }
          }
       }
    }
 
-   private void func_178055_t() {
-      this.field_178074_u.clear();
+   private void populateEntries() {
+      this.entries.clear();
 
-      for (int i = 0; i < this.field_178078_x[this.field_178077_y].length; i += 2) {
-         GuiPageButtonList.GuiListEntry guiListEntry = this.field_178078_x[this.field_178077_y][i];
-         GuiPageButtonList.GuiListEntry guiListEntry2 = i < this.field_178078_x[this.field_178077_y].length - 1
-            ? this.field_178078_x[this.field_178077_y][i + 1]
-            : null;
-         Gui gui = this.field_178073_v.lookup(guiListEntry.func_178935_b());
-         Gui gui2 = guiListEntry2 != null ? this.field_178073_v.lookup(guiListEntry2.func_178935_b()) : null;
+      for (int i = 0; i < this.pages[this.page].length; i += 2) {
+         GuiPageButtonList.GuiListEntry guiListEntry = this.pages[this.page][i];
+         GuiPageButtonList.GuiListEntry guiListEntry2 = i < this.pages[this.page].length - 1 ? this.pages[this.page][i + 1] : null;
+         Gui gui = this.componentMap.lookup(guiListEntry.getId());
+         Gui gui2 = guiListEntry2 != null ? this.componentMap.lookup(guiListEntry2.getId()) : null;
          GuiPageButtonList.GuiEntry guiEntry = new GuiPageButtonList.GuiEntry(gui, gui2);
-         this.field_178074_u.add(guiEntry);
+         this.entries.add(guiEntry);
       }
    }
 
-   public void func_181156_c(int i) {
-      if (i != this.field_178077_y) {
-         int j = this.field_178077_y;
-         this.field_178077_y = i;
-         this.func_178055_t();
-         this.func_178060_e(j, i);
+   public void setPage(int i) {
+      if (i != this.page) {
+         int j = this.page;
+         this.page = i;
+         this.populateEntries();
+         this.markVisibility(j, i);
          this.amountScrolled = 0.0F;
       }
    }
 
-   public int func_178059_e() {
-      return this.field_178077_y;
+   public int getPage() {
+      return this.page;
    }
 
-   public int func_178057_f() {
-      return this.field_178078_x.length;
+   public int getPageCount() {
+      return this.pages.length;
    }
 
-   public Gui func_178056_g() {
-      return this.field_178075_A;
+   public Gui getFocusedControl() {
+      return this.focusedControl;
    }
 
-   public void func_178071_h() {
-      if (this.field_178077_y > 0) {
-         this.func_181156_c(this.field_178077_y - 1);
+   public void previousPage() {
+      if (this.page > 0) {
+         this.setPage(this.page - 1);
       }
    }
 
-   public void func_178064_i() {
-      if (this.field_178077_y < this.field_178078_x.length - 1) {
-         this.func_181156_c(this.field_178077_y + 1);
+   public void nextPage() {
+      if (this.page < this.pages.length - 1) {
+         this.setPage(this.page + 1);
       }
    }
 
-   public Gui func_178061_c(int i) {
-      return this.field_178073_v.lookup(i);
+   public Gui getComponent(int i) {
+      return this.componentMap.lookup(i);
    }
 
-   private void func_178060_e(int i, int j) {
-      for (GuiPageButtonList.GuiListEntry guiListEntry : this.field_178078_x[i]) {
+   private void markVisibility(int i, int j) {
+      for (GuiPageButtonList.GuiListEntry guiListEntry : this.pages[i]) {
          if (guiListEntry != null) {
-            this.func_178066_a(this.field_178073_v.lookup(guiListEntry.func_178935_b()), false);
+            this.setComponentVisibility(this.componentMap.lookup(guiListEntry.getId()), false);
          }
       }
 
-      for (GuiPageButtonList.GuiListEntry guiListEntry2 : this.field_178078_x[j]) {
+      for (GuiPageButtonList.GuiListEntry guiListEntry2 : this.pages[j]) {
          if (guiListEntry2 != null) {
-            this.func_178066_a(this.field_178073_v.lookup(guiListEntry2.func_178935_b()), true);
+            this.setComponentVisibility(this.componentMap.lookup(guiListEntry2.getId()), true);
          }
       }
    }
 
-   private void func_178066_a(Gui gui, boolean bl) {
+   private void setComponentVisibility(Gui gui, boolean bl) {
       if (gui instanceof GuiButton) {
          ((GuiButton)gui).visible = bl;
       } else if (gui instanceof GuiTextField) {
@@ -138,32 +136,32 @@ public class GuiPageButtonList extends GuiListExtended {
       }
    }
 
-   private Gui func_178058_a(GuiPageButtonList.GuiListEntry guiListEntry, int i, boolean bl) {
+   private Gui createEntry(GuiPageButtonList.GuiListEntry guiListEntry, int i, boolean bl) {
       return guiListEntry instanceof GuiPageButtonList.GuiSlideEntry
-         ? this.func_178067_a(this.width / 2 - 155 + i, 0, (GuiPageButtonList.GuiSlideEntry)guiListEntry)
+         ? this.createSlider(this.width / 2 - 155 + i, 0, (GuiPageButtonList.GuiSlideEntry)guiListEntry)
          : (
             guiListEntry instanceof GuiPageButtonList.GuiButtonEntry
-               ? this.func_178065_a(this.width / 2 - 155 + i, 0, (GuiPageButtonList.GuiButtonEntry)guiListEntry)
+               ? this.createButton(this.width / 2 - 155 + i, 0, (GuiPageButtonList.GuiButtonEntry)guiListEntry)
                : (
                   guiListEntry instanceof GuiPageButtonList.EditBoxEntry
-                     ? this.func_178068_a(this.width / 2 - 155 + i, 0, (GuiPageButtonList.EditBoxEntry)guiListEntry)
+                     ? this.createTextField(this.width / 2 - 155 + i, 0, (GuiPageButtonList.EditBoxEntry)guiListEntry)
                      : (
                         guiListEntry instanceof GuiPageButtonList.GuiLabelEntry
-                           ? this.func_178063_a(this.width / 2 - 155 + i, 0, (GuiPageButtonList.GuiLabelEntry)guiListEntry, bl)
+                           ? this.createLabel(this.width / 2 - 155 + i, 0, (GuiPageButtonList.GuiLabelEntry)guiListEntry, bl)
                            : null
                      )
                )
          );
    }
 
-   public void func_181155_a(boolean bl) {
-      for (GuiPageButtonList.GuiEntry guiEntry : this.field_178074_u) {
-         if (guiEntry.field_178029_b instanceof GuiButton) {
-            ((GuiButton)guiEntry.field_178029_b).enabled = bl;
+   public void setActive(boolean bl) {
+      for (GuiPageButtonList.GuiEntry guiEntry : this.entries) {
+         if (guiEntry.component1 instanceof GuiButton) {
+            ((GuiButton)guiEntry.component1).enabled = bl;
          }
 
-         if (guiEntry.field_178030_c instanceof GuiButton) {
-            ((GuiButton)guiEntry.field_178030_c).enabled = bl;
+         if (guiEntry.component2 instanceof GuiButton) {
+            ((GuiButton)guiEntry.component2).enabled = bl;
          }
       }
    }
@@ -174,84 +172,82 @@ public class GuiPageButtonList extends GuiListExtended {
       int i = this.getSlotIndexFromScreenCoords(mouseX, mouseY);
       if (i >= 0) {
          GuiPageButtonList.GuiEntry guiEntry = this.getListEntry(i);
-         if (this.field_178075_A != guiEntry.field_178028_d && this.field_178075_A != null && this.field_178075_A instanceof GuiTextField) {
-            ((GuiTextField)this.field_178075_A).setFocused(false);
+         if (this.focusedControl != guiEntry.focusedControl && this.focusedControl != null && this.focusedControl instanceof GuiTextField) {
+            ((GuiTextField)this.focusedControl).setFocused(false);
          }
 
-         this.field_178075_A = guiEntry.field_178028_d;
+         this.focusedControl = guiEntry.focusedControl;
       }
 
       return bl;
    }
 
-   private GuiSlider func_178067_a(int i, int j, GuiPageButtonList.GuiSlideEntry guiSlideEntry) {
+   private GuiSlider createSlider(int i, int j, GuiPageButtonList.GuiSlideEntry guiSlideEntry) {
       GuiSlider guiSlider = new GuiSlider(
-         this.field_178076_z,
-         guiSlideEntry.func_178935_b(),
+         this.responder,
+         guiSlideEntry.getId(),
          i,
          j,
-         guiSlideEntry.func_178936_c(),
-         guiSlideEntry.func_178943_e(),
-         guiSlideEntry.func_178944_f(),
-         guiSlideEntry.func_178942_g(),
-         guiSlideEntry.func_178945_a()
+         guiSlideEntry.getCaption(),
+         guiSlideEntry.getMinValue(),
+         guiSlideEntry.getMaxValue(),
+         guiSlideEntry.getInitalValue(),
+         guiSlideEntry.getFormatter()
       );
-      guiSlider.visible = guiSlideEntry.func_178934_d();
+      guiSlider.visible = guiSlideEntry.shouldStartVisible();
       return guiSlider;
    }
 
-   private GuiListButton func_178065_a(int i, int j, GuiPageButtonList.GuiButtonEntry guiButtonEntry) {
-      GuiListButton guiListButton = new GuiListButton(
-         this.field_178076_z, guiButtonEntry.func_178935_b(), i, j, guiButtonEntry.func_178936_c(), guiButtonEntry.func_178940_a()
-      );
-      guiListButton.visible = guiButtonEntry.func_178934_d();
+   private GuiListButton createButton(int i, int j, GuiPageButtonList.GuiButtonEntry guiButtonEntry) {
+      GuiListButton guiListButton = new GuiListButton(this.responder, guiButtonEntry.getId(), i, j, guiButtonEntry.getCaption(), guiButtonEntry.getInitialValue());
+      guiListButton.visible = guiButtonEntry.shouldStartVisible();
       return guiListButton;
    }
 
-   private GuiTextField func_178068_a(int i, int j, GuiPageButtonList.EditBoxEntry editBoxEntry) {
-      GuiTextField guiTextField = new GuiTextField(editBoxEntry.func_178935_b(), this.mc.fontRendererObj, i, j, 150, 20);
-      guiTextField.setText(editBoxEntry.func_178936_c());
-      guiTextField.func_175207_a(this.field_178076_z);
-      guiTextField.setVisible(editBoxEntry.func_178934_d());
-      guiTextField.setValidator(editBoxEntry.func_178950_a());
+   private GuiTextField createTextField(int i, int j, GuiPageButtonList.EditBoxEntry editBoxEntry) {
+      GuiTextField guiTextField = new GuiTextField(editBoxEntry.getId(), this.mc.fontRendererObj, i, j, 150, 20);
+      guiTextField.setText(editBoxEntry.getCaption());
+      guiTextField.setGuiResponder(this.responder);
+      guiTextField.setVisible(editBoxEntry.shouldStartVisible());
+      guiTextField.setValidator(editBoxEntry.getFilter());
       return guiTextField;
    }
 
-   private GuiLabel func_178063_a(int i, int j, GuiPageButtonList.GuiLabelEntry guiLabelEntry, boolean bl) {
+   private GuiLabel createLabel(int i, int j, GuiPageButtonList.GuiLabelEntry guiLabelEntry, boolean bl) {
       GuiLabel guiLabel;
       if (bl) {
-         guiLabel = new GuiLabel(this.mc.fontRendererObj, guiLabelEntry.func_178935_b(), i, j, this.width - i * 2, 20, -1);
+         guiLabel = new GuiLabel(this.mc.fontRendererObj, guiLabelEntry.getId(), i, j, this.width - i * 2, 20, -1);
       } else {
-         guiLabel = new GuiLabel(this.mc.fontRendererObj, guiLabelEntry.func_178935_b(), i, j, 150, 20, -1);
+         guiLabel = new GuiLabel(this.mc.fontRendererObj, guiLabelEntry.getId(), i, j, 150, 20, -1);
       }
 
-      guiLabel.visible = guiLabelEntry.func_178934_d();
-      guiLabel.func_175202_a(guiLabelEntry.func_178936_c());
+      guiLabel.visible = guiLabelEntry.shouldStartVisible();
+      guiLabel.addLine(guiLabelEntry.getCaption());
       guiLabel.setCentered();
       return guiLabel;
    }
 
-   public void func_178062_a(char c, int i) {
-      if (this.field_178075_A instanceof GuiTextField) {
-         GuiTextField guiTextField = (GuiTextField)this.field_178075_A;
+   public void onKeyPressed(char c, int i) {
+      if (this.focusedControl instanceof GuiTextField) {
+         GuiTextField guiTextField = (GuiTextField)this.focusedControl;
          if (!GuiScreen.isKeyComboCtrlV(i)) {
             if (i == 15) {
                guiTextField.setFocused(false);
-               int j = this.field_178072_w.indexOf(this.field_178075_A);
+               int j = this.editBoxes.indexOf(this.focusedControl);
                if (GuiScreen.isShiftKeyDown()) {
                   if (j == 0) {
-                     j = this.field_178072_w.size() - 1;
+                     j = this.editBoxes.size() - 1;
                   } else {
                      j--;
                   }
-               } else if (j == this.field_178072_w.size() - 1) {
+               } else if (j == this.editBoxes.size() - 1) {
                   j = 0;
                } else {
                   j++;
                }
 
-               this.field_178075_A = this.field_178072_w.get(j);
-               guiTextField = (GuiTextField)this.field_178075_A;
+               this.focusedControl = this.editBoxes.get(j);
+               guiTextField = (GuiTextField)this.focusedControl;
                guiTextField.setFocused(true);
                int k = guiTextField.yPosition + this.slotHeight;
                int l = guiTextField.yPosition;
@@ -266,12 +262,12 @@ public class GuiPageButtonList extends GuiListExtended {
          } else {
             String string = GuiScreen.getClipboardString();
             String[] strings = string.split(";");
-            int m = this.field_178072_w.indexOf(this.field_178075_A);
+            int m = this.editBoxes.indexOf(this.focusedControl);
             int n = m;
 
             for (String string2 : strings) {
-               this.field_178072_w.get(n).setText(string2);
-               if (n == this.field_178072_w.size() - 1) {
+               this.editBoxes.get(n).setText(string2);
+               if (n == this.editBoxes.size() - 1) {
                   n = 0;
                } else {
                   n++;
@@ -286,12 +282,12 @@ public class GuiPageButtonList extends GuiListExtended {
    }
 
    public GuiPageButtonList.GuiEntry getListEntry(int index) {
-      return this.field_178074_u.get(index);
+      return this.entries.get(index);
    }
 
    @Override
    public int getSize() {
-      return this.field_178074_u.size();
+      return this.entries.size();
    }
 
    @Override
@@ -305,147 +301,147 @@ public class GuiPageButtonList extends GuiListExtended {
    }
 
    public static class EditBoxEntry extends GuiPageButtonList.GuiListEntry {
-      private final Predicate<String> field_178951_a;
+      private final Predicate<String> filter;
 
       public EditBoxEntry(int i, String string, boolean bl, Predicate<String> predicate) {
          super(i, string, bl);
-         this.field_178951_a = Objects.firstNonNull(predicate, Predicates.alwaysTrue());
+         this.filter = Objects.firstNonNull(predicate, Predicates.alwaysTrue());
       }
 
-      public Predicate<String> func_178950_a() {
-         return this.field_178951_a;
+      public Predicate<String> getFilter() {
+         return this.filter;
       }
    }
 
    public static class GuiButtonEntry extends GuiPageButtonList.GuiListEntry {
-      private final boolean field_178941_a;
+      private final boolean initialValue;
 
       public GuiButtonEntry(int i, String string, boolean bl, boolean bl2) {
          super(i, string, bl);
-         this.field_178941_a = bl2;
+         this.initialValue = bl2;
       }
 
-      public boolean func_178940_a() {
-         return this.field_178941_a;
+      public boolean getInitialValue() {
+         return this.initialValue;
       }
    }
 
    public static class GuiEntry implements GuiListExtended.IGuiListEntry {
-      private final Minecraft field_178031_a = Minecraft.getMinecraft();
-      private final Gui field_178029_b;
-      private final Gui field_178030_c;
-      private Gui field_178028_d;
+      private final Minecraft client = Minecraft.getMinecraft();
+      private final Gui component1;
+      private final Gui component2;
+      private Gui focusedControl;
 
       public GuiEntry(Gui gui, Gui gui2) {
-         this.field_178029_b = gui;
-         this.field_178030_c = gui2;
+         this.component1 = gui;
+         this.component2 = gui2;
       }
 
-      public Gui func_178022_a() {
-         return this.field_178029_b;
+      public Gui getComponent1() {
+         return this.component1;
       }
 
-      public Gui func_178021_b() {
-         return this.field_178030_c;
+      public Gui getComponent2() {
+         return this.component2;
       }
 
       @Override
       public void drawEntry(int slotIndex, int x, int y, int listWidth, int slotHeightIn, int mouseXIn, int mouseYIn, boolean isSelected) {
-         this.func_178017_a(this.field_178029_b, y, mouseXIn, mouseYIn, false);
-         this.func_178017_a(this.field_178030_c, y, mouseXIn, mouseYIn, false);
+         this.renderComponent(this.component1, y, mouseXIn, mouseYIn, false);
+         this.renderComponent(this.component2, y, mouseXIn, mouseYIn, false);
       }
 
-      private void func_178017_a(Gui gui, int i, int j, int k, boolean bl) {
+      private void renderComponent(Gui gui, int i, int j, int k, boolean bl) {
          if (gui != null) {
             if (gui instanceof GuiButton) {
-               this.func_178024_a((GuiButton)gui, i, j, k, bl);
+               this.renderButton((GuiButton)gui, i, j, k, bl);
             } else if (gui instanceof GuiTextField) {
-               this.func_178027_a((GuiTextField)gui, i, bl);
+               this.renderTextField((GuiTextField)gui, i, bl);
             } else if (gui instanceof GuiLabel) {
-               this.func_178025_a((GuiLabel)gui, i, j, k, bl);
+               this.renderLabel((GuiLabel)gui, i, j, k, bl);
             }
          }
       }
 
-      private void func_178024_a(GuiButton guiButton, int i, int j, int k, boolean bl) {
+      private void renderButton(GuiButton guiButton, int i, int j, int k, boolean bl) {
          guiButton.yPosition = i;
          if (!bl) {
-            guiButton.drawButton(this.field_178031_a, j, k);
+            guiButton.drawButton(this.client, j, k);
          }
       }
 
-      private void func_178027_a(GuiTextField guiTextField, int i, boolean bl) {
+      private void renderTextField(GuiTextField guiTextField, int i, boolean bl) {
          guiTextField.yPosition = i;
          if (!bl) {
             guiTextField.drawTextBox();
          }
       }
 
-      private void func_178025_a(GuiLabel guiLabel, int i, int j, int k, boolean bl) {
-         guiLabel.field_146174_h = i;
+      private void renderLabel(GuiLabel guiLabel, int i, int j, int k, boolean bl) {
+         guiLabel.y = i;
          if (!bl) {
-            guiLabel.drawLabel(this.field_178031_a, j, k);
+            guiLabel.drawLabel(this.client, j, k);
          }
       }
 
       @Override
       public void setSelected(int i, int j, int k) {
-         this.func_178017_a(this.field_178029_b, k, 0, 0, true);
-         this.func_178017_a(this.field_178030_c, k, 0, 0, true);
+         this.renderComponent(this.component1, k, 0, 0, true);
+         this.renderComponent(this.component2, k, 0, 0, true);
       }
 
       @Override
       public boolean mousePressed(int slotIndex, int i, int j, int k, int l, int m) {
-         boolean bl = this.func_178026_a(this.field_178029_b, i, j, k);
-         boolean bl2 = this.func_178026_a(this.field_178030_c, i, j, k);
+         boolean bl = this.clickComponent(this.component1, i, j, k);
+         boolean bl2 = this.clickComponent(this.component2, i, j, k);
          return bl || bl2;
       }
 
-      private boolean func_178026_a(Gui gui, int i, int j, int k) {
+      private boolean clickComponent(Gui gui, int i, int j, int k) {
          if (gui == null) {
             return false;
          }
 
          if (gui instanceof GuiButton) {
-            return this.func_178023_a((GuiButton)gui, i, j, k);
+            return this.clickButton((GuiButton)gui, i, j, k);
          }
 
          if (gui instanceof GuiTextField) {
-            this.func_178018_a((GuiTextField)gui, i, j, k);
+            this.clickTextField((GuiTextField)gui, i, j, k);
          }
 
          return false;
       }
 
-      private boolean func_178023_a(GuiButton guiButton, int i, int j, int k) {
-         boolean bl = guiButton.mousePressed(this.field_178031_a, i, j);
+      private boolean clickButton(GuiButton guiButton, int i, int j, int k) {
+         boolean bl = guiButton.mousePressed(this.client, i, j);
          if (bl) {
-            this.field_178028_d = guiButton;
+            this.focusedControl = guiButton;
          }
 
          return bl;
       }
 
-      private void func_178018_a(GuiTextField guiTextField, int i, int j, int k) {
+      private void clickTextField(GuiTextField guiTextField, int i, int j, int k) {
          guiTextField.mouseClicked(i, j, k);
          if (guiTextField.isFocused()) {
-            this.field_178028_d = guiTextField;
+            this.focusedControl = guiTextField;
          }
       }
 
       @Override
       public void mouseReleased(int slotIndex, int x, int y, int mouseEvent, int relativeX, int relativeY) {
-         this.func_178016_b(this.field_178029_b, x, y, mouseEvent);
-         this.func_178016_b(this.field_178030_c, x, y, mouseEvent);
+         this.releaseComponent(this.component1, x, y, mouseEvent);
+         this.releaseComponent(this.component2, x, y, mouseEvent);
       }
 
-      private void func_178016_b(Gui gui, int i, int j, int k) {
+      private void releaseComponent(Gui gui, int i, int j, int k) {
          if (gui != null && gui instanceof GuiButton) {
-            this.func_178019_b((GuiButton)gui, i, j, k);
+            this.releaseButton((GuiButton)gui, i, j, k);
          }
       }
 
-      private void func_178019_b(GuiButton guiButton, int i, int j, int k) {
+      private void releaseButton(GuiButton guiButton, int i, int j, int k) {
          guiButton.mouseReleased(i, j);
       }
    }
@@ -457,65 +453,65 @@ public class GuiPageButtonList extends GuiListExtended {
    }
 
    public static class GuiListEntry {
-      private final int field_178939_a;
-      private final String field_178937_b;
-      private final boolean field_178938_c;
+      private final int id;
+      private final String caption;
+      private final boolean startVisible;
 
       public GuiListEntry(int i, String string, boolean bl) {
-         this.field_178939_a = i;
-         this.field_178937_b = string;
-         this.field_178938_c = bl;
+         this.id = i;
+         this.caption = string;
+         this.startVisible = bl;
       }
 
-      public int func_178935_b() {
-         return this.field_178939_a;
+      public int getId() {
+         return this.id;
       }
 
-      public String func_178936_c() {
-         return this.field_178937_b;
+      public String getCaption() {
+         return this.caption;
       }
 
-      public boolean func_178934_d() {
-         return this.field_178938_c;
+      public boolean shouldStartVisible() {
+         return this.startVisible;
       }
    }
 
    public interface GuiResponder {
-      void func_175321_a(int i, boolean bl);
+      void setEntryValue(int i, boolean bl);
 
       void onTick(int id, float value);
 
-      void func_175319_a(int i, String string);
+      void setEntryValue(int i, String string);
    }
 
    public static class GuiSlideEntry extends GuiPageButtonList.GuiListEntry {
-      private final GuiSlider.FormatHelper field_178949_a;
-      private final float field_178947_b;
-      private final float field_178948_c;
-      private final float field_178946_d;
+      private final GuiSlider.FormatHelper formatter;
+      private final float minValue;
+      private final float maxValue;
+      private final float initialValue;
 
       public GuiSlideEntry(int i, String string, boolean bl, GuiSlider.FormatHelper formatHelper, float f, float g, float h) {
          super(i, string, bl);
-         this.field_178949_a = formatHelper;
-         this.field_178947_b = f;
-         this.field_178948_c = g;
-         this.field_178946_d = h;
+         this.formatter = formatHelper;
+         this.minValue = f;
+         this.maxValue = g;
+         this.initialValue = h;
       }
 
-      public GuiSlider.FormatHelper func_178945_a() {
-         return this.field_178949_a;
+      public GuiSlider.FormatHelper getFormatter() {
+         return this.formatter;
       }
 
-      public float func_178943_e() {
-         return this.field_178947_b;
+      public float getMinValue() {
+         return this.minValue;
       }
 
-      public float func_178944_f() {
-         return this.field_178948_c;
+      public float getMaxValue() {
+         return this.maxValue;
       }
 
-      public float func_178942_g() {
-         return this.field_178946_d;
+      public float getInitalValue() {
+         return this.initialValue;
       }
    }
 }

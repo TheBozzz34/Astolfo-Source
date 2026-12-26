@@ -29,7 +29,7 @@ public class BlockRailPowered extends BlockRailBase {
       this.setDefaultState(this.blockState.getBaseState().withProperty(SHAPE, BlockRailBase.EnumRailDirection.NORTH_SOUTH).withProperty(POWERED, false));
    }
 
-   public boolean func_176566_a(World worldIn, BlockPos pos, IBlockState state, boolean bl, int i) {
+   public boolean findPoweredRailSignal(World worldIn, BlockPos pos, IBlockState state, boolean bl, int i) {
       if (i >= 8) {
          return false;
       }
@@ -99,12 +99,12 @@ public class BlockRailPowered extends BlockRailBase {
             enumRailDirection = BlockRailBase.EnumRailDirection.NORTH_SOUTH;
       }
 
-      return this.func_176567_a(worldIn, new BlockPos(j, k, l), bl, i, enumRailDirection)
+      return this.isSameRailWithPower(worldIn, new BlockPos(j, k, l), bl, i, enumRailDirection)
          ? true
-         : bl2 && this.func_176567_a(worldIn, new BlockPos(j, k - 1, l), bl, i, enumRailDirection);
+         : bl2 && this.isSameRailWithPower(worldIn, new BlockPos(j, k - 1, l), bl, i, enumRailDirection);
    }
 
-   public boolean func_176567_a(World worldIn, BlockPos blockPos, boolean bl, int distance, BlockRailBase.EnumRailDirection enumRailDirection) {
+   public boolean isSameRailWithPower(World worldIn, BlockPos blockPos, boolean bl, int distance, BlockRailBase.EnumRailDirection enumRailDirection) {
       IBlockState iBlockState = worldIn.getBlockState(blockPos);
       if (iBlockState.getBlock() != this) {
          return false;
@@ -120,7 +120,11 @@ public class BlockRailPowered extends BlockRailBase {
                   || enumRailDirection2 != BlockRailBase.EnumRailDirection.EAST_WEST
                      && enumRailDirection2 != BlockRailBase.EnumRailDirection.ASCENDING_EAST
                      && enumRailDirection2 != BlockRailBase.EnumRailDirection.ASCENDING_WEST
-               ? (iBlockState.getValue(POWERED) ? (worldIn.isBlockPowered(blockPos) ? true : this.func_176566_a(worldIn, blockPos, iBlockState, bl, distance + 1)) : false)
+               ? (
+                  iBlockState.getValue(POWERED)
+                     ? (worldIn.isBlockPowered(blockPos) ? true : this.findPoweredRailSignal(worldIn, blockPos, iBlockState, bl, distance + 1))
+                     : false
+               )
                : false
          )
          : false;
@@ -129,7 +133,9 @@ public class BlockRailPowered extends BlockRailBase {
    @Override
    public void onNeighborChangedInternal(World worldIn, BlockPos pos, IBlockState state, Block neighborBlock) {
       boolean bl = state.getValue(POWERED);
-      boolean bl2 = worldIn.isBlockPowered(pos) || this.func_176566_a(worldIn, pos, state, true, 0) || this.func_176566_a(worldIn, pos, state, false, 0);
+      boolean bl2 = worldIn.isBlockPowered(pos)
+         || this.findPoweredRailSignal(worldIn, pos, state, true, 0)
+         || this.findPoweredRailSignal(worldIn, pos, state, false, 0);
       if (bl2 != bl) {
          worldIn.setBlockState(pos, state.withProperty(POWERED, bl2), 3);
          worldIn.notifyNeighborsOfStateChange(pos.down(), this);

@@ -22,7 +22,7 @@ public class EntityBlockDustFX extends EntityDiggingFX {
          IBlockState iBlockState = Block.getStateById(ints[0]);
          return iBlockState.getBlock().getRenderType() == -1
             ? null
-            : new EntityBlockDustFX(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn, iBlockState).func_174845_l();
+            : new EntityBlockDustFX(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn, iBlockState).init();
       }
    }
 }

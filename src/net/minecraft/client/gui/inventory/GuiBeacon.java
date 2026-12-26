@@ -66,7 +66,7 @@ public class GuiBeacon extends GuiContainer {
                if (l >= i) {
                   powerButton.enabled = false;
                } else if (i3 == j) {
-                  powerButton.func_146140_b(true);
+                  powerButton.setSelected(true);
                }
             }
          }
@@ -84,7 +84,7 @@ public class GuiBeacon extends GuiContainer {
             if (b >= i) {
                powerButton2.enabled = false;
             } else if (i7 == k) {
-               powerButton2.func_146140_b(true);
+               powerButton2.setSelected(true);
             }
          }
 
@@ -96,7 +96,7 @@ public class GuiBeacon extends GuiContainer {
             if (b >= i) {
                powerButton3.enabled = false;
             } else if (j == k) {
-               powerButton3.func_146140_b(true);
+               powerButton3.setSelected(true);
             }
          }
       }
@@ -116,7 +116,7 @@ public class GuiBeacon extends GuiContainer {
          this.mc.getNetHandler().addToSendQueue(new C17PacketCustomPayload(string, packetBuffer));
          this.mc.displayGuiScreen((GuiScreen)null);
       } else if (button instanceof GuiBeacon.PowerButton) {
-         if (((GuiBeacon.PowerButton)button).func_146141_c()) {
+         if (((GuiBeacon.PowerButton)button).isSelected()) {
             return;
          }
 
@@ -167,16 +167,16 @@ public class GuiBeacon extends GuiContainer {
    }
 
    public static class Button extends GuiButton {
-      private final ResourceLocation field_146145_o;
-      private final int field_146144_p;
-      private final int field_146143_q;
-      private boolean field_146142_r;
+      private final ResourceLocation iconTexture;
+      private final int iconX;
+      private final int iconY;
+      private boolean selected;
 
       public Button(int i, int j, int k, ResourceLocation resourceLocation, int l, int m) {
          super(i, j, k, 22, 22, "");
-         this.field_146145_o = resourceLocation;
-         this.field_146144_p = l;
-         this.field_146143_q = m;
+         this.iconTexture = resourceLocation;
+         this.iconX = l;
+         this.iconY = m;
       }
 
       @Override
@@ -192,27 +192,27 @@ public class GuiBeacon extends GuiContainer {
             int i = 0;
             if (!this.enabled) {
                i += this.width * 2;
-            } else if (this.field_146142_r) {
+            } else if (this.selected) {
                i += this.width * 1;
             } else if (this.hovered) {
                i += this.width * 3;
             }
 
             this.drawTexturedModalRect(this.xPosition, this.yPosition, i, s, this.width, this.height);
-            if (!GuiBeacon.beaconGuiTextures.equals(this.field_146145_o)) {
-               mcIn.getTextureManager().bindTexture(this.field_146145_o);
+            if (!GuiBeacon.beaconGuiTextures.equals(this.iconTexture)) {
+               mcIn.getTextureManager().bindTexture(this.iconTexture);
             }
 
-            this.drawTexturedModalRect(this.xPosition + 2, this.yPosition + 2, this.field_146144_p, this.field_146143_q, 18, 18);
+            this.drawTexturedModalRect(this.xPosition + 2, this.yPosition + 2, this.iconX, this.iconY, 18, 18);
          }
       }
 
-      public boolean func_146141_c() {
-         return this.field_146142_r;
+      public boolean isSelected() {
+         return this.selected;
       }
 
-      public void func_146140_b(boolean bl) {
-         this.field_146142_r = bl;
+      public void setSelected(boolean bl) {
+         this.selected = bl;
       }
    }
 
@@ -240,7 +240,7 @@ public class GuiBeacon extends GuiContainer {
 
    public class PowerButton extends GuiBeacon.Button {
       private final int field_146149_p;
-      private final int field_146148_q;
+      private final int tier;
 
       public PowerButton(int i, int j, int k, int l, int m) {
          super(
@@ -252,13 +252,13 @@ public class GuiBeacon extends GuiContainer {
             198 + Potion.potionTypes[l].getStatusIconIndex() / 8 * 18
          );
          this.field_146149_p = l;
-         this.field_146148_q = m;
+         this.tier = m;
       }
 
       @Override
       public void drawButtonForegroundLayer(int mouseX, int mouseY) {
          String string = I18n.format(Potion.potionTypes[this.field_146149_p].getName());
-         if (this.field_146148_q >= 3 && this.field_146149_p != Potion.regeneration.id) {
+         if (this.tier >= 3 && this.field_146149_p != Potion.regeneration.id) {
             string = string + " II";
          }
 

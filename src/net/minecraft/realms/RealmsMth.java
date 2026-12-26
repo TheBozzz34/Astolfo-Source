@@ -70,7 +70,7 @@ public class RealmsMth {
    }
 
    public static int absFloor(double d) {
-      return MathHelper.func_154353_e(d);
+      return MathHelper.absFloor(d);
    }
 
    public static int smallestEncompassingPowerOfTwo(int i) {

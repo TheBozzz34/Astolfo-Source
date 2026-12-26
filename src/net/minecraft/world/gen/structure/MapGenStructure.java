@@ -71,9 +71,9 @@ public abstract class MapGenStructure extends MapGenBase {
 
       for (Object object : this.structureMap.values()) {
          StructureStart structureStart = (StructureStart)object;
-         if (structureStart.isSizeableStructure() && structureStart.func_175788_a(chunkCoord) && structureStart.getBoundingBox().intersectsWith(i, j, i + 15, j + 15)) {
+         if (structureStart.isSizeableStructure() && structureStart.isValidForPostProcess(chunkCoord) && structureStart.getBoundingBox().intersectsWith(i, j, i + 15, j + 15)) {
             structureStart.generateStructure(worldIn, randomIn, new StructureBoundingBox(i, j, i + 15, j + 15));
-            structureStart.func_175787_b(chunkCoord);
+            structureStart.notifyPostProcessAt(chunkCoord);
             bl = true;
             this.setStructureStart(structureStart.getChunkPosX(), structureStart.getChunkPosZ(), structureStart);
          }
@@ -82,12 +82,12 @@ public abstract class MapGenStructure extends MapGenBase {
       return bl;
    }
 
-   public boolean func_175795_b(BlockPos pos) {
+   public boolean isInsideStructure(BlockPos pos) {
       this.initializeStructureData(this.worldObj);
-      return this.func_175797_c(pos) != null;
+      return this.getStructureAt(pos) != null;
    }
 
-   public StructureStart func_175797_c(BlockPos pos) {
+   public StructureStart getStructureAt(BlockPos pos) {
       for (Object object : this.structureMap.values()) {
          StructureStart structureStart = (StructureStart)object;
          if (structureStart.isSizeableStructure() && structureStart.getBoundingBox().isVecInside(pos)) {

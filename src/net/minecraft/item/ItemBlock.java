@@ -78,7 +78,7 @@ public class ItemBlock extends Item {
       if (itemStack.hasTagCompound() && itemStack.getTagCompound().hasKey("BlockEntityTag", 10)) {
          TileEntity tileEntity = worldIn.getTileEntity(stack);
          if (tileEntity != null) {
-            if (!worldIn.isRemote && tileEntity.func_183000_F() && !minecraftServer.getConfigurationManager().canSendCommands(pos.getGameProfile())) {
+            if (!worldIn.isRemote && tileEntity.onlyOpsCanSetNbt() && !minecraftServer.getConfigurationManager().canSendCommands(pos.getGameProfile())) {
                return false;
             }
 

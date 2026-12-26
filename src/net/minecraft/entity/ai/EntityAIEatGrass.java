@@ -12,7 +12,7 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 
 public class EntityAIEatGrass extends EntityAIBase {
-   private static final Predicate<IBlockState> field_179505_b = BlockStateHelper.forBlock(Blocks.tallgrass)
+   private static final Predicate<IBlockState> IS_TALL_GRASS = BlockStateHelper.forBlock(Blocks.tallgrass)
       .where(BlockTallGrass.TYPE, Predicates.equalTo(BlockTallGrass.EnumType.GRASS));
    private EntityLiving grassEaterEntity;
    private World entityWorld;
@@ -31,7 +31,7 @@ public class EntityAIEatGrass extends EntityAIBase {
       }
 
       BlockPos blockPos = new BlockPos(this.grassEaterEntity.posX, this.grassEaterEntity.posY, this.grassEaterEntity.posZ);
-      return field_179505_b.apply(this.entityWorld.getBlockState(blockPos)) ? true : this.entityWorld.getBlockState(blockPos.down()).getBlock() == Blocks.grass;
+      return IS_TALL_GRASS.apply(this.entityWorld.getBlockState(blockPos)) ? true : this.entityWorld.getBlockState(blockPos.down()).getBlock() == Blocks.grass;
    }
 
    @Override
@@ -60,7 +60,7 @@ public class EntityAIEatGrass extends EntityAIBase {
       this.eatingGrassTimer = Math.max(0, this.eatingGrassTimer - 1);
       if (this.eatingGrassTimer == 4) {
          BlockPos blockPos = new BlockPos(this.grassEaterEntity.posX, this.grassEaterEntity.posY, this.grassEaterEntity.posZ);
-         if (field_179505_b.apply(this.entityWorld.getBlockState(blockPos))) {
+         if (IS_TALL_GRASS.apply(this.entityWorld.getBlockState(blockPos))) {
             if (this.entityWorld.getGameRules().getBoolean("mobGriefing")) {
                this.entityWorld.destroyBlock(blockPos, false);
             }

@@ -18,29 +18,29 @@ public class BlockFaceUV {
       this.rotation = rotationIn;
    }
 
-   public float func_178348_a(int i) {
+   public float getVertexU(int i) {
       if (this.uvs == null) {
          throw new NullPointerException("uvs");
       }
 
-      int j = this.func_178347_d(i);
+      int j = this.getVertexRotated(i);
       return j != 0 && j != 1 ? this.uvs[2] : this.uvs[0];
    }
 
-   public float func_178346_b(int i) {
+   public float getVertexV(int i) {
       if (this.uvs == null) {
          throw new NullPointerException("uvs");
       }
 
-      int j = this.func_178347_d(i);
+      int j = this.getVertexRotated(i);
       return j != 0 && j != 3 ? this.uvs[3] : this.uvs[1];
    }
 
-   private int func_178347_d(int i) {
+   private int getVertexRotated(int i) {
       return (i + this.rotation / 90) % 4;
    }
 
-   public int func_178345_c(int i) {
+   public int getVertexRotatedRev(int i) {
       return (i + (4 - this.rotation / 90)) % 4;
    }
 

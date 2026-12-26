@@ -141,7 +141,7 @@ public abstract class ServerConfigurationManager {
       netHandlerPlayServer.sendPacket(new S05PacketSpawnPosition(blockPos));
       netHandlerPlayServer.sendPacket(new S39PacketPlayerAbilities(playerIn.capabilities));
       netHandlerPlayServer.sendPacket(new S09PacketHeldItemChange(playerIn.inventory.currentItem));
-      playerIn.getStatFile().func_150877_d();
+      playerIn.getStatFile().markAllDirty();
       playerIn.getStatFile().sendAchievements(playerIn);
       this.sendScoreboard((ServerScoreboard)worldServer.getScoreboard(), playerIn);
       this.mcServer.refreshStatusNextTick();
@@ -187,7 +187,7 @@ public abstract class ServerConfigurationManager {
       for (int i = 0; i < 19; i++) {
          ScoreObjective scoreObjective = scoreboardIn.getObjectiveInDisplaySlot(i);
          if (scoreObjective != null && !hashSet.contains(scoreObjective)) {
-            for (Packet packet : scoreboardIn.func_96550_d(scoreObjective)) {
+            for (Packet packet : scoreboardIn.getCreatePackets(scoreObjective)) {
                playerIn.playerNetServerHandler.sendPacket(packet);
             }
 
@@ -559,7 +559,7 @@ public abstract class ServerConfigurationManager {
       }
    }
 
-   public String func_181058_b(boolean bl) {
+   public String getFormattedListOfPlayers(boolean bl) {
       String string = "";
       ArrayList arrayList = Lists.newArrayList(this.playerEntityList);
 

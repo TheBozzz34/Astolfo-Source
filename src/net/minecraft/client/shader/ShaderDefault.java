@@ -24,7 +24,7 @@ public class ShaderDefault extends ShaderUniform {
    }
 
    @Override
-   public void func_148092_b(float f, float g, float h, float f2) {
+   public void setSafe(float f, float g, float h, float f2) {
    }
 
    @Override

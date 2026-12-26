@@ -51,7 +51,7 @@ public class WorldChunkManager {
    }
 
    public BiomeGenBase getBiomeGenerator(BlockPos pos, BiomeGenBase biomeGenBaseIn) {
-      return this.biomeCache.func_180284_a(pos.getX(), pos.getZ(), biomeGenBaseIn);
+      return this.biomeCache.getBiome(pos.getX(), pos.getZ(), biomeGenBaseIn);
    }
 
    public float[] getRainfall(float[] listToReuse, int x, int z, int width, int length) {
@@ -64,7 +64,7 @@ public class WorldChunkManager {
 
       for (int i = 0; i < width * length; i++) {
          try {
-            float f = BiomeGenBase.getBiomeFromBiomeList(ints[i], BiomeGenBase.field_180279_ad).getIntRainfall() / 65536.0F;
+            float f = BiomeGenBase.getBiomeFromBiomeList(ints[i], BiomeGenBase.DEFAULT).getIntRainfall() / 65536.0F;
             if (f > 1.0F) {
                f = 1.0F;
             }
@@ -100,7 +100,7 @@ public class WorldChunkManager {
 
       try {
          for (int i = 0; i < width * height; i++) {
-            biomes[i] = BiomeGenBase.getBiomeFromBiomeList(ints[i], BiomeGenBase.field_180279_ad);
+            biomes[i] = BiomeGenBase.getBiomeFromBiomeList(ints[i], BiomeGenBase.DEFAULT);
          }
 
          return biomes;
@@ -135,7 +135,7 @@ public class WorldChunkManager {
       int[] ints = this.biomeIndexLayer.getInts(x, z, width, length);
 
       for (int i = 0; i < width * length; i++) {
-         listToReuse[i] = BiomeGenBase.getBiomeFromBiomeList(ints[i], BiomeGenBase.field_180279_ad);
+         listToReuse[i] = BiomeGenBase.getBiomeFromBiomeList(ints[i], BiomeGenBase.DEFAULT);
       }
 
       return listToReuse;

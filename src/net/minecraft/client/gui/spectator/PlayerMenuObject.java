@@ -21,7 +21,7 @@ public class PlayerMenuObject implements ISpectatorMenuObject {
    }
 
    @Override
-   public void func_178661_a(SpectatorMenu menu) {
+   public void selectItem(SpectatorMenu menu) {
       Minecraft.getMinecraft().getNetHandler().addToSendQueue(new C18PacketSpectate(this.profile.getId()));
    }
 
@@ -31,7 +31,7 @@ public class PlayerMenuObject implements ISpectatorMenuObject {
    }
 
    @Override
-   public void func_178663_a(float f, int alpha) {
+   public void renderIcon(float f, int alpha) {
       Minecraft.getMinecraft().getTextureManager().bindTexture(this.resourceLocation);
       GlStateManager.color(1.0F, 1.0F, 1.0F, alpha / 255.0F);
       Gui.drawScaledCustomSizeModalRect(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
@@ -39,7 +39,7 @@ public class PlayerMenuObject implements ISpectatorMenuObject {
    }
 
    @Override
-   public boolean func_178662_A_() {
+   public boolean isEnabled() {
       return true;
    }
 }

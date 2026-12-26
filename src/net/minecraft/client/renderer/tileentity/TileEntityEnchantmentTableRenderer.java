@@ -9,7 +9,7 @@ import net.minecraft.util.ResourceLocation;
 
 public class TileEntityEnchantmentTableRenderer extends TileEntitySpecialRenderer<TileEntityEnchantmentTable> {
    private static final ResourceLocation TEXTURE_BOOK = new ResourceLocation("textures/entity/enchanting_table_book.png");
-   private ModelBook field_147541_c = new ModelBook();
+   private ModelBook modelBook = new ModelBook();
 
    public void renderTileEntityAt(TileEntityEnchantmentTable te, double x, double y, double z, float partialTicks, int destroyStage) {
       GlStateManager.pushMatrix();
@@ -52,7 +52,7 @@ public class TileEntityEnchantmentTableRenderer extends TileEntitySpecialRendere
 
       float f4 = te.bookSpreadPrev + (te.bookSpread - te.bookSpreadPrev) * partialTicks;
       GlStateManager.enableCull();
-      this.field_147541_c.render((Entity)null, f, f2, f3, f4, 0.0F, 0.0625F);
+      this.modelBook.render((Entity)null, f, f2, f3, f4, 0.0F, 0.0625F);
       GlStateManager.popMatrix();
    }
 }

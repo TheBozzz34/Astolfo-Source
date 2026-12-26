@@ -22,13 +22,13 @@ public abstract class GuiSlot {
    private int scrollDownButtonID;
    public int mouseX;
    public int mouseY;
-   public boolean field_148163_i = true;
+   public boolean centerListVertically = true;
    public int initialClickY = -2;
    public float scrollMultiplier;
    public float amountScrolled;
    public int selectedElement = -1;
    public long lastClicked;
-   public boolean field_178041_q = true;
+   public boolean visible = true;
    public boolean showSelectionBox = true;
    public boolean hasListHeader;
    public int headerPadding;
@@ -80,7 +80,7 @@ public abstract class GuiSlot {
 
    public abstract void drawBackground();
 
-   public void func_178040_a(int i, int j, int k) {
+   public void updateItemPos(int i, int j, int k) {
    }
 
    public abstract void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn);
@@ -88,10 +88,10 @@ public abstract class GuiSlot {
    public void drawListHeader(int i, int j, Tessellator tessellator) {
    }
 
-   public void func_148132_a(int i, int j) {
+   public void clickedHeader(int i, int j) {
    }
 
-   public void func_148142_b(int i, int j) {
+   public void renderDecorations(int i, int j) {
    }
 
    public int getSlotIndexFromScreenCoords(int i, int j) {
@@ -108,10 +108,10 @@ public abstract class GuiSlot {
    }
 
    public void bindAmountScrolled() {
-      this.amountScrolled = MathHelper.clamp_float(this.amountScrolled, 0.0F, this.func_148135_f());
+      this.amountScrolled = MathHelper.clamp_float(this.amountScrolled, 0.0F, this.getMaxScroll());
    }
 
-   public int func_148135_f() {
+   public int getMaxScroll() {
       return Math.max(0, this.getContentHeight() - (this.bottom - this.top - 4));
    }
 
@@ -144,7 +144,7 @@ public abstract class GuiSlot {
    }
 
    public void drawScreen(int mouseXIn, int mouseYIn, float f) {
-      if (this.field_178041_q) {
+      if (this.visible) {
          this.mouseX = mouseXIn;
          this.mouseY = mouseYIn;
          this.drawBackground();
@@ -183,7 +183,7 @@ public abstract class GuiSlot {
          worldRenderer.pos(this.right, this.bottom - b, 0.0).tex(1.0, 0.0).color(0, 0, 0, 0).endVertex();
          worldRenderer.pos(this.left, this.bottom - b, 0.0).tex(0.0, 0.0).color(0, 0, 0, 0).endVertex();
          tessellator.draw();
-         int m = this.func_148135_f();
+         int m = this.getMaxScroll();
          if (m > 0) {
             int n = (this.bottom - this.top) * (this.bottom - this.top) / this.getContentHeight();
             n = MathHelper.clamp_int(n, 32, this.bottom - this.top - 8);
@@ -212,7 +212,7 @@ public abstract class GuiSlot {
             tessellator.draw();
          }
 
-         this.func_148142_b(mouseXIn, mouseYIn);
+         this.renderDecorations(mouseXIn, mouseYIn);
          GlStateManager.enableTexture2D();
          GlStateManager.shadeModel(7424);
          GlStateManager.enableAlpha();
@@ -231,7 +231,7 @@ public abstract class GuiSlot {
                this.elementClicked(l, false, this.mouseX, this.mouseY);
                this.selectedElement = l;
             } else if (this.mouseX >= i && this.mouseX <= j && k < 0) {
-               this.func_148132_a(this.mouseX - i, this.mouseY - this.top + (int)this.amountScrolled - 4);
+               this.clickedHeader(this.mouseX - i, this.mouseY - this.top + (int)this.amountScrolled - 4);
             }
          }
 
@@ -250,7 +250,7 @@ public abstract class GuiSlot {
                   this.selectedElement = i3;
                   this.lastClicked = Minecraft.getSystemTime();
                } else if (this.mouseX >= m && this.mouseX <= n && i2 < 0) {
-                  this.func_148132_a(this.mouseX - m, this.mouseY - this.top + (int)this.amountScrolled - 4);
+                  this.clickedHeader(this.mouseX - m, this.mouseY - this.top + (int)this.amountScrolled - 4);
                   bl = false;
                }
 
@@ -258,7 +258,7 @@ public abstract class GuiSlot {
                int i5 = i4 + 6;
                if (this.mouseX >= i4 && this.mouseX <= i5) {
                   this.scrollMultiplier = -1.0F;
-                  int i6 = this.func_148135_f();
+                  int i6 = this.getMaxScroll();
                   if (i6 < 1) {
                      i6 = 1;
                   }
@@ -317,7 +317,7 @@ public abstract class GuiSlot {
          int m = j + l * this.slotHeight + this.headerPadding;
          int n = this.slotHeight - 4;
          if (m > this.bottom || m + n < this.top) {
-            this.func_178040_a(l, i, m);
+            this.updateItemPos(l, i, m);
          }
 
          if (this.showSelectionBox && this.isSelected(l)) {

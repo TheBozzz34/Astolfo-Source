@@ -9,7 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ThreadLanServerPing extends Thread {
-   private static final AtomicInteger field_148658_a = new AtomicInteger(0);
+   private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
    private static final Logger logger = LogManager.getLogger();
    private final String motd;
    private final DatagramSocket socket;
@@ -17,7 +17,7 @@ public class ThreadLanServerPing extends Thread {
    private final String address;
 
    public ThreadLanServerPing(String string, String string2) throws IOException {
-      super("LanServerPinger #" + field_148658_a.incrementAndGet());
+      super("LanServerPinger #" + UNIQUE_THREAD_ID.incrementAndGet());
       this.motd = string;
       this.address = string2;
       this.setDaemon(true);

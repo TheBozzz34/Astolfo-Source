@@ -267,7 +267,7 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable {
          BlockPos blockPos = new BlockPos(j, k, l);
          IBlockState iBlockState = this.worldObj.getBlockState(blockPos);
          if (BlockRailBase.isRailBlock(iBlockState)) {
-            this.func_180460_a(blockPos, iBlockState);
+            this.moveAlongTrack(blockPos, iBlockState);
             if (iBlockState.getBlock() == Blocks.activator_rail) {
                this.onActivatorRailPass(j, k, l, iBlockState.getValue(BlockRailPowered.POWERED));
             }
@@ -337,9 +337,9 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable {
       }
    }
 
-   public void func_180460_a(BlockPos blockPos, IBlockState iBlockState) {
+   public void moveAlongTrack(BlockPos blockPos, IBlockState iBlockState) {
       this.fallDistance = 0.0F;
-      Vec3 vec3 = this.func_70489_a(this.posX, this.posY, this.posZ);
+      Vec3 vec3 = this.getPos(this.posX, this.posY, this.posZ);
       this.posY = blockPos.getY();
       boolean bl = false;
       boolean bl2 = false;
@@ -456,7 +456,7 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable {
       }
 
       this.applyDrag();
-      Vec3 vec32 = this.func_70489_a(this.posX, this.posY, this.posZ);
+      Vec3 vec32 = this.getPos(this.posX, this.posY, this.posZ);
       if (vec32 != null && vec3 != null) {
          double d20 = (vec3.yCoord - vec32.yCoord) * 0.05;
          d4 = Math.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
@@ -520,7 +520,7 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable {
       this.setEntityBoundingBox(new AxisAlignedBB(x - f, y, z - f, x + f, y + g, z + f));
    }
 
-   public Vec3 func_70495_a(double d, double e, double d2, double d3) {
+   public Vec3 getPosOffset(double d, double e, double d2, double d3) {
       int i = MathHelper.floor_double(d);
       int j = MathHelper.floor_double(e);
       int k = MathHelper.floor_double(d2);
@@ -550,13 +550,13 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable {
             e += intss[1][1];
          }
 
-         return this.func_70489_a(d, e, d2);
+         return this.getPos(d, e, d2);
       } else {
          return null;
       }
    }
 
-   public Vec3 func_70489_a(double d, double e, double d2) {
+   public Vec3 getPos(double d, double e, double d2) {
       int i = MathHelper.floor_double(d);
       int j = MathHelper.floor_double(e);
       int k = MathHelper.floor_double(d2);
@@ -614,16 +614,16 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable {
          if (tagCompund.hasKey("DisplayTile", 8)) {
             Block block = Block.getBlockFromName(tagCompund.getString("DisplayTile"));
             if (block == null) {
-               this.func_174899_a(Blocks.air.getDefaultState());
+               this.setDisplayTile(Blocks.air.getDefaultState());
             } else {
-               this.func_174899_a(block.getStateFromMeta(i));
+               this.setDisplayTile(block.getStateFromMeta(i));
             }
          } else {
             Block block2 = Block.getBlockById(tagCompund.getInteger("DisplayTile"));
             if (block2 == null) {
-               this.func_174899_a(Blocks.air.getDefaultState());
+               this.setDisplayTile(Blocks.air.getDefaultState());
             } else {
-               this.func_174899_a(block2.getStateFromMeta(i));
+               this.setDisplayTile(block2.getStateFromMeta(i));
             }
          }
 
@@ -793,7 +793,7 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable {
       return 6;
    }
 
-   public void func_174899_a(IBlockState iBlockState) {
+   public void setDisplayTile(IBlockState iBlockState) {
       this.getDataWatcher().updateObject(20, Block.getStateId(iBlockState));
       this.setHasDisplayTile(true);
    }

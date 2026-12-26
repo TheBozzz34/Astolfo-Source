@@ -16,7 +16,7 @@ public class StatBase {
    public boolean isIndependent;
    private final IStatType type;
    private final IScoreObjectiveCriteria objectiveCriteria;
-   private Class<? extends IJsonSerializable> field_150956_d;
+   private Class<? extends IJsonSerializable> serializableClazz;
    private static NumberFormat numberFormat = NumberFormat.getIntegerInstance(Locale.US);
    public static IStatType simpleStatType = new IStatType() {
       @Override
@@ -50,7 +50,7 @@ public class StatBase {
          return e > 0.5 ? StatBase.decimalFormat.format(e) + " km" : (d > 0.5 ? StatBase.decimalFormat.format(d) + " m" : number + " cm");
       }
    };
-   public static IStatType field_111202_k = new IStatType() {
+   public static IStatType divideByTen = new IStatType() {
       @Override
       public String format(int number) {
          return StatBase.decimalFormat.format(number * 0.1);
@@ -144,12 +144,12 @@ public class StatBase {
       return this.objectiveCriteria;
    }
 
-   public Class<? extends IJsonSerializable> func_150954_l() {
-      return this.field_150956_d;
+   public Class<? extends IJsonSerializable> getSerializableClazz() {
+      return this.serializableClazz;
    }
 
-   public StatBase func_150953_b(Class<? extends IJsonSerializable> class2) {
-      this.field_150956_d = class2;
+   public StatBase setSerializableClazz(Class<? extends IJsonSerializable> class2) {
+      this.serializableClazz = class2;
       return this;
    }
 }

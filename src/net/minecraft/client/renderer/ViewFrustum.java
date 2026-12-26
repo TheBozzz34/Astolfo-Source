@@ -56,10 +56,10 @@ public class ViewFrustum {
       int k = this.countChunksX * 16;
 
       for (int l = 0; l < this.countChunksX; l++) {
-         int m = this.func_178157_a(i, k, l);
+         int m = this.getBaseCoordinate(i, k, l);
 
          for (int n = 0; n < this.countChunksZ; n++) {
-            int i2 = this.func_178157_a(j, k, n);
+            int i2 = this.getBaseCoordinate(j, k, n);
 
             for (int i3 = 0; i3 < this.countChunksY; i3++) {
                int i4 = i3 * 16;
@@ -76,7 +76,7 @@ public class ViewFrustum {
       }
    }
 
-   private int func_178157_a(int i, int j, int k) {
+   private int getBaseCoordinate(int i, int j, int k) {
       int l = k * 16;
       int m = l - i + j / 2;
       if (m < 0) {

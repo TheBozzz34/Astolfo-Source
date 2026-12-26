@@ -172,8 +172,8 @@ public class FaceBakery {
       faceData[j + 1] = Float.floatToRawIntBits(position.y);
       faceData[j + 2] = Float.floatToRawIntBits(position.z);
       faceData[j + 3] = shadeColor;
-      faceData[j + 4] = Float.floatToRawIntBits(sprite.getInterpolatedU(faceUV.func_178348_a(vertexIndex)));
-      faceData[j + 4 + 1] = Float.floatToRawIntBits(sprite.getInterpolatedV(faceUV.func_178346_b(vertexIndex)));
+      faceData[j + 4] = Float.floatToRawIntBits(sprite.getInterpolatedU(faceUV.getVertexU(vertexIndex)));
+      faceData[j + 4 + 1] = Float.floatToRawIntBits(sprite.getInterpolatedV(faceUV.getVertexV(vertexIndex)));
    }
 
    private void rotatePart(Vector3f vector3f, BlockPartRotation partRotation) {
@@ -403,7 +403,7 @@ public class FaceBakery {
             f3 = (1.0F - g) * 16.0F;
       }
 
-      int l = blockFaceUV.func_178345_c(i) * j;
+      int l = blockFaceUV.getVertexRotatedRev(i) * j;
       ints[l + 4] = Float.floatToRawIntBits(textureAtlasSprite.getInterpolatedU(f2));
       ints[l + 4 + 1] = Float.floatToRawIntBits(textureAtlasSprite.getInterpolatedV(f3));
    }

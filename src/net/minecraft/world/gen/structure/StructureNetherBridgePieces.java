@@ -51,44 +51,44 @@ public class StructureNetherBridgePieces {
       MapGenStructureIO.registerStructureComponent(StructureNetherBridgePieces.Start.class, "NeStart");
    }
 
-   private static StructureNetherBridgePieces.Piece func_175887_b(
+   private static StructureNetherBridgePieces.Piece findAndCreateBridgePieceFactory(
       StructureNetherBridgePieces.PieceWeight pieceWeight, List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
    ) {
       Class class2 = pieceWeight.weightClass;
       StructureNetherBridgePieces.Piece piece = null;
       if (class2 == StructureNetherBridgePieces.Straight.class) {
-         piece = StructureNetherBridgePieces.Straight.func_175882_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Straight.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Crossing3.class) {
-         piece = StructureNetherBridgePieces.Crossing3.func_175885_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Crossing3.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Crossing.class) {
-         piece = StructureNetherBridgePieces.Crossing.func_175873_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Crossing.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Stairs.class) {
-         piece = StructureNetherBridgePieces.Stairs.func_175872_a(list, random2, i, j, k, l, enumFacing);
+         piece = StructureNetherBridgePieces.Stairs.createPiece(list, random2, i, j, k, l, enumFacing);
       } else if (class2 == StructureNetherBridgePieces.Throne.class) {
-         piece = StructureNetherBridgePieces.Throne.func_175874_a(list, random2, i, j, k, l, enumFacing);
+         piece = StructureNetherBridgePieces.Throne.createPiece(list, random2, i, j, k, l, enumFacing);
       } else if (class2 == StructureNetherBridgePieces.Entrance.class) {
-         piece = StructureNetherBridgePieces.Entrance.func_175881_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Entrance.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Corridor5.class) {
-         piece = StructureNetherBridgePieces.Corridor5.func_175877_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Corridor5.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Corridor2.class) {
-         piece = StructureNetherBridgePieces.Corridor2.func_175876_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Corridor2.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Corridor.class) {
-         piece = StructureNetherBridgePieces.Corridor.func_175879_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Corridor.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Corridor3.class) {
-         piece = StructureNetherBridgePieces.Corridor3.func_175883_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Corridor3.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Corridor4.class) {
-         piece = StructureNetherBridgePieces.Corridor4.func_175880_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Corridor4.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.Crossing2.class) {
-         piece = StructureNetherBridgePieces.Crossing2.func_175878_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.Crossing2.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureNetherBridgePieces.NetherStalkRoom.class) {
-         piece = StructureNetherBridgePieces.NetherStalkRoom.func_175875_a(list, random2, i, j, k, enumFacing, l);
+         piece = StructureNetherBridgePieces.NetherStalkRoom.createPiece(list, random2, i, j, k, enumFacing, l);
       }
 
       return piece;
    }
 
    public static class Corridor extends StructureNetherBridgePieces.Piece {
-      private boolean field_111021_b;
+      private boolean chest;
 
       public Corridor() {
       }
@@ -97,19 +97,19 @@ public class StructureNetherBridgePieces {
          super(i);
          this.coordBaseMode = enumFacing;
          this.boundingBox = structureBoundingBox;
-         this.field_111021_b = random2.nextInt(3) == 0;
+         this.chest = random2.nextInt(3) == 0;
       }
 
       @Override
       public void readStructureFromNBT(NBTTagCompound tagCompound) {
          super.readStructureFromNBT(tagCompound);
-         this.field_111021_b = tagCompound.getBoolean("Chest");
+         this.chest = tagCompound.getBoolean("Chest");
       }
 
       @Override
       public void writeStructureToNBT(NBTTagCompound tagCompound) {
          super.writeStructureToNBT(tagCompound);
-         tagCompound.setBoolean("Chest", this.field_111021_b);
+         tagCompound.setBoolean("Chest", this.chest);
       }
 
       @Override
@@ -117,7 +117,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentX((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 0, 1, true);
       }
 
-      public static StructureNetherBridgePieces.Corridor func_175879_a(
+      public static StructureNetherBridgePieces.Corridor createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, 0, 0, 5, 7, 5, enumFacing);
@@ -153,9 +153,8 @@ public class StructureNetherBridgePieces {
          this.fillWithBlocks(
             worldIn, structureBoundingBoxIn, 3, 3, 4, 3, 4, 4, Blocks.nether_brick_fence.getDefaultState(), Blocks.nether_brick.getDefaultState(), false
          );
-         if (this.field_111021_b
-            && structureBoundingBoxIn.isVecInside(new BlockPos(this.getXWithOffset(3, 3), this.getYWithOffset(2), this.getZWithOffset(3, 3)))) {
-            this.field_111021_b = false;
+         if (this.chest && structureBoundingBoxIn.isVecInside(new BlockPos(this.getXWithOffset(3, 3), this.getYWithOffset(2), this.getZWithOffset(3, 3)))) {
+            this.chest = false;
             this.generateChestContents(worldIn, structureBoundingBoxIn, randomIn, 3, 2, 3, field_111019_a, 2 + randomIn.nextInt(4));
          }
 
@@ -174,7 +173,7 @@ public class StructureNetherBridgePieces {
    }
 
    public static class Corridor2 extends StructureNetherBridgePieces.Piece {
-      private boolean field_111020_b;
+      private boolean chest;
 
       public Corridor2() {
       }
@@ -183,19 +182,19 @@ public class StructureNetherBridgePieces {
          super(i);
          this.coordBaseMode = enumFacing;
          this.boundingBox = structureBoundingBox;
-         this.field_111020_b = random2.nextInt(3) == 0;
+         this.chest = random2.nextInt(3) == 0;
       }
 
       @Override
       public void readStructureFromNBT(NBTTagCompound tagCompound) {
          super.readStructureFromNBT(tagCompound);
-         this.field_111020_b = tagCompound.getBoolean("Chest");
+         this.chest = tagCompound.getBoolean("Chest");
       }
 
       @Override
       public void writeStructureToNBT(NBTTagCompound tagCompound) {
          super.writeStructureToNBT(tagCompound);
-         tagCompound.setBoolean("Chest", this.field_111020_b);
+         tagCompound.setBoolean("Chest", this.chest);
       }
 
       @Override
@@ -203,7 +202,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentZ((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 0, 1, true);
       }
 
-      public static StructureNetherBridgePieces.Corridor2 func_175876_a(
+      public static StructureNetherBridgePieces.Corridor2 createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, 0, 0, 5, 7, 5, enumFacing);
@@ -239,9 +238,8 @@ public class StructureNetherBridgePieces {
          this.fillWithBlocks(
             worldIn, structureBoundingBoxIn, 3, 3, 4, 3, 4, 4, Blocks.nether_brick_fence.getDefaultState(), Blocks.nether_brick.getDefaultState(), false
          );
-         if (this.field_111020_b
-            && structureBoundingBoxIn.isVecInside(new BlockPos(this.getXWithOffset(1, 3), this.getYWithOffset(2), this.getZWithOffset(1, 3)))) {
-            this.field_111020_b = false;
+         if (this.chest && structureBoundingBoxIn.isVecInside(new BlockPos(this.getXWithOffset(1, 3), this.getYWithOffset(2), this.getZWithOffset(1, 3)))) {
+            this.chest = false;
             this.generateChestContents(worldIn, structureBoundingBoxIn, randomIn, 1, 2, 3, field_111019_a, 2 + randomIn.nextInt(4));
          }
 
@@ -274,7 +272,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentNormal((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 1, 0, true);
       }
 
-      public static StructureNetherBridgePieces.Corridor3 func_175883_a(
+      public static StructureNetherBridgePieces.Corridor3 createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -7, 0, 5, 14, 10, enumFacing);
@@ -401,7 +399,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentZ((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 0, b, rand.nextInt(8) > 0);
       }
 
-      public static StructureNetherBridgePieces.Corridor4 func_175880_a(
+      public static StructureNetherBridgePieces.Corridor4 createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -3, 0, 0, 9, 7, 9, enumFacing);
@@ -489,7 +487,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentNormal((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 1, 0, true);
       }
 
-      public static StructureNetherBridgePieces.Corridor5 func_175877_a(
+      public static StructureNetherBridgePieces.Corridor5 createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, 0, 0, 5, 7, 5, enumFacing);
@@ -553,7 +551,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentZ((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 0, 2, false);
       }
 
-      public static StructureNetherBridgePieces.Crossing func_175873_a(
+      public static StructureNetherBridgePieces.Crossing createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -2, 0, 0, 7, 9, 7, enumFacing);
@@ -644,7 +642,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentZ((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 0, 1, true);
       }
 
-      public static StructureNetherBridgePieces.Crossing2 func_175878_a(
+      public static StructureNetherBridgePieces.Crossing2 createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, 0, 0, 5, 7, 5, enumFacing);
@@ -715,7 +713,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentZ((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 3, 8, false);
       }
 
-      public static StructureNetherBridgePieces.Crossing3 func_175885_a(
+      public static StructureNetherBridgePieces.Crossing3 createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -8, -3, 0, 19, 10, 19, enumFacing);
@@ -815,7 +813,7 @@ public class StructureNetherBridgePieces {
          this.fillSeed = random2.nextInt();
       }
 
-      public static StructureNetherBridgePieces.End func_175884_a(
+      public static StructureNetherBridgePieces.End createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -3, 0, 5, 10, 8, enumFacing);
@@ -923,7 +921,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentNormal((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 5, 3, true);
       }
 
-      public static StructureNetherBridgePieces.Entrance func_175881_a(
+      public static StructureNetherBridgePieces.Entrance createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -5, -3, 0, 13, 14, 13, enumFacing);
@@ -1130,7 +1128,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentNormal((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 5, 11, true);
       }
 
-      public static StructureNetherBridgePieces.NetherStalkRoom func_175875_a(
+      public static StructureNetherBridgePieces.NetherStalkRoom createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -5, -3, 0, 13, 14, 13, enumFacing);
@@ -1436,17 +1434,17 @@ public class StructureNetherBridgePieces {
          int i = 0;
 
          for (StructureNetherBridgePieces.PieceWeight pieceWeight : list) {
-            if (pieceWeight.field_78824_d > 0 && pieceWeight.field_78827_c < pieceWeight.field_78824_d) {
+            if (pieceWeight.maxPlaceCount > 0 && pieceWeight.placeCount < pieceWeight.maxPlaceCount) {
                bl = true;
             }
 
-            i += pieceWeight.field_78826_b;
+            i += pieceWeight.weight;
          }
 
          return bl ? i : -1;
       }
 
-      private StructureNetherBridgePieces.Piece func_175871_a(
+      private StructureNetherBridgePieces.Piece generatePiece(
          StructureNetherBridgePieces.Start start2,
          List<StructureNetherBridgePieces.PieceWeight> list,
          List<StructureComponent> list2,
@@ -1466,17 +1464,19 @@ public class StructureNetherBridgePieces {
             int i2 = random2.nextInt(m);
 
             for (StructureNetherBridgePieces.PieceWeight pieceWeight : list) {
-               i2 -= pieceWeight.field_78826_b;
+               i2 -= pieceWeight.weight;
                if (i2 < 0) {
-                  if (!pieceWeight.func_78822_a(l) || pieceWeight == start2.theNetherBridgePieceWeight && !pieceWeight.field_78825_e) {
+                  if (!pieceWeight.doPlace(l) || pieceWeight == start2.theNetherBridgePieceWeight && !pieceWeight.allowInRow) {
                      break;
                   }
 
-                  StructureNetherBridgePieces.Piece piece = StructureNetherBridgePieces.func_175887_b(pieceWeight, list2, random2, i, j, k, enumFacing, l);
+                  StructureNetherBridgePieces.Piece piece = StructureNetherBridgePieces.findAndCreateBridgePieceFactory(
+                     pieceWeight, list2, random2, i, j, k, enumFacing, l
+                  );
                   if (piece != null) {
-                     pieceWeight.field_78827_c++;
+                     pieceWeight.placeCount++;
                      start2.theNetherBridgePieceWeight = pieceWeight;
-                     if (!pieceWeight.func_78823_a()) {
+                     if (!pieceWeight.isValid()) {
                         list.remove(pieceWeight);
                      }
 
@@ -1486,10 +1486,10 @@ public class StructureNetherBridgePieces {
             }
          }
 
-         return StructureNetherBridgePieces.End.func_175884_a(list2, random2, i, j, k, enumFacing, l);
+         return StructureNetherBridgePieces.End.createPiece(list2, random2, i, j, k, enumFacing, l);
       }
 
-      private StructureComponent func_175870_a(
+      private StructureComponent generateAndAddPiece(
          StructureNetherBridgePieces.Start start2, List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l, boolean bl
       ) {
          if (Math.abs(i - start2.getBoundingBox().minX) <= 112 && Math.abs(k - start2.getBoundingBox().minZ) <= 112) {
@@ -1498,15 +1498,15 @@ public class StructureNetherBridgePieces {
                list2 = start2.secondaryWeights;
             }
 
-            StructureNetherBridgePieces.Piece piece = this.func_175871_a(start2, list2, list, random2, i, j, k, enumFacing, l + 1);
+            StructureNetherBridgePieces.Piece piece = this.generatePiece(start2, list2, list, random2, i, j, k, enumFacing, l + 1);
             if (piece != null) {
                list.add(piece);
-               start2.field_74967_d.add(piece);
+               start2.pendingChildren.add(piece);
             }
 
             return piece;
          } else {
-            return StructureNetherBridgePieces.End.func_175884_a(list, random2, i, j, k, enumFacing, l);
+            return StructureNetherBridgePieces.End.createPiece(list, random2, i, j, k, enumFacing, l);
          }
       }
 
@@ -1516,7 +1516,7 @@ public class StructureNetherBridgePieces {
          if (this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case NORTH:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1528,7 +1528,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case SOUTH:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1540,7 +1540,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case WEST:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1552,7 +1552,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case EAST:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1575,7 +1575,7 @@ public class StructureNetherBridgePieces {
          if (this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case NORTH:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1587,7 +1587,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case SOUTH:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1599,7 +1599,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case WEST:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1611,7 +1611,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case EAST:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1634,7 +1634,7 @@ public class StructureNetherBridgePieces {
          if (this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case NORTH:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1646,7 +1646,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case SOUTH:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1658,7 +1658,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case WEST:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1670,7 +1670,7 @@ public class StructureNetherBridgePieces {
                      bl
                   );
                case EAST:
-                  return this.func_175870_a(
+                  return this.generateAndAddPiece(
                      start2,
                      list,
                      random2,
@@ -1694,28 +1694,28 @@ public class StructureNetherBridgePieces {
 
    public static class PieceWeight {
       public Class<? extends StructureNetherBridgePieces.Piece> weightClass;
-      public final int field_78826_b;
-      public int field_78827_c;
-      public int field_78824_d;
-      public boolean field_78825_e;
+      public final int weight;
+      public int placeCount;
+      public int maxPlaceCount;
+      public boolean allowInRow;
 
       public PieceWeight(Class<? extends StructureNetherBridgePieces.Piece> class2, int i, int j, boolean bl) {
          this.weightClass = class2;
-         this.field_78826_b = i;
-         this.field_78824_d = j;
-         this.field_78825_e = bl;
+         this.weight = i;
+         this.maxPlaceCount = j;
+         this.allowInRow = bl;
       }
 
       public PieceWeight(Class<? extends StructureNetherBridgePieces.Piece> class2, int i, int j) {
          this(class2, i, j, false);
       }
 
-      public boolean func_78822_a(int i) {
-         return this.field_78824_d == 0 || this.field_78827_c < this.field_78824_d;
+      public boolean doPlace(int i) {
+         return this.maxPlaceCount == 0 || this.placeCount < this.maxPlaceCount;
       }
 
-      public boolean func_78823_a() {
-         return this.field_78824_d == 0 || this.field_78827_c < this.field_78824_d;
+      public boolean isValid() {
+         return this.maxPlaceCount == 0 || this.placeCount < this.maxPlaceCount;
       }
    }
 
@@ -1734,7 +1734,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentZ((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 6, 2, false);
       }
 
-      public static StructureNetherBridgePieces.Stairs func_175872_a(
+      public static StructureNetherBridgePieces.Stairs createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, int l, EnumFacing enumFacing
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -2, 0, 0, 7, 11, 7, enumFacing);
@@ -1811,7 +1811,7 @@ public class StructureNetherBridgePieces {
       public StructureNetherBridgePieces.PieceWeight theNetherBridgePieceWeight;
       public List<StructureNetherBridgePieces.PieceWeight> primaryWeights;
       public List<StructureNetherBridgePieces.PieceWeight> secondaryWeights;
-      public List<StructureComponent> field_74967_d = Lists.newArrayList();
+      public List<StructureComponent> pendingChildren = Lists.newArrayList();
 
       public Start() {
       }
@@ -1821,14 +1821,14 @@ public class StructureNetherBridgePieces {
          this.primaryWeights = Lists.newArrayList();
 
          for (StructureNetherBridgePieces.PieceWeight pieceWeight : StructureNetherBridgePieces.primaryComponents) {
-            pieceWeight.field_78827_c = 0;
+            pieceWeight.placeCount = 0;
             this.primaryWeights.add(pieceWeight);
          }
 
          this.secondaryWeights = Lists.newArrayList();
 
          for (StructureNetherBridgePieces.PieceWeight pieceWeight2 : StructureNetherBridgePieces.secondaryComponents) {
-            pieceWeight2.field_78827_c = 0;
+            pieceWeight2.placeCount = 0;
             this.secondaryWeights.add(pieceWeight2);
          }
       }
@@ -1859,7 +1859,7 @@ public class StructureNetherBridgePieces {
          this.getNextComponentNormal((StructureNetherBridgePieces.Start)componentIn, listIn, rand, 1, 3, false);
       }
 
-      public static StructureNetherBridgePieces.Straight func_175882_a(
+      public static StructureNetherBridgePieces.Straight createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -3, 0, 5, 10, 19, enumFacing);
@@ -1992,7 +1992,7 @@ public class StructureNetherBridgePieces {
          tagCompound.setBoolean("Mob", this.hasSpawner);
       }
 
-      public static StructureNetherBridgePieces.Throne func_175874_a(
+      public static StructureNetherBridgePieces.Throne createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, int l, EnumFacing enumFacing
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -2, 0, 0, 7, 8, 9, enumFacing);

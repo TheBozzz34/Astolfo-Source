@@ -169,11 +169,11 @@ public class GuiMerchant extends GuiContainer {
    }
 
    public static class MerchantButton extends GuiButton {
-      private final boolean field_146157_o;
+      private final boolean forward;
 
       public MerchantButton(int buttonID, int x, int y, boolean bl) {
          super(buttonID, x, y, 12, 19, "");
-         this.field_146157_o = bl;
+         this.forward = bl;
       }
 
       @Override
@@ -193,7 +193,7 @@ public class GuiMerchant extends GuiContainer {
                j += this.width;
             }
 
-            if (!this.field_146157_o) {
+            if (!this.forward) {
                i += this.height;
             }
 

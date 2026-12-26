@@ -17,13 +17,13 @@ import org.apache.logging.log4j.Logger;
 public class LayeredColorMaskTexture extends AbstractTexture {
    private static final Logger LOG = LogManager.getLogger();
    private final ResourceLocation textureLocation;
-   private final List<String> field_174949_h;
-   private final List<EnumDyeColor> field_174950_i;
+   private final List<String> listTextures;
+   private final List<EnumDyeColor> listDyeColors;
 
    public LayeredColorMaskTexture(ResourceLocation textureLocationIn, List<String> list, List<EnumDyeColor> list2) {
       this.textureLocation = textureLocationIn;
-      this.field_174949_h = list;
-      this.field_174950_i = list2;
+      this.listTextures = list;
+      this.listDyeColors = list2;
    }
 
    @Override
@@ -42,9 +42,9 @@ public class LayeredColorMaskTexture extends AbstractTexture {
          Graphics graphics = bufferedImage.getGraphics();
          graphics.drawImage(bufferedImage2, 0, 0, (ImageObserver)null);
 
-         for (int j = 0; j < 17 && j < this.field_174949_h.size() && j < this.field_174950_i.size(); j++) {
-            String string = this.field_174949_h.get(j);
-            MapColor mapColor = this.field_174950_i.get(j).getMapColor();
+         for (int j = 0; j < 17 && j < this.listTextures.size() && j < this.listDyeColors.size(); j++) {
+            String string = this.listTextures.get(j);
+            MapColor mapColor = this.listDyeColors.get(j).getMapColor();
             if (string != null) {
                InputStream inputStream = resourceManager.getResource(new ResourceLocation(string)).getInputStream();
                BufferedImage bufferedImage3 = TextureUtil.readBufferedImage(inputStream);
@@ -55,7 +55,7 @@ public class LayeredColorMaskTexture extends AbstractTexture {
                         if ((m & 0xFF000000) != 0) {
                            int n = (m & 0xFF0000) << 8 & 0xFF000000;
                            int i2 = bufferedImage2.getRGB(l, k);
-                           int i3 = MathHelper.func_180188_d(i2, mapColor.colorValue) & 16777215;
+                           int i3 = MathHelper.multiplyColor(i2, mapColor.colorValue) & 16777215;
                            bufferedImage3.setRGB(l, k, n | i3);
                         }
                      }

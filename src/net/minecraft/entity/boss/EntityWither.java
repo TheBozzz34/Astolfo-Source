@@ -40,12 +40,12 @@ import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 
 public class EntityWither extends EntityMob implements IBossDisplayData, IRangedAttackMob {
-   private float[] field_82220_d = new float[2];
-   private float[] field_82221_e = new float[2];
-   private float[] field_82217_f = new float[2];
-   private float[] field_82218_g = new float[2];
-   private int[] field_82223_h = new int[2];
-   private int[] field_82224_i = new int[2];
+   private float[] xRotationHeads = new float[2];
+   private float[] yRotationHeads = new float[2];
+   private float[] xRotOHeads = new float[2];
+   private float[] yRotOHeads = new float[2];
+   private int[] nextHeadUpdate = new int[2];
+   private int[] idleHeadUpdates = new int[2];
    private int blockBreakCounter;
    private static final Predicate<Entity> attackEntitySelector = new Predicate<Entity>() {
       public boolean apply(Entity entity) {
@@ -137,8 +137,8 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
       super.onLivingUpdate();
 
       for (int i = 0; i < 2; i++) {
-         this.field_82218_g[i] = this.field_82221_e[i];
-         this.field_82217_f[i] = this.field_82220_d[i];
+         this.yRotOHeads[i] = this.yRotationHeads[i];
+         this.xRotOHeads[i] = this.xRotationHeads[i];
       }
 
       for (int j = 0; j < 2; j++) {
@@ -149,28 +149,28 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
          }
 
          if (entity2 != null) {
-            double d4 = this.func_82214_u(j + 1);
-            double d5 = this.func_82208_v(j + 1);
-            double d6 = this.func_82213_w(j + 1);
+            double d4 = this.getHeadX(j + 1);
+            double d5 = this.getHeadY(j + 1);
+            double d6 = this.getHeadZ(j + 1);
             double d7 = entity2.posX - d4;
             double d8 = entity2.posY + entity2.getEyeHeight() - d5;
             double d9 = entity2.posZ - d6;
             double d10 = MathHelper.sqrt_double(d7 * d7 + d9 * d9);
             float f = (float)(MathHelper.atan2(d9, d7) * 180.0 / Math.PI) - 90.0F;
             float g = (float)(-(MathHelper.atan2(d8, d10) * 180.0 / Math.PI));
-            this.field_82220_d[j] = this.func_82204_b(this.field_82220_d[j], g, 40.0F);
-            this.field_82221_e[j] = this.func_82204_b(this.field_82221_e[j], f, 10.0F);
+            this.xRotationHeads[j] = this.rotlerp(this.xRotationHeads[j], g, 40.0F);
+            this.yRotationHeads[j] = this.rotlerp(this.yRotationHeads[j], f, 10.0F);
          } else {
-            this.field_82221_e[j] = this.func_82204_b(this.field_82221_e[j], this.renderYawOffset, 10.0F);
+            this.yRotationHeads[j] = this.rotlerp(this.yRotationHeads[j], this.renderYawOffset, 10.0F);
          }
       }
 
       boolean bl = this.isArmored();
 
       for (int l = 0; l < 3; l++) {
-         double d11 = this.func_82214_u(l);
-         double d12 = this.func_82208_v(l);
-         double d13 = this.func_82213_w(l);
+         double d11 = this.getHeadX(l);
+         double d12 = this.getHeadY(l);
+         double d13 = this.getHeadZ(l);
          this.worldObj
             .spawnParticle(
                EnumParticleTypes.SMOKE_NORMAL,
@@ -229,12 +229,12 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
          super.updateAITasks();
 
          for (int j = 1; j < 3; j++) {
-            if (this.ticksExisted >= this.field_82223_h[j - 1]) {
-               this.field_82223_h[j - 1] = this.ticksExisted + 10 + this.rand.nextInt(10);
+            if (this.ticksExisted >= this.nextHeadUpdate[j - 1]) {
+               this.nextHeadUpdate[j - 1] = this.ticksExisted + 10 + this.rand.nextInt(10);
                if (this.worldObj.getDifficulty() == EnumDifficulty.NORMAL || this.worldObj.getDifficulty() == EnumDifficulty.HARD) {
                   int k = j - 1;
-                  int l = this.field_82224_i[j - 1];
-                  this.field_82224_i[k] = this.field_82224_i[j - 1] + 1;
+                  int l = this.idleHeadUpdates[j - 1];
+                  this.idleHeadUpdates[k] = this.idleHeadUpdates[j - 1] + 1;
                   if (l > 15) {
                      float f = 10.0F;
                      float g = 5.0F;
@@ -242,7 +242,7 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
                      double e = MathHelper.getRandomDoubleInRange(this.rand, this.posY - g, this.posY + g);
                      double d2 = MathHelper.getRandomDoubleInRange(this.rand, this.posZ - f, this.posZ + f);
                      this.launchWitherSkullToCoords(j + 1, d, e, d2, true);
-                     this.field_82224_i[j - 1] = 0;
+                     this.idleHeadUpdates[j - 1] = 0;
                   }
                }
 
@@ -255,8 +255,8 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
                      this.updateWatchedTargetId(j, 0);
                   } else {
                      this.launchWitherSkullToEntity(j + 1, (EntityLivingBase)entity);
-                     this.field_82223_h[j - 1] = this.ticksExisted + 40 + this.rand.nextInt(20);
-                     this.field_82224_i[j - 1] = 0;
+                     this.nextHeadUpdate[j - 1] = this.ticksExisted + 40 + this.rand.nextInt(20);
+                     this.idleHeadUpdates[j - 1] = 0;
                   }
                } else {
                   List list = this.worldObj
@@ -334,7 +334,7 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
          && block != Blocks.barrier;
    }
 
-   public void func_82206_m() {
+   public void ignite() {
       this.setInvulTime(220);
       this.setHealth(this.getMaxHealth() / 3.0F);
    }
@@ -348,7 +348,7 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
       return 4;
    }
 
-   private double func_82214_u(int i) {
+   private double getHeadX(int i) {
       if (i <= 0) {
          return this.posX;
       }
@@ -358,11 +358,11 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
       return this.posX + g * 1.3;
    }
 
-   private double func_82208_v(int i) {
+   private double getHeadY(int i) {
       return i <= 0 ? this.posY + 3.0 : this.posY + 2.2;
    }
 
-   private double func_82213_w(int i) {
+   private double getHeadZ(int i) {
       if (i <= 0) {
          return this.posZ;
       }
@@ -372,7 +372,7 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
       return this.posZ + g * 1.3;
    }
 
-   private float func_82204_b(float f, float g, float h) {
+   private float rotlerp(float f, float g, float h) {
       float f2 = MathHelper.wrapAngleTo180_float(g - f);
       if (f2 > h) {
          f2 = h;
@@ -397,9 +397,9 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
 
    private void launchWitherSkullToCoords(int i, double x, double y, double z, boolean invulnerable) {
       this.worldObj.playAuxSFXAtEntity((EntityPlayer)null, 1014, new BlockPos(this), 0);
-      double d = this.func_82214_u(i);
-      double e = this.func_82208_v(i);
-      double d2 = this.func_82213_w(i);
+      double d = this.getHeadX(i);
+      double e = this.getHeadY(i);
+      double d2 = this.getHeadZ(i);
       double d3 = x - d;
       double d4 = y - e;
       double d5 = z - d2;
@@ -452,8 +452,8 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
          this.blockBreakCounter = 20;
       }
 
-      for (int i = 0; i < this.field_82224_i.length; i++) {
-         this.field_82224_i[i] = this.field_82224_i[i] + 3;
+      for (int i = 0; i < this.idleHeadUpdates.length; i++) {
+         this.idleHeadUpdates[i] = this.idleHeadUpdates[i] + 3;
       }
 
       return super.attackEntityFrom(source, amount);
@@ -499,12 +499,12 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
       this.getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(40.0);
    }
 
-   public float func_82207_a(int i) {
-      return this.field_82221_e[i];
+   public float getHeadYRotation(int i) {
+      return this.yRotationHeads[i];
    }
 
-   public float func_82210_r(int i) {
-      return this.field_82220_d[i];
+   public float getHeadXRotation(int i) {
+      return this.xRotationHeads[i];
    }
 
    public int getInvulTime() {

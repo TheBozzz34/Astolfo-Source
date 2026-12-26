@@ -7,10 +7,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
 
 public class GeneratorBushFeature extends WorldGenerator {
-   private BlockBush field_175908_a;
+   private BlockBush block;
 
    public GeneratorBushFeature(BlockBush blockBush) {
-      this.field_175908_a = blockBush;
+      this.block = blockBush;
    }
 
    @Override
@@ -19,8 +19,8 @@ public class GeneratorBushFeature extends WorldGenerator {
          BlockPos blockPos = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
          if (worldIn.isAirBlock(blockPos)
             && (!worldIn.provider.getHasNoSky() || blockPos.getY() < 255)
-            && this.field_175908_a.canBlockStay(worldIn, blockPos, this.field_175908_a.getDefaultState())) {
-            worldIn.setBlockState(blockPos, this.field_175908_a.getDefaultState(), 2);
+            && this.block.canBlockStay(worldIn, blockPos, this.block.getDefaultState())) {
+            worldIn.setBlockState(blockPos, this.block.getDefaultState(), 2);
          }
       }
 

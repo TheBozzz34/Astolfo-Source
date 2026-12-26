@@ -58,33 +58,33 @@ public class CommandTeleport extends CommandBase {
             CommandBase.CoordinateArg coordinateArg5 = parseCoordinate(entity.rotationPitch, args.length > i ? args[i] : "~", false);
             if (entity instanceof EntityPlayerMP) {
                EnumSet enumSet = EnumSet.noneOf(S08PacketPlayerPosLook.EnumFlags.class);
-               if (coordinateArg.func_179630_c()) {
+               if (coordinateArg.isRelative()) {
                   enumSet.add(S08PacketPlayerPosLook.EnumFlags.X);
                }
 
-               if (coordinateArg2.func_179630_c()) {
+               if (coordinateArg2.isRelative()) {
                   enumSet.add(S08PacketPlayerPosLook.EnumFlags.Y);
                }
 
-               if (coordinateArg3.func_179630_c()) {
+               if (coordinateArg3.isRelative()) {
                   enumSet.add(S08PacketPlayerPosLook.EnumFlags.Z);
                }
 
-               if (coordinateArg5.func_179630_c()) {
+               if (coordinateArg5.isRelative()) {
                   enumSet.add(S08PacketPlayerPosLook.EnumFlags.X_ROT);
                }
 
-               if (coordinateArg4.func_179630_c()) {
+               if (coordinateArg4.isRelative()) {
                   enumSet.add(S08PacketPlayerPosLook.EnumFlags.Y_ROT);
                }
 
                float f = (float)coordinateArg4.getAmount();
-               if (!coordinateArg4.func_179630_c()) {
+               if (!coordinateArg4.isRelative()) {
                   f = MathHelper.wrapAngleTo180_float(f);
                }
 
                float g = (float)coordinateArg5.getAmount();
-               if (!coordinateArg5.func_179630_c()) {
+               if (!coordinateArg5.isRelative()) {
                   g = MathHelper.wrapAngleTo180_float(g);
                }
 

@@ -170,7 +170,7 @@ public class EntitySkeleton extends EntityMob implements IRangedAttackMob {
       } else if (cause.getEntity() instanceof EntityCreeper
          && ((EntityCreeper)cause.getEntity()).getPowered()
          && ((EntityCreeper)cause.getEntity()).isAIEnabled()) {
-         ((EntityCreeper)cause.getEntity()).func_175493_co();
+         ((EntityCreeper)cause.getEntity()).incrementDroppedSkulls();
          this.entityDropItem(new ItemStack(Items.skull, 1, this.getSkeletonType() == 1 ? 1 : 0), 0.0F);
       }
    }

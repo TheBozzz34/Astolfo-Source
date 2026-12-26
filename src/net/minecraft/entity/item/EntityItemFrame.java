@@ -138,10 +138,10 @@ public class EntityItemFrame extends EntityHanging {
    }
 
    public void setItemRotation(int i) {
-      this.func_174865_a(i, true);
+      this.setRotation(i, true);
    }
 
-   private void func_174865_a(int i, boolean bl) {
+   private void setRotation(int i, boolean bl) {
       this.getDataWatcher().updateObject(9, (byte)(i % 8));
       if (bl && this.hangingPosition != null) {
          this.worldObj.updateComparatorOutputLevel(this.hangingPosition, Blocks.air);
@@ -164,13 +164,13 @@ public class EntityItemFrame extends EntityHanging {
       NBTTagCompound nbtTagCompound = tagCompund.getCompoundTag("Item");
       if (nbtTagCompound != null && !nbtTagCompound.hasNoTags()) {
          this.setDisplayedItemWithUpdate(ItemStack.loadItemStackFromNBT(nbtTagCompound), false);
-         this.func_174865_a(tagCompund.getByte("ItemRotation"), false);
+         this.setRotation(tagCompund.getByte("ItemRotation"), false);
          if (tagCompund.hasKey("ItemDropChance", 99)) {
             this.itemDropChance = tagCompund.getFloat("ItemDropChance");
          }
 
          if (tagCompund.hasKey("Direction")) {
-            this.func_174865_a(this.getRotation() * 2, false);
+            this.setRotation(this.getRotation() * 2, false);
          }
       }
 
@@ -194,7 +194,7 @@ public class EntityItemFrame extends EntityHanging {
       return true;
    }
 
-   public int func_174866_q() {
+   public int getAnalogOutput() {
       return this.getDisplayedItem() == null ? 0 : this.getRotation() % 8 + 1;
    }
 }

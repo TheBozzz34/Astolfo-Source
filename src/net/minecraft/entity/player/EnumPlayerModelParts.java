@@ -36,7 +36,7 @@ public enum EnumPlayerModelParts {
       return this.partName;
    }
 
-   public IChatComponent func_179326_d() {
+   public IChatComponent getName() {
       return this.field_179339_k;
    }
 }

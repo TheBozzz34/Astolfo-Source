@@ -134,7 +134,7 @@ public class BlockTripWire extends Block {
             IBlockState iBlockState = worldIn.getBlockState(blockPos);
             if (iBlockState.getBlock() == Blocks.tripwire_hook) {
                if (iBlockState.getValue(BlockTripWireHook.FACING) == enumFacing.getOpposite()) {
-                  Blocks.tripwire_hook.func_176260_a(worldIn, blockPos, iBlockState, false, true, i, state);
+                  Blocks.tripwire_hook.calculateState(worldIn, blockPos, iBlockState, false, true, i, state);
                }
                break;
             }

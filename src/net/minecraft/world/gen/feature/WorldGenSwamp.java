@@ -14,8 +14,8 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 
 public class WorldGenSwamp extends WorldGenAbstractTree {
-   private static final IBlockState field_181648_a = Blocks.log.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.OAK);
-   private static final IBlockState field_181649_b = Blocks.leaves
+   private static final IBlockState TRUNK = Blocks.log.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.OAK);
+   private static final IBlockState LEAF = Blocks.leaves
       .getDefaultState()
       .withProperty(BlockOldLeaf.VARIANT, BlockPlanks.EnumType.OAK)
       .withProperty(BlockOldLeaf.CHECK_DECAY, false);
@@ -70,7 +70,7 @@ public class WorldGenSwamp extends WorldGenAbstractTree {
 
          Block block2 = worldIn.getBlockState(position.down()).getBlock();
          if ((block2 == Blocks.grass || block2 == Blocks.dirt) && position.getY() < 256 - i - 1) {
-            this.func_175921_a(worldIn, position.down());
+            this.setDirtAt(worldIn, position.down());
 
             for (int m = position.getY() - 3 + i; m <= position.getY() + i; m++) {
                int n = m - (position.getY() + i);
@@ -84,7 +84,7 @@ public class WorldGenSwamp extends WorldGenAbstractTree {
                      if (Math.abs(i4) != i2 || Math.abs(i6) != i2 || rand.nextInt(2) != 0 && n != 0) {
                         BlockPos blockPos = new BlockPos(i3, m, i5);
                         if (!worldIn.getBlockState(blockPos).getBlock().isFullBlock()) {
-                           this.setBlockAndNotifyAdequately(worldIn, blockPos, field_181649_b);
+                           this.setBlockAndNotifyAdequately(worldIn, blockPos, LEAF);
                         }
                      }
                   }
@@ -94,7 +94,7 @@ public class WorldGenSwamp extends WorldGenAbstractTree {
             for (int i7 = 0; i7 < i; i7++) {
                Block block3 = worldIn.getBlockState(position.up(i7)).getBlock();
                if (block3.getMaterial() == Material.air || block3.getMaterial() == Material.leaves || block3 == Blocks.flowing_water || block3 == Blocks.water) {
-                  this.setBlockAndNotifyAdequately(worldIn, position.up(i7), field_181648_a);
+                  this.setBlockAndNotifyAdequately(worldIn, position.up(i7), TRUNK);
                }
             }
 
@@ -112,19 +112,19 @@ public class WorldGenSwamp extends WorldGenAbstractTree {
                         BlockPos blockPos4 = mutableBlockPos2.north();
                         BlockPos blockPos5 = mutableBlockPos2.south();
                         if (rand.nextInt(4) == 0 && worldIn.getBlockState(blockPos2).getBlock().getMaterial() == Material.air) {
-                           this.func_181647_a(worldIn, blockPos2, BlockVine.EAST);
+                           this.addVine(worldIn, blockPos2, BlockVine.EAST);
                         }
 
                         if (rand.nextInt(4) == 0 && worldIn.getBlockState(blockPos3).getBlock().getMaterial() == Material.air) {
-                           this.func_181647_a(worldIn, blockPos3, BlockVine.WEST);
+                           this.addVine(worldIn, blockPos3, BlockVine.WEST);
                         }
 
                         if (rand.nextInt(4) == 0 && worldIn.getBlockState(blockPos4).getBlock().getMaterial() == Material.air) {
-                           this.func_181647_a(worldIn, blockPos4, BlockVine.SOUTH);
+                           this.addVine(worldIn, blockPos4, BlockVine.SOUTH);
                         }
 
                         if (rand.nextInt(4) == 0 && worldIn.getBlockState(blockPos5).getBlock().getMaterial() == Material.air) {
-                           this.func_181647_a(worldIn, blockPos5, BlockVine.NORTH);
+                           this.addVine(worldIn, blockPos5, BlockVine.NORTH);
                         }
                      }
                   }
@@ -140,7 +140,7 @@ public class WorldGenSwamp extends WorldGenAbstractTree {
       }
    }
 
-   private void func_181647_a(World world, BlockPos blockPos, PropertyBool propertyBool) {
+   private void addVine(World world, BlockPos blockPos, PropertyBool propertyBool) {
       IBlockState iBlockState = Blocks.vine.getDefaultState().withProperty(propertyBool, true);
       this.setBlockAndNotifyAdequately(world, blockPos, iBlockState);
       int i = 4;

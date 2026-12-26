@@ -18,10 +18,10 @@ public class EntityAIFollowOwner extends EntityAIBase {
    public World theWorld;
    private double followSpeed;
    private PathNavigate petPathfinder;
-   private int field_75343_h;
+   private int timeToRecalcPath;
    public float maxDist;
    public float minDist;
-   private boolean field_75344_i;
+   private boolean oldWaterCost;
 
    public EntityAIFollowOwner(EntityTameable thePetIn, double followSpeedIn, float minDistIn, float maxDistIn) {
       this.thePet = thePetIn;
@@ -66,8 +66,8 @@ public class EntityAIFollowOwner extends EntityAIBase {
 
    @Override
    public void startExecuting() {
-      this.field_75343_h = 0;
-      this.field_75344_i = ((PathNavigateGround)this.thePet.getNavigator()).getAvoidsWater();
+      this.timeToRecalcPath = 0;
+      this.oldWaterCost = ((PathNavigateGround)this.thePet.getNavigator()).getAvoidsWater();
       ((PathNavigateGround)this.thePet.getNavigator()).setAvoidsWater(false);
    }
 
@@ -78,7 +78,7 @@ public class EntityAIFollowOwner extends EntityAIBase {
       ((PathNavigateGround)this.thePet.getNavigator()).setAvoidsWater(true);
    }
 
-   private boolean func_181065_a(BlockPos blockPos) {
+   private boolean isEmptyBlock(BlockPos blockPos) {
       IBlockState iBlockState = this.theWorld.getBlockState(blockPos);
       Block block = iBlockState.getBlock();
       return block == Blocks.air ? true : !block.isFullCube();
@@ -87,8 +87,8 @@ public class EntityAIFollowOwner extends EntityAIBase {
    @Override
    public void updateTask() {
       this.thePet.getLookHelper().setLookPositionWithEntity(this.theOwner, 10.0F, this.thePet.getVerticalFaceSpeed());
-      if (!this.thePet.isSitting() && --this.field_75343_h <= 0) {
-         this.field_75343_h = 10;
+      if (!this.thePet.isSitting() && --this.timeToRecalcPath <= 0) {
+         this.timeToRecalcPath = 10;
          if (!this.petPathfinder.tryMoveToEntityLiving(this.theOwner, this.followSpeed)
             && !this.thePet.getLeashed()
             && this.thePet.getDistanceSqToEntity(this.theOwner) >= 144.0) {
@@ -100,8 +100,8 @@ public class EntityAIFollowOwner extends EntityAIBase {
                for (int m = 0; m <= 4; m++) {
                   if ((l < 1 || m < 1 || l > 3 || m > 3)
                      && World.doesBlockHaveSolidTopSurface(this.theWorld, new BlockPos(i + l, k - 1, j + m))
-                     && this.func_181065_a(new BlockPos(i + l, k, j + m))
-                     && this.func_181065_a(new BlockPos(i + l, k + 1, j + m))) {
+                     && this.isEmptyBlock(new BlockPos(i + l, k, j + m))
+                     && this.isEmptyBlock(new BlockPos(i + l, k + 1, j + m))) {
                      this.thePet.setLocationAndAngles(i + l + 0.5F, k, j + m + 0.5F, this.thePet.rotationYaw, this.thePet.rotationPitch);
                      this.petPathfinder.clearPathEntity();
                      return;

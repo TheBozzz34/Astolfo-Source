@@ -18,10 +18,10 @@ public class PackSearch {
 
    private static String getPackName(ResourcePackListEntry resourcePackListEntry) {
       if (resourcePackListEntry instanceof CustomPackEntry) {
-         return ((CustomPackEntry)resourcePackListEntry).func_148312_b();
+         return ((CustomPackEntry)resourcePackListEntry).getResourcePackName();
       } else {
          return resourcePackListEntry instanceof ResourcePackListEntryFound
-            ? ((ResourcePackListEntryFound)resourcePackListEntry).func_148318_i().getResourcePackName()
+            ? ((ResourcePackListEntryFound)resourcePackListEntry).getResourcePackEntry().getResourcePackName()
             : "<INVALID>";
       }
    }
@@ -34,20 +34,20 @@ public class PackSearch {
          FolderPackEntry folderPackEntry = (FolderPackEntry)resourcePackListEntry;
          return folderPackEntry.isBackEntry ? string + folderPackEntry.displayName : string2 + folderPackEntry.displayName;
       } else if (resourcePackListEntry instanceof CustomPackEntry) {
-         return string3 + ((CustomPackEntry)resourcePackListEntry).func_148312_b();
+         return string3 + ((CustomPackEntry)resourcePackListEntry).getResourcePackName();
       } else {
          return resourcePackListEntry instanceof ResourcePackListEntryFound
-            ? string3 + ((ResourcePackListEntryFound)resourcePackListEntry).func_148318_i().getResourcePackName()
+            ? string3 + ((ResourcePackListEntryFound)resourcePackListEntry).getResourcePackEntry().getResourcePackName()
             : string3 + "<INVALID>";
       }
    }
 
    private static String getPackDescription(ResourcePackListEntry resourcePackListEntry) {
       if (resourcePackListEntry instanceof CustomPackEntry) {
-         return ((CustomPackEntry)resourcePackListEntry).func_148311_a();
+         return ((CustomPackEntry)resourcePackListEntry).getResourcePackDescription();
       } else {
          return resourcePackListEntry instanceof ResourcePackListEntryFound
-            ? ((ResourcePackListEntryFound)resourcePackListEntry).func_148318_i().getTexturePackDescription()
+            ? ((ResourcePackListEntryFound)resourcePackListEntry).getResourcePackEntry().getTexturePackDescription()
             : "<INVALID>";
       }
    }

@@ -73,7 +73,7 @@ public class TileEntitySign extends TileEntity {
    }
 
    @Override
-   public boolean func_183000_F() {
+   public boolean onlyOpsCanSetNbt() {
       return true;
    }
 

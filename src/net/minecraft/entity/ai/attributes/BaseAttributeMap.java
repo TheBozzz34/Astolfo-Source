@@ -11,7 +11,7 @@ import net.minecraft.server.management.LowerStringMap;
 public abstract class BaseAttributeMap {
    public final Map<IAttribute, IAttributeInstance> attributes = Maps.newHashMap();
    public final Map<String, IAttributeInstance> attributesByName = new LowerStringMap<>();
-   public final Multimap<IAttribute, IAttribute> field_180377_c = HashMultimap.create();
+   public final Multimap<IAttribute, IAttribute> descendantsByParent = HashMultimap.create();
 
    public IAttributeInstance getAttributeInstance(IAttribute attribute) {
       return this.attributes.get(attribute);
@@ -26,24 +26,24 @@ public abstract class BaseAttributeMap {
          throw new IllegalArgumentException("Attribute is already registered!");
       }
 
-      IAttributeInstance iAttributeInstance = this.func_180376_c(attribute);
+      IAttributeInstance iAttributeInstance = this.createInstance(attribute);
       this.attributesByName.put(attribute.getAttributeUnlocalizedName(), iAttributeInstance);
       this.attributes.put(attribute, iAttributeInstance);
 
-      for (IAttribute iAttribute = attribute.func_180372_d(); iAttribute != null; iAttribute = iAttribute.func_180372_d()) {
-         this.field_180377_c.put(iAttribute, attribute);
+      for (IAttribute iAttribute = attribute.getParent(); iAttribute != null; iAttribute = iAttribute.getParent()) {
+         this.descendantsByParent.put(iAttribute, attribute);
       }
 
       return iAttributeInstance;
    }
 
-   public abstract IAttributeInstance func_180376_c(IAttribute attribute);
+   public abstract IAttributeInstance createInstance(IAttribute attribute);
 
    public Collection<IAttributeInstance> getAllAttributes() {
       return this.attributesByName.values();
    }
 
-   public void func_180794_a(IAttributeInstance instance) {
+   public void onAttributeModified(IAttributeInstance instance) {
    }
 
    public void removeAttributeModifiers(Multimap<String, AttributeModifier> modifiers) {

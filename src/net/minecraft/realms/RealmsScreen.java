@@ -38,7 +38,7 @@ public class RealmsScreen {
    }
 
    public void drawCenteredString(String string, int i, int j, int k) {
-      this.proxy.func_154325_a(string, i, j, k);
+      this.proxy.drawCenteredString(string, i, j, k);
    }
 
    public void drawString(String string, int i, int j, int k) {
@@ -74,8 +74,8 @@ public class RealmsScreen {
    }
 
    public void render(int i, int j, float f) {
-      for (int k = 0; k < this.proxy.func_154320_j().size(); k++) {
-         this.proxy.func_154320_j().get(k).render(i, j);
+      for (int k = 0; k < this.proxy.buttons().size(); k++) {
+         this.proxy.buttons().get(k).render(i, j);
       }
    }
 
@@ -118,11 +118,11 @@ public class RealmsScreen {
    }
 
    public int fontLineHeight() {
-      return this.proxy.func_154329_h();
+      return this.proxy.getFontHeight();
    }
 
    public int fontWidth(String string) {
-      return this.proxy.func_154326_c(string);
+      return this.proxy.getStringWidth(string);
    }
 
    public void fontDrawShadow(String string, int i, int j, int k) {
@@ -130,7 +130,7 @@ public class RealmsScreen {
    }
 
    public List<String> fontSplit(String string, int i) {
-      return this.proxy.func_154323_a(string, i);
+      return this.proxy.fontSplit(string, i);
    }
 
    public void buttonClicked(RealmsButton realmsButton) {
@@ -145,19 +145,19 @@ public class RealmsScreen {
    }
 
    public void buttonsClear() {
-      this.proxy.func_154324_i();
+      this.proxy.buttonsClear();
    }
 
    public void buttonsAdd(RealmsButton realmsButton) {
-      this.proxy.func_154327_a(realmsButton);
+      this.proxy.buttonsAdd(realmsButton);
    }
 
    public List<RealmsButton> buttons() {
-      return this.proxy.func_154320_j();
+      return this.proxy.buttons();
    }
 
    public void buttonsRemove(RealmsButton realmsButton) {
-      this.proxy.func_154328_b(realmsButton);
+      this.proxy.buttonsRemove(realmsButton);
    }
 
    public RealmsEditBox newEditBox(int i, int j, int k, int l, int m) {

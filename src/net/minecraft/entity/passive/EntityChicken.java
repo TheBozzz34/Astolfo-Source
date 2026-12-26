@@ -24,8 +24,8 @@ import net.minecraft.world.World;
 public class EntityChicken extends EntityAnimal {
    public float wingRotation;
    public float destPos;
-   public float field_70884_g;
-   public float field_70888_h;
+   public float oFlapSpeed;
+   public float oFlap;
    public float wingRotDelta = 1.0F;
    public int timeUntilNextEgg;
    public boolean chickenJockey;
@@ -59,8 +59,8 @@ public class EntityChicken extends EntityAnimal {
    @Override
    public void onLivingUpdate() {
       super.onLivingUpdate();
-      this.field_70888_h = this.wingRotation;
-      this.field_70884_g = this.destPos;
+      this.oFlap = this.wingRotation;
+      this.oFlapSpeed = this.destPos;
       this.destPos = (float)(this.destPos + (this.onGround ? -1 : 4) * 0.3);
       this.destPos = MathHelper.clamp_float(this.destPos, 0.0F, 1.0F);
       if (!this.onGround && this.wingRotDelta < 1.0F) {

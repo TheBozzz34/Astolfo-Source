@@ -43,8 +43,8 @@ public class GuiScreenBook extends GuiScreen {
    private int currPage;
    private NBTTagList bookPages;
    private String bookTitle = "";
-   private List<IChatComponent> field_175386_A;
-   private int field_175387_B = -1;
+   private List<IChatComponent> cachedComponents;
+   private int cachedPage = -1;
    private GuiScreenBook.NextPageButton buttonNextPage;
    private GuiScreenBook.NextPageButton buttonPreviousPage;
    private GuiButton buttonDone;
@@ -323,35 +323,35 @@ public class GuiScreenBook extends GuiScreen {
             } else {
                string6 = string6 + "" + EnumChatFormatting.GRAY + "_";
             }
-         } else if (this.field_175387_B != this.currPage) {
+         } else if (this.cachedPage != this.currPage) {
             if (ItemEditableBook.validBookTagContents(this.bookObj.getTagCompound())) {
                try {
                   IChatComponent iChatComponent = IChatComponent.Serializer.jsonToComponent(string6);
-                  this.field_175386_A = iChatComponent != null ? GuiUtilRenderComponents.splitText(iChatComponent, 116, this.fontRendererObj, true, true) : null;
+                  this.cachedComponents = iChatComponent != null ? GuiUtilRenderComponents.splitText(iChatComponent, 116, this.fontRendererObj, true, true) : null;
                } catch (JsonParseException jsonParseException) {
-                  this.field_175386_A = null;
+                  this.cachedComponents = null;
                }
             } else {
                ChatComponentText chatComponentText = new ChatComponentText(EnumChatFormatting.DARK_RED.toString() + "* Invalid book tag *");
-               this.field_175386_A = Lists.newArrayList(chatComponentText);
+               this.cachedComponents = Lists.newArrayList(chatComponentText);
             }
 
-            this.field_175387_B = this.currPage;
+            this.cachedPage = this.currPage;
          }
 
          int m = this.fontRendererObj.getStringWidth(string5);
          this.fontRendererObj.drawStringNoShadow(string5, i - m + this.bookImageWidth - 44, b + 16, 0);
-         if (this.field_175386_A == null) {
+         if (this.cachedComponents == null) {
             this.fontRendererObj.drawSplitString(string6, i + 36, b + 16 + 16, 116, 0);
          } else {
-            int n = Math.min(128 / this.fontRendererObj.FONT_HEIGHT, this.field_175386_A.size());
+            int n = Math.min(128 / this.fontRendererObj.FONT_HEIGHT, this.cachedComponents.size());
 
             for (int i2 = 0; i2 < n; i2++) {
-               IChatComponent iChatComponent2 = this.field_175386_A.get(i2);
+               IChatComponent iChatComponent2 = this.cachedComponents.get(i2);
                this.fontRendererObj.drawStringNoShadow(iChatComponent2.getUnformattedText(), i + 36, b + 16 + 16 + i2 * this.fontRendererObj.FONT_HEIGHT, 0);
             }
 
-            IChatComponent iChatComponent3 = this.func_175385_b(mouseX, mouseY);
+            IChatComponent iChatComponent3 = this.getClickedComponentAt(mouseX, mouseY);
             if (iChatComponent3 != null) {
                this.handleComponentHover(iChatComponent3, mouseX, mouseY);
             }
@@ -364,7 +364,7 @@ public class GuiScreenBook extends GuiScreen {
    @Override
    public void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
       if (mouseButton == 0) {
-         IChatComponent iChatComponent = this.func_175385_b(mouseX, mouseY);
+         IChatComponent iChatComponent = this.getClickedComponentAt(mouseX, mouseY);
          if (this.handleComponentClick(iChatComponent)) {
             return;
          }
@@ -404,19 +404,19 @@ public class GuiScreenBook extends GuiScreen {
       }
    }
 
-   public IChatComponent func_175385_b(int i, int j) {
-      if (this.field_175386_A == null) {
+   public IChatComponent getClickedComponentAt(int i, int j) {
+      if (this.cachedComponents == null) {
          return null;
       }
 
       int k = i - (this.width - this.bookImageWidth) / 2 - 36;
       int l = j - 2 - 16 - 16;
       if (k >= 0 && l >= 0) {
-         int m = Math.min(128 / this.fontRendererObj.FONT_HEIGHT, this.field_175386_A.size());
+         int m = Math.min(128 / this.fontRendererObj.FONT_HEIGHT, this.cachedComponents.size());
          if (k <= 116 && l < this.mc.fontRendererObj.FONT_HEIGHT * m + m) {
             int n = l / this.mc.fontRendererObj.FONT_HEIGHT;
-            if (n >= 0 && n < this.field_175386_A.size()) {
-               IChatComponent iChatComponent = this.field_175386_A.get(n);
+            if (n >= 0 && n < this.cachedComponents.size()) {
+               IChatComponent iChatComponent = this.cachedComponents.get(n);
                int i2 = 0;
 
                for (IChatComponent iChatComponent2 : iChatComponent) {
@@ -439,11 +439,11 @@ public class GuiScreenBook extends GuiScreen {
    }
 
    public static class NextPageButton extends GuiButton {
-      private final boolean field_146151_o;
+      private final boolean isForward;
 
       public NextPageButton(int i, int j, int k, boolean bl) {
          super(i, j, k, 23, 13, "");
-         this.field_146151_o = bl;
+         this.isForward = bl;
       }
 
       @Override
@@ -461,7 +461,7 @@ public class GuiScreenBook extends GuiScreen {
                b += 23;
             }
 
-            if (!this.field_146151_o) {
+            if (!this.isForward) {
                s += 13;
             }
 

@@ -9,7 +9,7 @@ public class EntityFirework$SparkFX extends EntityFX {
    private int baseTextureIndex = 160;
    private boolean trail;
    private boolean twinkle;
-   private final EffectRenderer field_92047_az;
+   private final EffectRenderer effectRenderer;
    private float fadeColourRed;
    private float fadeColourGreen;
    private float fadeColourBlue;
@@ -20,7 +20,7 @@ public class EntityFirework$SparkFX extends EntityFX {
       this.motionX = d3;
       this.motionY = d4;
       this.motionZ = d5;
-      this.field_92047_az = effectRenderer;
+      this.effectRenderer = effectRenderer;
       this.particleScale *= 0.75F;
       this.particleMaxAge = 48 + this.rand.nextInt(12);
       this.noClip = false;
@@ -105,7 +105,7 @@ public class EntityFirework$SparkFX extends EntityFX {
       }
 
       if (this.trail && this.particleAge < this.particleMaxAge / 2 && (this.particleAge + this.particleMaxAge) % 2 == 0) {
-         EntityFirework$SparkFX entityFirework$SparkFX = new EntityFirework$SparkFX(this.worldObj, this.posX, this.posY, this.posZ, 0.0, 0.0, 0.0, this.field_92047_az);
+         EntityFirework$SparkFX entityFirework$SparkFX = new EntityFirework$SparkFX(this.worldObj, this.posX, this.posY, this.posZ, 0.0, 0.0, 0.0, this.effectRenderer);
          entityFirework$SparkFX.setAlphaF(0.99F);
          entityFirework$SparkFX.setRBGColorF(this.particleRed, this.particleGreen, this.particleBlue);
          entityFirework$SparkFX.particleAge = entityFirework$SparkFX.particleMaxAge / 2;
@@ -117,7 +117,7 @@ public class EntityFirework$SparkFX extends EntityFX {
          }
 
          entityFirework$SparkFX.twinkle = this.twinkle;
-         this.field_92047_az.addEffect(entityFirework$SparkFX);
+         this.effectRenderer.addEffect(entityFirework$SparkFX);
       }
    }
 

@@ -132,7 +132,7 @@ public final class Stealer extends Module {
                                  && client.getModuleManager().get(InventoryManager.class).wouldKeep(itemStack)
                               || !client.getModuleManager().get(InventoryManager.class).isEnabled()
                         )) {
-                        this.pendingClicks.offer(new C0EPacketClickWindow(s30PacketWindowItems.func_148911_c(), i, 0, 1, itemStack, s++));
+                        this.pendingClicks.offer(new C0EPacketClickWindow(s30PacketWindowItems.getWindowId(), i, 0, 1, itemStack, s++));
                      }
                   } catch (Exception exception) {
                   }
@@ -142,7 +142,7 @@ public final class Stealer extends Module {
                   this.silentChest.inventorySlots.putStacksInSlots(s30PacketWindowItems.getItemStacks());
                }
 
-               this.windowId = s30PacketWindowItems.func_148911_c();
+               this.windowId = s30PacketWindowItems.getWindowId();
             }
          }
 

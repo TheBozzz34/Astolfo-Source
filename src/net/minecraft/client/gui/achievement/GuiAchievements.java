@@ -24,24 +24,24 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Mouse;
 
 public class GuiAchievements extends GuiScreen implements IProgressMeter {
-   private static final int field_146572_y = AchievementList.minDisplayColumn * 24 - 112;
-   private static final int field_146571_z = AchievementList.minDisplayRow * 24 - 112;
-   private static final int field_146559_A = AchievementList.maxDisplayColumn * 24 - 77;
-   private static final int field_146560_B = AchievementList.maxDisplayRow * 24 - 77;
+   private static final int X_MIN = AchievementList.minDisplayColumn * 24 - 112;
+   private static final int Y_MIN = AchievementList.minDisplayRow * 24 - 112;
+   private static final int X_MAX = AchievementList.maxDisplayColumn * 24 - 77;
+   private static final int Y_MAX = AchievementList.maxDisplayRow * 24 - 77;
    private static final ResourceLocation ACHIEVEMENT_BACKGROUND = new ResourceLocation("textures/gui/achievement/achievement_background.png");
    public GuiScreen parentScreen;
-   public int field_146555_f = 256;
-   public int field_146557_g = 202;
-   public int field_146563_h;
-   public int field_146564_i;
-   public float field_146570_r = 1.0F;
-   public double field_146569_s;
-   public double field_146568_t;
-   public double field_146567_u;
-   public double field_146566_v;
-   public double field_146565_w;
-   public double field_146573_x;
-   private int field_146554_D;
+   public int imageWidth = 256;
+   public int imageHeight = 202;
+   public int xLastScroll;
+   public int yLastScroll;
+   public float zoom = 1.0F;
+   public double xScrollO;
+   public double yScrollO;
+   public double xScrollP;
+   public double yScrollP;
+   public double xScrollTarget;
+   public double yScrollTarget;
+   private int scrolling;
    private StatFileWriter statFileWriter;
    private boolean loadingAchievements = true;
 
@@ -50,8 +50,8 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
       this.statFileWriter = statFileWriterIn;
       short s = 141;
       short s2 = 141;
-      this.field_146569_s = this.field_146567_u = this.field_146565_w = AchievementList.openInventory.displayColumn * 24 - s / 2 - 12;
-      this.field_146568_t = this.field_146566_v = this.field_146573_x = AchievementList.openInventory.displayRow * 24 - s2 / 2;
+      this.xScrollO = this.xScrollP = this.xScrollTarget = AchievementList.openInventory.displayColumn * 24 - s / 2 - 12;
+      this.yScrollO = this.yScrollP = this.yScrollTarget = AchievementList.openInventory.displayRow * 24 - s2 / 2;
    }
 
    @Override
@@ -92,62 +92,62 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
          );
       } else {
          if (Mouse.isButtonDown(0)) {
-            int i = (this.width - this.field_146555_f) / 2;
-            int j = (this.height - this.field_146557_g) / 2;
+            int i = (this.width - this.imageWidth) / 2;
+            int j = (this.height - this.imageHeight) / 2;
             int k = i + 8;
             int l = j + 17;
-            if ((this.field_146554_D == 0 || this.field_146554_D == 1) && mouseX >= k && mouseX < k + 224 && mouseY >= l && mouseY < l + 155) {
-               if (this.field_146554_D == 0) {
-                  this.field_146554_D = 1;
+            if ((this.scrolling == 0 || this.scrolling == 1) && mouseX >= k && mouseX < k + 224 && mouseY >= l && mouseY < l + 155) {
+               if (this.scrolling == 0) {
+                  this.scrolling = 1;
                } else {
-                  this.field_146567_u = this.field_146567_u - (mouseX - this.field_146563_h) * this.field_146570_r;
-                  this.field_146566_v = this.field_146566_v - (mouseY - this.field_146564_i) * this.field_146570_r;
-                  this.field_146565_w = this.field_146569_s = this.field_146567_u;
-                  this.field_146573_x = this.field_146568_t = this.field_146566_v;
+                  this.xScrollP = this.xScrollP - (mouseX - this.xLastScroll) * this.zoom;
+                  this.yScrollP = this.yScrollP - (mouseY - this.yLastScroll) * this.zoom;
+                  this.xScrollTarget = this.xScrollO = this.xScrollP;
+                  this.yScrollTarget = this.yScrollO = this.yScrollP;
                }
 
-               this.field_146563_h = mouseX;
-               this.field_146564_i = mouseY;
+               this.xLastScroll = mouseX;
+               this.yLastScroll = mouseY;
             }
          } else {
-            this.field_146554_D = 0;
+            this.scrolling = 0;
          }
 
          int m = Mouse.getDWheel();
-         float f = this.field_146570_r;
+         float f = this.zoom;
          if (m < 0) {
-            this.field_146570_r += 0.25F;
+            this.zoom += 0.25F;
          } else if (m > 0) {
-            this.field_146570_r -= 0.25F;
+            this.zoom -= 0.25F;
          }
 
-         this.field_146570_r = MathHelper.clamp_float(this.field_146570_r, 1.0F, 2.0F);
-         if (this.field_146570_r != f) {
-            float g = f - this.field_146570_r;
-            float h = f * this.field_146555_f;
-            float f2 = f * this.field_146557_g;
-            float f3 = this.field_146570_r * this.field_146555_f;
-            float f4 = this.field_146570_r * this.field_146557_g;
-            this.field_146567_u -= (f3 - h) * 0.5F;
-            this.field_146566_v -= (f4 - f2) * 0.5F;
-            this.field_146565_w = this.field_146569_s = this.field_146567_u;
-            this.field_146573_x = this.field_146568_t = this.field_146566_v;
+         this.zoom = MathHelper.clamp_float(this.zoom, 1.0F, 2.0F);
+         if (this.zoom != f) {
+            float g = f - this.zoom;
+            float h = f * this.imageWidth;
+            float f2 = f * this.imageHeight;
+            float f3 = this.zoom * this.imageWidth;
+            float f4 = this.zoom * this.imageHeight;
+            this.xScrollP -= (f3 - h) * 0.5F;
+            this.yScrollP -= (f4 - f2) * 0.5F;
+            this.xScrollTarget = this.xScrollO = this.xScrollP;
+            this.yScrollTarget = this.yScrollO = this.yScrollP;
          }
 
-         if (this.field_146565_w < field_146572_y) {
-            this.field_146565_w = field_146572_y;
+         if (this.xScrollTarget < X_MIN) {
+            this.xScrollTarget = X_MIN;
          }
 
-         if (this.field_146573_x < field_146571_z) {
-            this.field_146573_x = field_146571_z;
+         if (this.yScrollTarget < Y_MIN) {
+            this.yScrollTarget = Y_MIN;
          }
 
-         if (this.field_146565_w >= field_146559_A) {
-            this.field_146565_w = field_146559_A - 1;
+         if (this.xScrollTarget >= X_MAX) {
+            this.xScrollTarget = X_MAX - 1;
          }
 
-         if (this.field_146573_x >= field_146560_B) {
-            this.field_146573_x = field_146560_B - 1;
+         if (this.yScrollTarget >= Y_MAX) {
+            this.yScrollTarget = Y_MAX - 1;
          }
 
          this.drawDefaultBackground();
@@ -170,54 +170,54 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
    @Override
    public void updateScreen() {
       if (!this.loadingAchievements) {
-         this.field_146569_s = this.field_146567_u;
-         this.field_146568_t = this.field_146566_v;
-         double d = this.field_146565_w - this.field_146567_u;
-         double e = this.field_146573_x - this.field_146566_v;
+         this.xScrollO = this.xScrollP;
+         this.yScrollO = this.yScrollP;
+         double d = this.xScrollTarget - this.xScrollP;
+         double e = this.yScrollTarget - this.yScrollP;
          if (d * d + e * e < 4.0) {
-            this.field_146567_u += d;
-            this.field_146566_v += e;
+            this.xScrollP += d;
+            this.yScrollP += e;
          } else {
-            this.field_146567_u += d * 0.85;
-            this.field_146566_v += e * 0.85;
+            this.xScrollP += d * 0.85;
+            this.yScrollP += e * 0.85;
          }
       }
    }
 
    public void drawTitle() {
-      int i = (this.width - this.field_146555_f) / 2;
-      int j = (this.height - this.field_146557_g) / 2;
+      int i = (this.width - this.imageWidth) / 2;
+      int j = (this.height - this.imageHeight) / 2;
       this.fontRendererObj.drawStringNoShadow(I18n.format("gui.achievements"), i + 15, j + 5, 4210752);
    }
 
    public void drawAchievementScreen(int i, int j, float f) {
-      int k = MathHelper.floor_double(this.field_146569_s + (this.field_146567_u - this.field_146569_s) * f);
-      int l = MathHelper.floor_double(this.field_146568_t + (this.field_146566_v - this.field_146568_t) * f);
-      if (k < field_146572_y) {
-         k = field_146572_y;
+      int k = MathHelper.floor_double(this.xScrollO + (this.xScrollP - this.xScrollO) * f);
+      int l = MathHelper.floor_double(this.yScrollO + (this.yScrollP - this.yScrollO) * f);
+      if (k < X_MIN) {
+         k = X_MIN;
       }
 
-      if (l < field_146571_z) {
-         l = field_146571_z;
+      if (l < Y_MIN) {
+         l = Y_MIN;
       }
 
-      if (k >= field_146559_A) {
-         k = field_146559_A - 1;
+      if (k >= X_MAX) {
+         k = X_MAX - 1;
       }
 
-      if (l >= field_146560_B) {
-         l = field_146560_B - 1;
+      if (l >= Y_MAX) {
+         l = Y_MAX - 1;
       }
 
-      int m = (this.width - this.field_146555_f) / 2;
-      int n = (this.height - this.field_146557_g) / 2;
+      int m = (this.width - this.imageWidth) / 2;
+      int n = (this.height - this.imageHeight) / 2;
       int i2 = m + 16;
       int i3 = n + 17;
       this.zLevel = 0.0F;
       GlStateManager.depthFunc(518);
       GlStateManager.pushMatrix();
       GlStateManager.translate(i2, i3, -200.0F);
-      GlStateManager.scale(1.0F / this.field_146570_r, 1.0F / this.field_146570_r, 0.0F);
+      GlStateManager.scale(1.0F / this.zoom, 1.0F / this.zoom, 0.0F);
       GlStateManager.enableTexture2D();
       GlStateManager.disableLighting();
       GlStateManager.enableRescaleNormal();
@@ -227,8 +227,8 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
       int i6 = (k + 288) % 16;
       int i7 = (l + 288) % 16;
       Random random = new Random();
-      float g = 16.0F / this.field_146570_r;
-      float h = 16.0F / this.field_146570_r;
+      float g = 16.0F / this.zoom;
+      float h = 16.0F / this.zoom;
 
       for (int i8 = 0; i8 * g - i7 < 155.0F; i8++) {
          float f2 = 0.6F - (i5 + i8) / 25.0F * 0.3F;
@@ -237,24 +237,24 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
          for (int i9 = 0; i9 * h - i6 < 224.0F; i9++) {
             random.setSeed(this.mc.getSession().getPlayerID().hashCode() + i4 + i9 + (i5 + i8) * 16);
             int i10 = random.nextInt(1 + i5 + i8) + (i5 + i8) / 2;
-            TextureAtlasSprite textureAtlasSprite = this.func_175371_a(Blocks.sand);
+            TextureAtlasSprite textureAtlasSprite = this.getTexture(Blocks.sand);
             if (i10 > 37 || i5 + i8 == 35) {
                Block block = Blocks.bedrock;
-               textureAtlasSprite = this.func_175371_a(block);
+               textureAtlasSprite = this.getTexture(block);
             } else if (i10 == 22) {
                if (random.nextInt(2) == 0) {
-                  textureAtlasSprite = this.func_175371_a(Blocks.diamond_ore);
+                  textureAtlasSprite = this.getTexture(Blocks.diamond_ore);
                } else {
-                  textureAtlasSprite = this.func_175371_a(Blocks.redstone_ore);
+                  textureAtlasSprite = this.getTexture(Blocks.redstone_ore);
                }
             } else if (i10 == 10) {
-               textureAtlasSprite = this.func_175371_a(Blocks.iron_ore);
+               textureAtlasSprite = this.getTexture(Blocks.iron_ore);
             } else if (i10 == 8) {
-               textureAtlasSprite = this.func_175371_a(Blocks.coal_ore);
+               textureAtlasSprite = this.getTexture(Blocks.coal_ore);
             } else if (i10 > 4) {
-               textureAtlasSprite = this.func_175371_a(Blocks.stone);
+               textureAtlasSprite = this.getTexture(Blocks.stone);
             } else if (i10 > 0) {
-               textureAtlasSprite = this.func_175371_a(Blocks.dirt);
+               textureAtlasSprite = this.getTexture(Blocks.dirt);
             }
 
             this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
@@ -275,7 +275,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
             int i15 = achievement2.parentAchievement.displayRow * 24 - l + 11;
             boolean bl = this.statFileWriter.hasAchievementUnlocked(achievement2);
             boolean bl2 = this.statFileWriter.canUnlockAchievement(achievement2);
-            int i16 = this.statFileWriter.func_150874_c(achievement2);
+            int i16 = this.statFileWriter.countRequirementsUntilAvailable(achievement2);
             if (i16 <= 4) {
                int i17 = -16777216;
                if (bl) {
@@ -300,8 +300,8 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
       }
 
       Achievement achievement3 = null;
-      float f3 = (i - i2) * this.field_146570_r;
-      float f4 = (j - i3) * this.field_146570_r;
+      float f3 = (i - i2) * this.zoom;
+      float f4 = (j - i3) * this.zoom;
       RenderHelper.enableGUIStandardItemLighting();
       GlStateManager.disableLighting();
       GlStateManager.enableRescaleNormal();
@@ -311,8 +311,8 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
          Achievement achievement4 = AchievementList.achievementList.get(i18);
          int i19 = achievement4.displayColumn * 24 - k;
          int i20 = achievement4.displayRow * 24 - l;
-         if (i19 >= -24 && i20 >= -24 && i19 <= 224.0F * this.field_146570_r && i20 <= 155.0F * this.field_146570_r) {
-            int i21 = this.statFileWriter.func_150874_c(achievement4);
+         if (i19 >= -24 && i20 >= -24 && i19 <= 224.0F * this.zoom && i20 <= 155.0F * this.zoom) {
+            int i21 = this.statFileWriter.countRequirementsUntilAvailable(achievement4);
             if (this.statFileWriter.hasAchievementUnlocked(achievement4)) {
                float f5 = 0.75F;
                GlStateManager.color(f5, f5, f5, 1.0F);
@@ -368,7 +368,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
       GlStateManager.popMatrix();
       GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
       this.mc.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
-      this.drawTexturedModalRect(m, n, 0, 0, this.field_146555_f, this.field_146557_g);
+      this.drawTexturedModalRect(m, n, 0, 0, this.imageWidth, this.imageHeight);
       this.zLevel = 0.0F;
       GlStateManager.depthFunc(515);
       GlStateManager.disableDepth();
@@ -379,7 +379,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
          String string2 = achievement3.getDescription();
          int i22 = i + 12;
          int i23 = j - 4;
-         int i24 = this.statFileWriter.func_150874_c(achievement3);
+         int i24 = this.statFileWriter.countRequirementsUntilAvailable(achievement3);
          if (this.statFileWriter.canUnlockAchievement(achievement3)) {
             int i25 = Math.max(this.fontRendererObj.getStringWidth(string), 120);
             int i26 = this.fontRendererObj.splitStringWidth(string2, i25);
@@ -425,7 +425,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
       RenderHelper.disableStandardItemLighting();
    }
 
-   private TextureAtlasSprite func_175371_a(Block block) {
+   private TextureAtlasSprite getTexture(Block block) {
       return Minecraft.getMinecraft().getBlockRendererDispatcher().getBlockModelShapes().getTexture(block.getDefaultState());
    }
 

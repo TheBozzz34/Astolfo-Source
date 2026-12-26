@@ -34,7 +34,7 @@ public final class Announcer extends Module {
    @EventHandler(UpdateEvent.class)
    private Listener<UpdateEvent> onUpdate = updateEvent -> {
       if (updateEvent.getState() == EventState.PRE) {
-         List list = GuiPlayerTabOverlay.field_175252_a.sortedCopy(mc.thePlayer.sendQueue.getPlayerInfoMap());
+         List list = GuiPlayerTabOverlay.ENTRY_ORDERING.sortedCopy(mc.thePlayer.sendQueue.getPlayerInfoMap());
          list.remove(mc.thePlayer.sendQueue.getPlayerInfo(mc.session.getUsername()));
 
          for (Object object : list) {

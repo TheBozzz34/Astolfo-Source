@@ -105,7 +105,7 @@ public class NetHandlerLoginClient implements INetHandlerLoginClient {
 
    @Override
    public void handleDisconnect(S00PacketDisconnect packetIn) {
-      this.networkManager.closeChannel(packetIn.func_149603_c());
+      this.networkManager.closeChannel(packetIn.getReason());
    }
 
    @Override

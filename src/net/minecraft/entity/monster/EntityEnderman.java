@@ -353,8 +353,8 @@ public class EntityEnderman extends EntityMob {
 
    public static class AIFindPlayer extends EntityAINearestAttackableTarget {
       private EntityPlayer player;
-      private int field_179450_h;
-      private int field_179451_i;
+      private int aggroTime;
+      private int teleportTime;
       private EntityEnderman enderman;
 
       public AIFindPlayer(EntityEnderman entityEnderman) {
@@ -379,8 +379,8 @@ public class EntityEnderman extends EntityMob {
 
       @Override
       public void startExecuting() {
-         this.field_179450_h = 5;
-         this.field_179451_i = 0;
+         this.aggroTime = 5;
+         this.teleportTime = 0;
       }
 
       @Override
@@ -410,7 +410,7 @@ public class EntityEnderman extends EntityMob {
       @Override
       public void updateTask() {
          if (this.player != null) {
-            if (--this.field_179450_h <= 0) {
+            if (--this.aggroTime <= 0) {
                this.targetEntity = this.player;
                this.player = null;
                super.startExecuting();
@@ -426,11 +426,11 @@ public class EntityEnderman extends EntityMob {
                      this.enderman.teleportRandomly();
                   }
 
-                  this.field_179451_i = 0;
+                  this.teleportTime = 0;
                } else if (this.targetEntity.getDistanceSqToEntity(this.enderman) > 256.0
-                  && this.field_179451_i++ >= 30
+                  && this.teleportTime++ >= 30
                   && this.enderman.teleportToEntity(this.targetEntity)) {
-                  this.field_179451_i = 0;
+                  this.teleportTime = 0;
                }
             }
 

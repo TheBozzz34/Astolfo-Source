@@ -228,7 +228,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    public boolean doneLoadingTerrain;
    public final Map<UUID, NetworkPlayerInfo> playerInfoMap = Maps.newHashMap();
    public int currentServerMaxPlayers = 20;
-   private boolean field_147308_k = false;
+   private boolean hasStatistics = false;
    private final Random avRandomizer = new Random();
 
    public NetHandlerPlayClient(Minecraft mcIn, GuiScreen guiScreen, NetworkManager networkManager, GameProfile gameProfile) {
@@ -274,14 +274,14 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       double d2 = packetIn.getZ() / ModuleManager.positionDivisor;
       Entity entity = null;
       if (packetIn.getType() == 10) {
-         entity = EntityMinecart.getMinecart(this.clientWorldController, d, e, d2, EntityMinecart.EnumMinecartType.byNetworkID(packetIn.func_149009_m()));
+         entity = EntityMinecart.getMinecart(this.clientWorldController, d, e, d2, EntityMinecart.EnumMinecartType.byNetworkID(packetIn.getData()));
       } else if (packetIn.getType() == 90) {
-         Entity entity2 = this.clientWorldController.getEntityByID(packetIn.func_149009_m());
+         Entity entity2 = this.clientWorldController.getEntityByID(packetIn.getData());
          if (entity2 instanceof EntityPlayer) {
             entity = new EntityFishHook(this.clientWorldController, d, e, d2, (EntityPlayer)entity2);
          }
 
-         packetIn.func_149002_g(0);
+         packetIn.setData(0);
       } else if (packetIn.getType() == 60) {
          entity = new EntityArrow(this.clientWorldController, d, e, d2);
       } else if (packetIn.getType() == 61) {
@@ -290,14 +290,14 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
          entity = new EntityItemFrame(
             this.clientWorldController,
             new BlockPos(MathHelper.floor_double(d), MathHelper.floor_double(e), MathHelper.floor_double(d2)),
-            EnumFacing.getHorizontal(packetIn.func_149009_m())
+            EnumFacing.getHorizontal(packetIn.getData())
          );
-         packetIn.func_149002_g(0);
+         packetIn.setData(0);
       } else if (packetIn.getType() == 77) {
          entity = new EntityLeashKnot(
             this.clientWorldController, new BlockPos(MathHelper.floor_double(d), MathHelper.floor_double(e), MathHelper.floor_double(d2))
          );
-         packetIn.func_149002_g(0);
+         packetIn.setData(0);
       } else if (packetIn.getType() == 65) {
          entity = new EntityEnderPearl(this.clientWorldController, d, e, d2);
       } else if (packetIn.getType() == 72) {
@@ -308,25 +308,25 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
          entity = new EntityLargeFireball(
             this.clientWorldController, d, e, d2, packetIn.getSpeedX() / 8000.0, packetIn.getSpeedY() / 8000.0, packetIn.getSpeedZ() / 8000.0
          );
-         packetIn.func_149002_g(0);
+         packetIn.setData(0);
       } else if (packetIn.getType() == 64) {
          entity = new EntitySmallFireball(
             this.clientWorldController, d, e, d2, packetIn.getSpeedX() / 8000.0, packetIn.getSpeedY() / 8000.0, packetIn.getSpeedZ() / 8000.0
          );
-         packetIn.func_149002_g(0);
+         packetIn.setData(0);
       } else if (packetIn.getType() == 66) {
          entity = new EntityWitherSkull(
             this.clientWorldController, d, e, d2, packetIn.getSpeedX() / 8000.0, packetIn.getSpeedY() / 8000.0, packetIn.getSpeedZ() / 8000.0
          );
-         packetIn.func_149002_g(0);
+         packetIn.setData(0);
       } else if (packetIn.getType() == 62) {
          entity = new EntityEgg(this.clientWorldController, d, e, d2);
       } else if (packetIn.getType() == 73) {
-         entity = new EntityPotion(this.clientWorldController, d, e, d2, packetIn.func_149009_m());
-         packetIn.func_149002_g(0);
+         entity = new EntityPotion(this.clientWorldController, d, e, d2, packetIn.getData());
+         packetIn.setData(0);
       } else if (packetIn.getType() == 75) {
          entity = new EntityExpBottle(this.clientWorldController, d, e, d2);
-         packetIn.func_149002_g(0);
+         packetIn.setData(0);
       } else if (packetIn.getType() == 1) {
          entity = new EntityBoat(this.clientWorldController, d, e, d2);
       } else if (packetIn.getType() == 50) {
@@ -338,8 +338,8 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       } else if (packetIn.getType() == 2) {
          entity = new EntityItem(this.clientWorldController, d, e, d2);
       } else if (packetIn.getType() == 70) {
-         entity = new EntityFallingBlock(this.clientWorldController, d, e, d2, Block.getStateById(packetIn.func_149009_m() & 65535));
-         packetIn.func_149002_g(0);
+         entity = new EntityFallingBlock(this.clientWorldController, d, e, d2, Block.getStateById(packetIn.getData() & 65535));
+         packetIn.setData(0);
       }
 
       if (entity != null) {
@@ -359,9 +359,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 
          entity.setEntityId(packetIn.getEntityID());
          this.clientWorldController.addEntityToWorld(packetIn.getEntityID(), entity);
-         if (packetIn.func_149009_m() > 0) {
+         if (packetIn.getData() > 0) {
             if (packetIn.getType() == 60) {
-               Entity entity3 = this.clientWorldController.getEntityByID(packetIn.func_149009_m());
+               Entity entity3 = this.clientWorldController.getEntityByID(packetIn.getData());
                if (entity3 instanceof EntityLivingBase && entity instanceof EntityArrow) {
                   ((EntityArrow)entity).shootingEntity = entity3;
                }
@@ -398,7 +398,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       double e = packetIn.func_149050_e() / ModuleManager.positionDivisor;
       double d2 = packetIn.func_149049_f() / ModuleManager.positionDivisor;
       EntityLightningBolt entityLightningBolt = null;
-      if (packetIn.func_149053_g() == 1) {
+      if (packetIn.getType() == 1) {
          entityLightningBolt = new EntityLightningBolt(this.clientWorldController, d, e, d2);
       }
 
@@ -408,7 +408,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
          entityLightningBolt.serverPosZ = packetIn.func_149049_f();
          entityLightningBolt.rotationYaw = 0.0F;
          entityLightningBolt.rotationPitch = 0.0F;
-         entityLightningBolt.setEntityId(packetIn.func_149052_c());
+         entityLightningBolt.setEntityId(packetIn.getEntityId());
          this.clientWorldController.addWeatherEffect(entityLightningBolt);
       }
    }
@@ -433,8 +433,8 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    public void handleEntityMetadata(S1CPacketEntityMetadata packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
       Entity entity = this.clientWorldController.getEntityByID(packetIn.getEntityId());
-      if (entity != null && packetIn.func_149376_c() != null) {
-         entity.getDataWatcher().updateWatchedObjectsFromList(packetIn.func_149376_c());
+      if (entity != null && packetIn.getDataManagerEntries() != null) {
+         entity.getDataWatcher().updateWatchedObjectsFromList(packetIn.getDataManagerEntries());
       }
    }
 
@@ -459,7 +459,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 
       entityOtherPlayerMP.setPositionAndRotation(d, e, d2, f, g);
       this.clientWorldController.addEntityToWorld(packetIn.getEntityID(), entityOtherPlayerMP);
-      List list = packetIn.func_148944_c();
+      List list = packetIn.getDataManagerEntries();
       if (list != null) {
          entityOtherPlayerMP.getDataWatcher().updateWatchedObjectsFromList(list);
       }
@@ -507,8 +507,8 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
          double d = entity.serverPosX / ModuleManager.positionDivisor;
          double e = entity.serverPosY / ModuleManager.positionDivisor;
          double d2 = entity.serverPosZ / ModuleManager.positionDivisor;
-         float f = packetIn.func_149060_h() ? packetIn.func_149066_f() * 360 / 256.0F : entity.rotationYaw;
-         float g = packetIn.func_149060_h() ? packetIn.func_149063_g() * 360 / 256.0F : entity.rotationPitch;
+         float f = packetIn.isRotating() ? packetIn.getYaw() * 360 / 256.0F : entity.rotationYaw;
+         float g = packetIn.isRotating() ? packetIn.getPitch() * 360 / 256.0F : entity.rotationPitch;
          entity.setPositionAndRotation2(d, e, d2, f, g, 3, false);
          entity.onGround = packetIn.getOnGround();
       }
@@ -542,29 +542,29 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       double d2 = packetIn.getZ();
       float f = packetIn.getYaw();
       float g = packetIn.getPitch();
-      if (packetIn.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.X)) {
+      if (packetIn.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.X)) {
          d += entityPlayerSP.posX;
       } else {
          entityPlayerSP.motionX = 0.0;
       }
 
-      if (packetIn.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.Y)) {
+      if (packetIn.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.Y)) {
          e += entityPlayerSP.posY;
       } else {
          entityPlayerSP.motionY = 0.0;
       }
 
-      if (packetIn.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.Z)) {
+      if (packetIn.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.Z)) {
          d2 += entityPlayerSP.posZ;
       } else {
          entityPlayerSP.motionZ = 0.0;
       }
 
-      if (packetIn.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.X_ROT)) {
+      if (packetIn.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.X_ROT)) {
          g += entityPlayerSP.rotationPitch;
       }
 
-      if (packetIn.func_179834_f().contains(S08PacketPlayerPosLook.EnumFlags.Y_ROT)) {
+      if (packetIn.getFlags().contains(S08PacketPlayerPosLook.EnumFlags.Y_ROT)) {
          f += entityPlayerSP.rotationYaw;
       }
 
@@ -594,7 +594,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    @Override
    public void handleChunkData(S21PacketChunkData packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
-      if (packetIn.func_149274_i()) {
+      if (packetIn.isFullChunk()) {
          if (packetIn.getExtractedSize() == 0) {
             this.clientWorldController.doPreChunk(packetIn.getChunkX(), packetIn.getChunkZ(), false);
             return;
@@ -608,12 +608,12 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
             packetIn.getChunkX() << 4, 0, packetIn.getChunkZ() << 4, (packetIn.getChunkX() << 4) + 15, 256, (packetIn.getChunkZ() << 4) + 15
          );
       Chunk chunk = this.clientWorldController.getChunkFromChunkCoords(packetIn.getChunkX(), packetIn.getChunkZ());
-      chunk.fillChunk(packetIn.getExtractedDataBytes(), packetIn.getExtractedSize(), packetIn.func_149274_i());
+      chunk.fillChunk(packetIn.getExtractedDataBytes(), packetIn.getExtractedSize(), packetIn.isFullChunk());
       this.clientWorldController
          .markBlockRangeForRenderUpdate(
             packetIn.getChunkX() << 4, 0, packetIn.getChunkZ() << 4, (packetIn.getChunkX() << 4) + 15, 256, (packetIn.getChunkZ() << 4) + 15
          );
-      if (!packetIn.func_149274_i() || !(this.clientWorldController.provider instanceof WorldProviderSurface)) {
+      if (!packetIn.isFullChunk() || !(this.clientWorldController.provider instanceof WorldProviderSurface)) {
          chunk.resetRelightChecks();
       }
    }
@@ -649,9 +649,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       if (this.guiScreenServer != null) {
          if (this.guiScreenServer instanceof GuiScreenRealmsProxy) {
             this.gameController
-               .displayGuiScreen(
-                  new DisconnectedRealmsScreen(((GuiScreenRealmsProxy)this.guiScreenServer).func_154321_a(), "disconnect.lost", reason).getProxy()
-               );
+               .displayGuiScreen(new DisconnectedRealmsScreen(((GuiScreenRealmsProxy)this.guiScreenServer).getProxy(), "disconnect.lost", reason).getProxy());
          } else {
             this.gameController.displayGuiScreen(new GuiDisconnected(this.guiScreenServer, "disconnect.lost", reason));
          }
@@ -756,7 +754,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       entityLivingBase.motionY = packetIn.getVelocityY() / 8000.0F;
       entityLivingBase.motionZ = packetIn.getVelocityZ() / 8000.0F;
       this.clientWorldController.addEntityToWorld(packetIn.getEntityID(), entityLivingBase);
-      List list = packetIn.func_149027_c();
+      List list = packetIn.getDataManagerEntries();
       if (list != null) {
          entityLivingBase.getDataWatcher().updateWatchedObjectsFromList(list);
       }
@@ -838,7 +836,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    @Override
    public void handleSetExperience(S1FPacketSetExperience packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
-      this.gameController.thePlayer.setXPStats(packetIn.func_149397_c(), packetIn.getTotalExperience(), packetIn.getLevel());
+      this.gameController.thePlayer.setXPStats(packetIn.getExperienceBar(), packetIn.getTotalExperience(), packetIn.getLevel());
    }
 
    @Override
@@ -877,9 +875,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
          packetIn.getAffectedBlockPositions()
       );
       explosion.doExplosionB(true);
-      this.gameController.thePlayer.motionX = this.gameController.thePlayer.motionX + packetIn.func_149149_c();
-      this.gameController.thePlayer.motionY = this.gameController.thePlayer.motionY + packetIn.func_149144_d();
-      this.gameController.thePlayer.motionZ = this.gameController.thePlayer.motionZ + packetIn.func_149147_e();
+      this.gameController.thePlayer.motionX = this.gameController.thePlayer.motionX + packetIn.getMotionX();
+      this.gameController.thePlayer.motionY = this.gameController.thePlayer.motionY + packetIn.getMotionY();
+      this.gameController.thePlayer.motionZ = this.gameController.thePlayer.motionZ + packetIn.getMotionZ();
    }
 
    @Override
@@ -912,8 +910,8 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    public void handleSetSlot(S2FPacketSetSlot packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
       EntityPlayerSP entityPlayerSP = this.gameController.thePlayer;
-      if (packetIn.func_149175_c() == -1) {
-         entityPlayerSP.inventory.setItemStack(packetIn.func_149174_e());
+      if (packetIn.getWindowId() == -1) {
+         entityPlayerSP.inventory.setItemStack(packetIn.getStack());
       } else {
          boolean bl = false;
          if (this.gameController.currentScreen instanceof GuiContainerCreative) {
@@ -921,15 +919,15 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
             bl = guiContainerCreative.getSelectedTabIndex() != CreativeTabs.tabInventory.getTabIndex();
          }
 
-         if (packetIn.func_149175_c() == 0 && packetIn.func_149173_d() >= 36 && packetIn.func_149173_d() < 45) {
-            ItemStack itemStack = entityPlayerSP.inventoryContainer.getSlot(packetIn.func_149173_d()).getStack();
-            if (packetIn.func_149174_e() != null && (itemStack == null || itemStack.stackSize < packetIn.func_149174_e().stackSize)) {
-               packetIn.func_149174_e().animationsToGo = 5;
+         if (packetIn.getWindowId() == 0 && packetIn.getSlot() >= 36 && packetIn.getSlot() < 45) {
+            ItemStack itemStack = entityPlayerSP.inventoryContainer.getSlot(packetIn.getSlot()).getStack();
+            if (packetIn.getStack() != null && (itemStack == null || itemStack.stackSize < packetIn.getStack().stackSize)) {
+               packetIn.getStack().animationsToGo = 5;
             }
 
-            entityPlayerSP.inventoryContainer.putStackInSlot(packetIn.func_149173_d(), packetIn.func_149174_e());
-         } else if (packetIn.func_149175_c() == entityPlayerSP.openContainer.windowId && (packetIn.func_149175_c() != 0 || !bl)) {
-            entityPlayerSP.openContainer.putStackInSlot(packetIn.func_149173_d(), packetIn.func_149174_e());
+            entityPlayerSP.inventoryContainer.putStackInSlot(packetIn.getSlot(), packetIn.getStack());
+         } else if (packetIn.getWindowId() == entityPlayerSP.openContainer.windowId && (packetIn.getWindowId() != 0 || !bl)) {
+            entityPlayerSP.openContainer.putStackInSlot(packetIn.getSlot(), packetIn.getStack());
          }
       }
    }
@@ -945,7 +943,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
          container = entityPlayerSP.openContainer;
       }
 
-      if (container != null && !packetIn.func_148888_e()) {
+      if (container != null && !packetIn.wasAccepted()) {
          this.addToSendQueue(new C0FPacketConfirmTransaction(packetIn.getWindowId(), packetIn.getActionNumber(), true));
       }
    }
@@ -954,9 +952,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    public void handleWindowItems(S30PacketWindowItems packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
       EntityPlayerSP entityPlayerSP = this.gameController.thePlayer;
-      if (packetIn.func_148911_c() == 0) {
+      if (packetIn.getWindowId() == 0) {
          entityPlayerSP.inventoryContainer.putStacksInSlots(packetIn.getItemStacks());
-      } else if (packetIn.func_148911_c() == entityPlayerSP.openContainer.windowId) {
+      } else if (packetIn.getWindowId() == entityPlayerSP.openContainer.windowId) {
          entityPlayerSP.openContainer.putStacksInSlots(packetIn.getItemStacks());
       }
    }
@@ -1076,7 +1074,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
       EntityPlayerSP entityPlayerSP = this.gameController.thePlayer;
       int i = packetIn.getGameState();
-      float f = packetIn.func_149137_d();
+      float f = packetIn.getValue();
       int j = MathHelper.floor_float(f + 0.5F);
       if (i >= 0 && i < S2BPacketChangeGameState.MESSAGE_NAMES.length && S2BPacketChangeGameState.MESSAGE_NAMES[i] != null) {
          entityPlayerSP.addChatComponentMessage(new ChatComponentTranslation(S2BPacketChangeGameState.MESSAGE_NAMES[i]));
@@ -1155,11 +1153,11 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
       boolean bl = false;
 
-      for (Entry entry : packetIn.func_148974_c().entrySet()) {
+      for (Entry entry : packetIn.getStatisticMap().entrySet()) {
          StatBase statBase = (StatBase)entry.getKey();
          int i = (Integer)entry.getValue();
          if (statBase.isAchievement() && i > 0) {
-            if (this.field_147308_k && this.gameController.thePlayer.getStatFileWriter().readStat(statBase) == 0) {
+            if (this.hasStatistics && this.gameController.thePlayer.getStatFileWriter().readStat(statBase) == 0) {
                Achievement achievement = (Achievement)statBase;
                this.gameController.guiAchievement.displayAchievement(achievement);
                if (statBase == AchievementList.openInventory) {
@@ -1174,11 +1172,11 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
          this.gameController.thePlayer.getStatFileWriter().unlockAchievement(this.gameController.thePlayer, statBase, i);
       }
 
-      if (!this.field_147308_k && !bl && this.gameController.gameSettings.showInventoryAchievementHint) {
+      if (!this.hasStatistics && !bl && this.gameController.gameSettings.showInventoryAchievementHint) {
          this.gameController.guiAchievement.displayUnformattedAchievement(AchievementList.openInventory);
       }
 
-      this.field_147308_k = true;
+      this.hasStatistics = true;
       if (this.gameController.currentScreen instanceof IProgressMeter) {
          ((IProgressMeter)this.gameController.currentScreen).doneLoading();
       }
@@ -1189,8 +1187,8 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
       Entity entity = this.clientWorldController.getEntityByID(packetIn.getEntityId());
       if (entity instanceof EntityLivingBase) {
-         PotionEffect potionEffect = new PotionEffect(packetIn.getEffectId(), packetIn.getDuration(), packetIn.getAmplifier(), false, packetIn.func_179707_f());
-         potionEffect.setPotionDurationMax(packetIn.func_149429_c());
+         PotionEffect potionEffect = new PotionEffect(packetIn.getEffectId(), packetIn.getDuration(), packetIn.getAmplifier(), false, packetIn.doesShowParticles());
+         potionEffect.setPotionDurationMax(packetIn.isMaxDuration());
          ((EntityLivingBase)entity).addPotionEffect(potionEffect);
       }
    }
@@ -1198,15 +1196,15 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    @Override
    public void handleCombatEvent(S42PacketCombatEvent packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
-      Entity entity = this.clientWorldController.getEntityByID(packetIn.field_179775_c);
+      Entity entity = this.clientWorldController.getEntityByID(packetIn.entityId);
       if (!(entity instanceof EntityLivingBase)) {
          Object object = null;
       }
 
       if (packetIn.eventType == S42PacketCombatEvent.Event.END_COMBAT) {
-         long l = 1000 * packetIn.field_179772_d / 20;
+         long l = 1000 * packetIn.duration / 20;
       } else if (packetIn.eventType == S42PacketCombatEvent.Event.ENTITY_DIED) {
-         Entity entity2 = this.clientWorldController.getEntityByID(packetIn.field_179774_b);
+         Entity entity2 = this.clientWorldController.getEntityByID(packetIn.playerId);
          if (entity2 instanceof EntityPlayer) {
          }
       }
@@ -1231,7 +1229,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    @Override
    public void handleWorldBorder(S44PacketWorldBorder packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
-      packetIn.func_179788_a(this.clientWorldController.getWorldBorder());
+      packetIn.apply(this.clientWorldController.getWorldBorder());
    }
 
    @Override
@@ -1315,7 +1313,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 
    @Override
    public void handleKeepAlive(S00PacketKeepAlive packetIn) {
-      this.addToSendQueue(new C00PacketKeepAlive(packetIn.func_149134_c()));
+      this.addToSendQueue(new C00PacketKeepAlive(packetIn.getId()));
    }
 
    @Override
@@ -1333,7 +1331,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    @Override
    public void handleTabComplete(S3APacketTabComplete packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
-      String[] strings = packetIn.func_149630_c();
+      String[] strings = packetIn.getMatches();
       if (this.gameController.currentScreen instanceof GuiChat) {
          GuiChat guiChat = (GuiChat)this.gameController.currentScreen;
          guiChat.onAutocompleteResponse(strings);
@@ -1448,7 +1446,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
                                              .sendPacket(new C19PacketResourcePackStatus(string2, C19PacketResourcePackStatus.Action.DECLINED));
                                        }
 
-                                       ServerList.func_147414_b(NetHandlerPlayClient.this.gameController.getCurrentServerData());
+                                       ServerList.saveSingleServer(NetHandlerPlayClient.this.gameController.getCurrentServerData());
                                        NetHandlerPlayClient.this.gameController.displayGuiScreen((GuiScreen)null);
                                     }
                                  },
@@ -1549,17 +1547,17 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    public void handleScoreboardObjective(S3BPacketScoreboardObjective packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
       Scoreboard scoreboard = this.clientWorldController.getScoreboard();
-      if (packetIn.func_149338_e() == 0) {
-         ScoreObjective scoreObjective = scoreboard.addScoreObjective(packetIn.func_149339_c(), IScoreObjectiveCriteria.DUMMY);
-         scoreObjective.setDisplayName(packetIn.func_149337_d());
-         scoreObjective.setRenderType(packetIn.func_179817_d());
+      if (packetIn.getAction() == 0) {
+         ScoreObjective scoreObjective = scoreboard.addScoreObjective(packetIn.getObjectiveName(), IScoreObjectiveCriteria.DUMMY);
+         scoreObjective.setDisplayName(packetIn.getObjectiveValue());
+         scoreObjective.setRenderType(packetIn.getRenderType());
       } else {
-         ScoreObjective scoreObjective2 = scoreboard.getObjective(packetIn.func_149339_c());
-         if (packetIn.func_149338_e() == 1) {
+         ScoreObjective scoreObjective2 = scoreboard.getObjective(packetIn.getObjectiveName());
+         if (packetIn.getAction() == 1) {
             scoreboard.removeObjective(scoreObjective2);
-         } else if (packetIn.func_149338_e() == 2) {
-            scoreObjective2.setDisplayName(packetIn.func_149337_d());
-            scoreObjective2.setRenderType(packetIn.func_179817_d());
+         } else if (packetIn.getAction() == 2) {
+            scoreObjective2.setDisplayName(packetIn.getObjectiveValue());
+            scoreObjective2.setRenderType(packetIn.getRenderType());
          }
       }
    }
@@ -1585,11 +1583,11 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
    public void handleDisplayScoreboard(S3DPacketDisplayScoreboard packetIn) {
       PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
       Scoreboard scoreboard = this.clientWorldController.getScoreboard();
-      if (packetIn.func_149370_d().length() == 0) {
-         scoreboard.setObjectiveInDisplaySlot(packetIn.func_149371_c(), (ScoreObjective)null);
+      if (packetIn.getName().length() == 0) {
+         scoreboard.setObjectiveInDisplaySlot(packetIn.getPosition(), (ScoreObjective)null);
       } else {
-         ScoreObjective scoreObjective = scoreboard.getObjective(packetIn.func_149370_d());
-         scoreboard.setObjectiveInDisplaySlot(packetIn.func_149371_c(), scoreObjective);
+         ScoreObjective scoreObjective = scoreboard.getObjective(packetIn.getName());
+         scoreboard.setObjectiveInDisplaySlot(packetIn.getPosition(), scoreObjective);
       }
    }
 
@@ -1608,9 +1606,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
          scorePlayerTeam.setTeamName(packetIn.getDisplayName());
          scorePlayerTeam.setNamePrefix(packetIn.getPrefix());
          scorePlayerTeam.setNameSuffix(packetIn.getSuffix());
-         scorePlayerTeam.setChatFormat(EnumChatFormatting.func_175744_a(packetIn.getColor()));
-         scorePlayerTeam.func_98298_a(packetIn.getFriendlyFlags());
-         Team.EnumVisible enumVisible = Team.EnumVisible.func_178824_a(packetIn.getNameTagVisibility());
+         scorePlayerTeam.setChatFormat(EnumChatFormatting.fromColorIndex(packetIn.getColor()));
+         scorePlayerTeam.setFriendlyFlags(packetIn.getFriendlyFlags());
+         Team.EnumVisible enumVisible = Team.EnumVisible.getByName(packetIn.getNameTagVisibility());
          if (enumVisible != null) {
             scorePlayerTeam.setNameTagVisibility(enumVisible);
          }
@@ -1698,16 +1696,16 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 
          BaseAttributeMap baseAttributeMap = ((EntityLivingBase)entity2).getAttributeMap();
 
-         for (S20PacketEntityProperties.Snapshot snapshot : packetIn.func_149441_d()) {
-            IAttributeInstance iAttributeInstance = baseAttributeMap.getAttributeInstanceByName(snapshot.func_151409_a());
+         for (S20PacketEntityProperties.Snapshot snapshot : packetIn.getSnapshots()) {
+            IAttributeInstance iAttributeInstance = baseAttributeMap.getAttributeInstanceByName(snapshot.getName());
             if (iAttributeInstance == null) {
-               iAttributeInstance = baseAttributeMap.registerAttribute(new RangedAttribute((IAttribute)null, snapshot.func_151409_a(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
+               iAttributeInstance = baseAttributeMap.registerAttribute(new RangedAttribute((IAttribute)null, snapshot.getName(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
             }
 
-            iAttributeInstance.setBaseValue(snapshot.func_151410_b());
+            iAttributeInstance.setBaseValue(snapshot.getBaseValue());
             iAttributeInstance.removeAllModifiers();
 
-            for (AttributeModifier attributeModifier : snapshot.func_151408_c()) {
+            for (AttributeModifier attributeModifier : snapshot.getModifiers()) {
                iAttributeInstance.applyModifier(attributeModifier);
             }
          }

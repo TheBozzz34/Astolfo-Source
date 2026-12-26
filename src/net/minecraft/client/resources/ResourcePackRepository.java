@@ -80,7 +80,7 @@ public class ResourcePackRepository {
 
          for (ResourcePackRepository.Entry entry : this.repositoryEntriesAll) {
             if (entry.getResourcePackName().equals(string)) {
-               if (entry.func_183027_f() == 1 || settings.incompatibleResourcePacks.contains(entry.getResourcePackName())) {
+               if (entry.getPackFormat() == 1 || settings.incompatibleResourcePacks.contains(entry.getResourcePackName())) {
                   this.repositoryEntries.add(entry);
                   break;
                }
@@ -314,7 +314,7 @@ public class ResourcePackRepository {
             : this.rePackMetadataSection.getPackDescription().getFormattedText();
       }
 
-      public int func_183027_f() {
+      public int getPackFormat() {
          return this.rePackMetadataSection.getPackFormat();
       }
 

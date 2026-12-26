@@ -11,11 +11,11 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.world.World;
 
 public class RecipeFireworks implements IRecipe {
-   private ItemStack field_92102_a;
+   private ItemStack resultItem;
 
    @Override
    public boolean matches(InventoryCrafting inv, World worldIn) {
-      this.field_92102_a = null;
+      this.resultItem = null;
       int i = 0;
       int j = 0;
       int k = 0;
@@ -60,7 +60,7 @@ public class RecipeFireworks implements IRecipe {
       }
 
       if (j >= 1 && i == 1 && m == 0) {
-         this.field_92102_a = new ItemStack(Items.fireworks);
+         this.resultItem = new ItemStack(Items.fireworks);
          if (l > 0) {
             NBTTagCompound nbtTagCompound = new NBTTagCompound();
             NBTTagCompound nbtTagCompound2 = new NBTTagCompound();
@@ -76,12 +76,12 @@ public class RecipeFireworks implements IRecipe {
             nbtTagCompound2.setTag("Explosions", nbtTagList);
             nbtTagCompound2.setByte("Flight", (byte)j);
             nbtTagCompound.setTag("Fireworks", nbtTagCompound2);
-            this.field_92102_a.setTagCompound(nbtTagCompound);
+            this.resultItem.setTagCompound(nbtTagCompound);
          }
 
          return true;
       } else if (j == 1 && i == 0 && l == 0 && k > 0 && n <= 1) {
-         this.field_92102_a = new ItemStack(Items.firework_charge);
+         this.resultItem = new ItemStack(Items.firework_charge);
          NBTTagCompound nbtTagCompound3 = new NBTTagCompound();
          NBTTagCompound nbtTagCompound4 = new NBTTagCompound();
          byte b = 0;
@@ -117,7 +117,7 @@ public class RecipeFireworks implements IRecipe {
          nbtTagCompound4.setIntArray("Colors", ints);
          nbtTagCompound4.setByte("Type", b);
          nbtTagCompound3.setTag("Explosion", nbtTagCompound4);
-         this.field_92102_a.setTagCompound(nbtTagCompound3);
+         this.resultItem.setTagCompound(nbtTagCompound3);
          return true;
       } else if (j == 0 && i == 0 && l == 1 && k > 0 && k == m) {
          ArrayList arrayList2 = Lists.newArrayList();
@@ -128,8 +128,8 @@ public class RecipeFireworks implements IRecipe {
                if (itemStack4.getItem() == Items.dye) {
                   arrayList2.add(ItemDye.dyeColors[itemStack4.getMetadata() & 15]);
                } else if (itemStack4.getItem() == Items.firework_charge) {
-                  this.field_92102_a = itemStack4.copy();
-                  this.field_92102_a.stackSize = 1;
+                  this.resultItem = itemStack4.copy();
+                  this.resultItem.stackSize = 1;
                }
             }
          }
@@ -140,8 +140,8 @@ public class RecipeFireworks implements IRecipe {
             ints2[i7] = (Integer)arrayList2.get(i7);
          }
 
-         if (this.field_92102_a != null && this.field_92102_a.hasTagCompound()) {
-            NBTTagCompound nbtTagCompound5 = this.field_92102_a.getTagCompound().getCompoundTag("Explosion");
+         if (this.resultItem != null && this.resultItem.hasTagCompound()) {
+            NBTTagCompound nbtTagCompound5 = this.resultItem.getTagCompound().getCompoundTag("Explosion");
             if (nbtTagCompound5 == null) {
                return false;
             }
@@ -158,7 +158,7 @@ public class RecipeFireworks implements IRecipe {
 
    @Override
    public ItemStack getCraftingResult(InventoryCrafting inv) {
-      return this.field_92102_a.copy();
+      return this.resultItem.copy();
    }
 
    @Override
@@ -168,7 +168,7 @@ public class RecipeFireworks implements IRecipe {
 
    @Override
    public ItemStack getRecipeOutput() {
-      return this.field_92102_a;
+      return this.resultItem;
    }
 
    @Override

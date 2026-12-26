@@ -13,7 +13,7 @@ public class S08PacketPlayerPosLook implements Packet<INetHandlerPlayClient> {
    private double z;
    private float yaw;
    private float pitch;
-   private Set<S08PacketPlayerPosLook.EnumFlags> field_179835_f;
+   private Set<S08PacketPlayerPosLook.EnumFlags> flags;
 
    public S08PacketPlayerPosLook() {
    }
@@ -24,7 +24,7 @@ public class S08PacketPlayerPosLook implements Packet<INetHandlerPlayClient> {
       this.z = zIn;
       this.yaw = yawIn;
       this.pitch = pitchIn;
-      this.field_179835_f = set;
+      this.flags = set;
    }
 
    @Override
@@ -34,7 +34,7 @@ public class S08PacketPlayerPosLook implements Packet<INetHandlerPlayClient> {
       this.z = buf.readDouble();
       this.yaw = buf.readFloat();
       this.pitch = buf.readFloat();
-      this.field_179835_f = S08PacketPlayerPosLook.EnumFlags.func_180053_a(buf.readUnsignedByte());
+      this.flags = S08PacketPlayerPosLook.EnumFlags.func_180053_a(buf.readUnsignedByte());
    }
 
    @Override
@@ -44,7 +44,7 @@ public class S08PacketPlayerPosLook implements Packet<INetHandlerPlayClient> {
       buf.writeDouble(this.z);
       buf.writeFloat(this.yaw);
       buf.writeFloat(this.pitch);
-      buf.writeByte(S08PacketPlayerPosLook.EnumFlags.func_180056_a(this.field_179835_f));
+      buf.writeByte(S08PacketPlayerPosLook.EnumFlags.func_180056_a(this.flags));
    }
 
    public void processPacket(INetHandlerPlayClient handler) {
@@ -79,8 +79,8 @@ public class S08PacketPlayerPosLook implements Packet<INetHandlerPlayClient> {
       this.pitch = f;
    }
 
-   public Set<S08PacketPlayerPosLook.EnumFlags> func_179834_f() {
-      return this.field_179835_f;
+   public Set<S08PacketPlayerPosLook.EnumFlags> getFlags() {
+      return this.flags;
    }
 
    public enum EnumFlags {

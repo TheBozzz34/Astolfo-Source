@@ -78,7 +78,7 @@ public class ChunkProviderGenerate implements IChunkProvider {
       }
 
       if (structuresJson != null) {
-         this.settings = ChunkProviderSettings.Factory.jsonToFactory(structuresJson).func_177864_b();
+         this.settings = ChunkProviderSettings.Factory.jsonToFactory(structuresJson).build();
          this.oceanBlockTmpl = this.settings.useLavaOceans ? Blocks.lava : Blocks.water;
          worldIn.setSeaLevel(this.settings.seaLevel);
       }
@@ -145,7 +145,7 @@ public class ChunkProviderGenerate implements IChunkProvider {
 
    public void replaceBlocksForBiome(int x, int z, ChunkPrimer primer, BiomeGenBase[] biomeGens) {
       double d = 0.03125;
-      this.stoneNoise = this.field_147430_m.func_151599_a(this.stoneNoise, x * 16, z * 16, 16, 16, d * 2.0, d * 2.0, 1.0);
+      this.stoneNoise = this.field_147430_m.getRegion(this.stoneNoise, x * 16, z * 16, 16, 16, d * 2.0, d * 2.0, 1.0);
 
       for (int i = 0; i < 16; i++) {
          for (int j = 0; j < 16; j++) {
@@ -438,7 +438,7 @@ public class ChunkProviderGenerate implements IChunkProvider {
    public List<BiomeGenBase.SpawnListEntry> getPossibleCreatures(EnumCreatureType creatureType, BlockPos pos) {
       BiomeGenBase biomeGenBase = this.worldObj.getBiomeGenForCoords(pos);
       if (this.mapFeaturesEnabled) {
-         if (creatureType == EnumCreatureType.MONSTER && this.scatteredFeatureGenerator.func_175798_a(pos)) {
+         if (creatureType == EnumCreatureType.MONSTER && this.scatteredFeatureGenerator.isSwampHut(pos)) {
             return this.scatteredFeatureGenerator.getScatteredFeatureSpawnList();
          }
 

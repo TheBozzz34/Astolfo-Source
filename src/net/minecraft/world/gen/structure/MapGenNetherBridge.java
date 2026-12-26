@@ -52,7 +52,7 @@ public class MapGenNetherBridge extends MapGenStructure {
          StructureNetherBridgePieces.Start start = new StructureNetherBridgePieces.Start(random2, (i << 4) + 2, (j << 4) + 2);
          this.components.add(start);
          start.buildComponent(start, this.components, random2);
-         List list = start.field_74967_d;
+         List list = start.pendingChildren;
 
          while (!list.isEmpty()) {
             int k = random2.nextInt(list.size());

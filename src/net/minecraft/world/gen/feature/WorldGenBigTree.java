@@ -26,7 +26,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
    public int trunkSize = 1;
    public int heightLimitLimit = 12;
    public int leafDistanceLimit = 4;
-   public List<WorldGenBigTree.FoliageCoordinates> field_175948_j;
+   public List<WorldGenBigTree.FoliageCoordinates> foliageCoords;
 
    public WorldGenBigTree(boolean bl) {
       super(bl);
@@ -45,8 +45,8 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
 
       int j = this.basePos.getY() + this.height;
       int k = this.heightLimit - this.leafDistanceLimit;
-      this.field_175948_j = Lists.newArrayList();
-      this.field_175948_j.add(new WorldGenBigTree.FoliageCoordinates(this.basePos.up(k), j));
+      this.foliageCoords = Lists.newArrayList();
+      this.foliageCoords.add(new WorldGenBigTree.FoliageCoordinates(this.basePos.up(k), j));
 
       for (; k >= 0; k--) {
          float f = this.layerSize(k);
@@ -65,7 +65,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
                   int i2 = d4 > j ? j : (int)d4;
                   BlockPos blockPos3 = new BlockPos(this.basePos.getX(), i2, this.basePos.getZ());
                   if (this.checkBlockLine(blockPos3, blockPos) == -1) {
-                     this.field_175948_j.add(new WorldGenBigTree.FoliageCoordinates(blockPos, blockPos3.getY()));
+                     this.foliageCoords.add(new WorldGenBigTree.FoliageCoordinates(blockPos, blockPos3.getY()));
                   }
                }
             }
@@ -73,7 +73,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
       }
    }
 
-   public void func_181631_a(BlockPos blockPos, float f, IBlockState iBlockState) {
+   public void crosSection(BlockPos blockPos, float f, IBlockState iBlockState) {
       int i = (int)(f + 0.618);
 
       for (int j = -i; j <= i; j++) {
@@ -112,11 +112,11 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
 
    public void generateLeafNode(BlockPos pos) {
       for (int i = 0; i < this.leafDistanceLimit; i++) {
-         this.func_181631_a(pos.up(i), this.leafSize(i), Blocks.leaves.getDefaultState().withProperty(BlockLeaves.CHECK_DECAY, false));
+         this.crosSection(pos.up(i), this.leafSize(i), Blocks.leaves.getDefaultState().withProperty(BlockLeaves.CHECK_DECAY, false));
       }
    }
 
-   public void func_175937_a(BlockPos blockPos, BlockPos blockPos2, Block block) {
+   public void limb(BlockPos blockPos, BlockPos blockPos2, Block block) {
       BlockPos blockPos3 = blockPos2.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
       int i = this.getGreatestDistance(blockPos3);
       float f = (float)blockPos3.getX() / i;
@@ -125,7 +125,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
 
       for (int j = 0; j <= i; j++) {
          BlockPos blockPos4 = blockPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
-         BlockLog.EnumAxis enumAxis = this.func_175938_b(blockPos, blockPos4);
+         BlockLog.EnumAxis enumAxis = this.getLogAxis(blockPos, blockPos4);
          this.setBlockAndNotifyAdequately(this.world, blockPos4, block.getDefaultState().withProperty(BlockLog.LOG_AXIS, enumAxis));
       }
    }
@@ -137,7 +137,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
       return k > i && k > j ? k : (j > i ? j : i);
    }
 
-   private BlockLog.EnumAxis func_175938_b(BlockPos blockPos, BlockPos blockPos2) {
+   private BlockLog.EnumAxis getLogAxis(BlockPos blockPos, BlockPos blockPos2) {
       BlockLog.EnumAxis enumAxis = BlockLog.EnumAxis.Y;
       int i = Math.abs(blockPos2.getX() - blockPos.getX());
       int j = Math.abs(blockPos2.getZ() - blockPos.getZ());
@@ -154,7 +154,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
    }
 
    public void generateLeaves() {
-      for (WorldGenBigTree.FoliageCoordinates foliageCoordinates : this.field_175948_j) {
+      for (WorldGenBigTree.FoliageCoordinates foliageCoordinates : this.foliageCoords) {
          this.generateLeafNode(foliageCoordinates);
       }
    }
@@ -167,20 +167,20 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
       BlockPos blockPos = this.basePos;
       BlockPos blockPos2 = this.basePos.up(this.height);
       Block block = Blocks.log;
-      this.func_175937_a(blockPos, blockPos2, block);
+      this.limb(blockPos, blockPos2, block);
       if (this.trunkSize == 2) {
-         this.func_175937_a(blockPos.east(), blockPos2.east(), block);
-         this.func_175937_a(blockPos.east().south(), blockPos2.east().south(), block);
-         this.func_175937_a(blockPos.south(), blockPos2.south(), block);
+         this.limb(blockPos.east(), blockPos2.east(), block);
+         this.limb(blockPos.east().south(), blockPos2.east().south(), block);
+         this.limb(blockPos.south(), blockPos2.south(), block);
       }
    }
 
    public void generateLeafNodeBases() {
-      for (WorldGenBigTree.FoliageCoordinates foliageCoordinates : this.field_175948_j) {
-         int i = foliageCoordinates.func_177999_q();
+      for (WorldGenBigTree.FoliageCoordinates foliageCoordinates : this.foliageCoords) {
+         int i = foliageCoordinates.getBranchBase();
          BlockPos blockPos = new BlockPos(this.basePos.getX(), i, this.basePos.getZ());
          if (!blockPos.equals(foliageCoordinates) && this.leafNodeNeedsBase(i - this.basePos.getY())) {
-            this.func_175937_a(blockPos, foliageCoordinates, Blocks.log);
+            this.limb(blockPos, foliageCoordinates, Blocks.log);
          }
       }
    }
@@ -197,7 +197,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
 
       for (int j = 0; j <= i; j++) {
          BlockPos blockPos2 = posOne.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
-         if (!this.func_150523_a(this.world.getBlockState(blockPos2).getBlock())) {
+         if (!this.canGrowInto(this.world.getBlockState(blockPos2).getBlock())) {
             return j;
          }
       }
@@ -206,7 +206,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
    }
 
    @Override
-   public void func_175904_e() {
+   public void setDecorationDefaults() {
       this.leafDistanceLimit = 5;
    }
 
@@ -250,15 +250,15 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
    }
 
    public static class FoliageCoordinates extends BlockPos {
-      private final int field_178000_b;
+      private final int branchBase;
 
       public FoliageCoordinates(BlockPos blockPos, int i) {
          super(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-         this.field_178000_b = i;
+         this.branchBase = i;
       }
 
-      public int func_177999_q() {
-         return this.field_178000_b;
+      public int getBranchBase() {
+         return this.branchBase;
       }
    }
 }

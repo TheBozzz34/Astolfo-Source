@@ -42,7 +42,7 @@ public class CommandClone extends CommandBase {
       BlockPos blockPos2 = parseBlockPos(sender, args, 3, false);
       BlockPos blockPos3 = parseBlockPos(sender, args, 6, false);
       StructureBoundingBox structureBoundingBox = new StructureBoundingBox(blockPos, blockPos2);
-      StructureBoundingBox structureBoundingBox2 = new StructureBoundingBox(blockPos3, blockPos3.add(structureBoundingBox.func_175896_b()));
+      StructureBoundingBox structureBoundingBox2 = new StructureBoundingBox(blockPos3, blockPos3.add(structureBoundingBox.getLength()));
       int i = structureBoundingBox.getXSize() * structureBoundingBox.getYSize() * structureBoundingBox.getZSize();
       if (i > 32768) {
          throw new CommandException("commands.clone.tooManyBlocks", i, 32768);
@@ -171,7 +171,7 @@ public class CommandClone extends CommandBase {
                world.notifyNeighborsRespectDebug(staticCloneData4.pos, staticCloneData4.blockState.getBlock());
             }
 
-            List list2 = world.func_175712_a(structureBoundingBox, false);
+            List list2 = world.getPendingBlockUpdates(structureBoundingBox, false);
             if (list2 != null) {
                for (Object object7 : list2) {
                   NextTickListEntry nextTickListEntry = (NextTickListEntry)object7;
@@ -199,13 +199,13 @@ public class CommandClone extends CommandBase {
    @Override
    public List<String> addTabCompletionOptions(ICommandSender sender, String[] args, BlockPos pos) {
       return args.length > 0 && args.length <= 3
-         ? func_175771_a(args, 0, pos)
+         ? getTabCompletionCoordinate(args, 0, pos)
          : (
             args.length > 3 && args.length <= 6
-               ? func_175771_a(args, 3, pos)
+               ? getTabCompletionCoordinate(args, 3, pos)
                : (
                   args.length > 6 && args.length <= 9
-                     ? func_175771_a(args, 6, pos)
+                     ? getTabCompletionCoordinate(args, 6, pos)
                      : (
                         args.length == 10
                            ? getListOfStringsMatchingLastWord(args, "replace", "masked", "filtered")

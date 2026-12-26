@@ -30,7 +30,7 @@ public class BiomeCache {
       return block;
    }
 
-   public BiomeGenBase func_180284_a(int x, int z, BiomeGenBase biomeGenBase) {
+   public BiomeGenBase getBiome(int x, int z, BiomeGenBase biomeGenBase) {
       BiomeGenBase biomeGenBase2 = this.getBiomeCacheBlock(x, z).getBiomeGenAt(x, z);
       return biomeGenBase2 == null ? biomeGenBase : biomeGenBase2;
    }

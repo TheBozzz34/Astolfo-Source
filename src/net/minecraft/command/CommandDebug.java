@@ -114,15 +114,15 @@ public class CommandDebug extends CommandBase {
                stringBuilder.append(" ");
             }
 
-            stringBuilder.append(result.field_76331_c)
+            stringBuilder.append(result.profilerName)
                .append(" - ")
-               .append(String.format("%.2f", result.field_76332_a))
+               .append(String.format("%.2f", result.usePercentage))
                .append("%/")
-               .append(String.format("%.2f", result.field_76330_b))
+               .append(String.format("%.2f", result.totalUsePercentage))
                .append("%\n");
-            if (!result.field_76331_c.equals("unspecified")) {
+            if (!result.profilerName.equals("unspecified")) {
                try {
-                  this.func_147202_a(i + 1, string + "." + result.field_76331_c, stringBuilder);
+                  this.func_147202_a(i + 1, string + "." + result.profilerName, stringBuilder);
                } catch (Exception exception) {
                   stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
                }

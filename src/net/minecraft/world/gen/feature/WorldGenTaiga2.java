@@ -13,8 +13,8 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 
 public class WorldGenTaiga2 extends WorldGenAbstractTree {
-   private static final IBlockState field_181645_a = Blocks.log.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.SPRUCE);
-   private static final IBlockState field_181646_b = Blocks.leaves
+   private static final IBlockState TRUNK = Blocks.log.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.SPRUCE);
+   private static final IBlockState LEAF = Blocks.leaves
       .getDefaultState()
       .withProperty(BlockOldLeaf.VARIANT, BlockPlanks.EnumType.SPRUCE)
       .withProperty(BlockLeaves.CHECK_DECAY, false);
@@ -61,7 +61,7 @@ public class WorldGenTaiga2 extends WorldGenAbstractTree {
 
          Block block2 = worldIn.getBlockState(position.down()).getBlock();
          if ((block2 == Blocks.grass || block2 == Blocks.dirt || block2 == Blocks.farmland) && position.getY() < 256 - i - 1) {
-            this.func_175921_a(worldIn, position.down());
+            this.setDirtAt(worldIn, position.down());
             int i4 = rand.nextInt(2);
             int i5 = 1;
             byte b = 0;
@@ -77,7 +77,7 @@ public class WorldGenTaiga2 extends WorldGenAbstractTree {
                      if (Math.abs(i9) != i4 || Math.abs(i11) != i4 || i4 <= 0) {
                         BlockPos blockPos = new BlockPos(i8, i7, i10);
                         if (!worldIn.getBlockState(blockPos).getBlock().isFullBlock()) {
-                           this.setBlockAndNotifyAdequately(worldIn, blockPos, field_181646_b);
+                           this.setBlockAndNotifyAdequately(worldIn, blockPos, LEAF);
                         }
                      }
                   }
@@ -99,7 +99,7 @@ public class WorldGenTaiga2 extends WorldGenAbstractTree {
             for (int i13 = 0; i13 < i - i12; i13++) {
                Block block3 = worldIn.getBlockState(position.up(i13)).getBlock();
                if (block3.getMaterial() == Material.air || block3.getMaterial() == Material.leaves) {
-                  this.setBlockAndNotifyAdequately(worldIn, position.up(i13), field_181645_a);
+                  this.setBlockAndNotifyAdequately(worldIn, position.up(i13), TRUNK);
                }
             }
 

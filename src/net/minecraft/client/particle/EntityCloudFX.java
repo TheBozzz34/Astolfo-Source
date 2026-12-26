@@ -7,7 +7,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 public class EntityCloudFX extends EntityFX {
-   public float field_70569_a;
+   public float oSize;
 
    public EntityCloudFX(World worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double d, double e, double d2) {
       super(worldIn, xCoordIn, yCoordIn, zCoordIn, 0.0, 0.0, 0.0);
@@ -21,7 +21,7 @@ public class EntityCloudFX extends EntityFX {
       this.particleRed = this.particleGreen = this.particleBlue = 1.0F - (float)(Math.random() * 0.3F);
       this.particleScale *= 0.75F;
       this.particleScale *= f;
-      this.field_70569_a = this.particleScale;
+      this.oSize = this.particleScale;
       this.particleMaxAge = (int)(8.0 / (Math.random() * 0.8 + 0.3));
       this.particleMaxAge = (int)(this.particleMaxAge * f);
       this.noClip = false;
@@ -40,7 +40,7 @@ public class EntityCloudFX extends EntityFX {
    ) {
       float f = (this.particleAge + partialTicks) / this.particleMaxAge * 32.0F;
       f = MathHelper.clamp_float(f, 0.0F, 1.0F);
-      this.particleScale = this.field_70569_a * f;
+      this.particleScale = this.oSize * f;
       super.renderParticle(worldRendererIn, entityIn, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
    }
 

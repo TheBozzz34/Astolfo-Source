@@ -48,7 +48,7 @@ public class CommandTestFor extends CommandBase {
       if (nbtTagCompound != null) {
          NBTTagCompound nbtTagCompound2 = new NBTTagCompound();
          entity.writeToNBT(nbtTagCompound2);
-         if (!NBTUtil.func_181123_a(nbtTagCompound, nbtTagCompound2, true)) {
+         if (!NBTUtil.areNBTEquals(nbtTagCompound, nbtTagCompound2, true)) {
             throw new CommandException("commands.testfor.failure", entity.getName());
          }
       }

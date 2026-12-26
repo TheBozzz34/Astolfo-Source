@@ -40,7 +40,7 @@ public class SharedMonsterAttributes {
       IAttribute iAttribute = instance.getAttribute();
       nbtTagCompound.setString("Name", iAttribute.getAttributeUnlocalizedName());
       nbtTagCompound.setDouble("Base", instance.getBaseValue());
-      Collection collection = instance.func_111122_c();
+      Collection collection = instance.getModifiers();
       if (collection != null && !collection.isEmpty()) {
          NBTTagList nbtTagList = new NBTTagList();
 

@@ -101,11 +101,11 @@ public final class HypixelGameTracker extends HiddenModule {
 
          if (packetEvent.getPacket() instanceof S1CPacketEntityMetadata) {
             S1CPacketEntityMetadata s1CPacketEntityMetadata = (S1CPacketEntityMetadata)packetEvent.getPacket();
-            if (s1CPacketEntityMetadata.func_149376_c() == null) {
+            if (s1CPacketEntityMetadata.getDataManagerEntries() == null) {
                return;
             }
 
-            for (DataWatcher.WatchableObject watchableObject : s1CPacketEntityMetadata.func_149376_c()) {
+            for (DataWatcher.WatchableObject watchableObject : s1CPacketEntityMetadata.getDataManagerEntries()) {
                if (watchableObject != null) {
                   Entity entity = mc.theWorld.getEntityByID(s1CPacketEntityMetadata.getEntityId());
                   if (watchableObject.getDataValueId() == 7 && entity instanceof EntityOtherPlayerMP) {

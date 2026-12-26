@@ -479,10 +479,10 @@ public class BlockModelRenderer {
       ) {
          BlockPos blockPos = boundsFlags.get(0) ? blockPosIn.offset(facingIn) : blockPosIn;
          BlockModelRenderer.EnumNeighborInfo enumNeighborInfo = BlockModelRenderer.EnumNeighborInfo.getNeighbourInfo(facingIn);
-         BlockPos blockPos2 = blockPos.offset(enumNeighborInfo.field_178276_g[0]);
-         BlockPos blockPos3 = blockPos.offset(enumNeighborInfo.field_178276_g[1]);
-         BlockPos blockPos4 = blockPos.offset(enumNeighborInfo.field_178276_g[2]);
-         BlockPos blockPos5 = blockPos.offset(enumNeighborInfo.field_178276_g[3]);
+         BlockPos blockPos2 = blockPos.offset(enumNeighborInfo.corners[0]);
+         BlockPos blockPos3 = blockPos.offset(enumNeighborInfo.corners[1]);
+         BlockPos blockPos4 = blockPos.offset(enumNeighborInfo.corners[2]);
+         BlockPos blockPos5 = blockPos.offset(enumNeighborInfo.corners[3]);
          int i = blockIn.getMixedBrightnessForBlock(blockAccessIn, blockPos2);
          int j = blockIn.getMixedBrightnessForBlock(blockAccessIn, blockPos3);
          int k = blockIn.getMixedBrightnessForBlock(blockAccessIn, blockPos4);
@@ -501,7 +501,7 @@ public class BlockModelRenderer {
             f3 = f;
             m = i;
          } else {
-            BlockPos blockPos6 = blockPos2.offset(enumNeighborInfo.field_178276_g[2]);
+            BlockPos blockPos6 = blockPos2.offset(enumNeighborInfo.corners[2]);
             f3 = BlockModelRenderer.fixAoLightValue(blockAccessIn.getBlockState(blockPos6).getBlock().getAmbientOcclusionLightValue());
             m = blockIn.getMixedBrightnessForBlock(blockAccessIn, blockPos6);
          }
@@ -512,7 +512,7 @@ public class BlockModelRenderer {
             f4 = f;
             n = i;
          } else {
-            BlockPos blockPos7 = blockPos2.offset(enumNeighborInfo.field_178276_g[3]);
+            BlockPos blockPos7 = blockPos2.offset(enumNeighborInfo.corners[3]);
             f4 = BlockModelRenderer.fixAoLightValue(blockAccessIn.getBlockState(blockPos7).getBlock().getAmbientOcclusionLightValue());
             n = blockIn.getMixedBrightnessForBlock(blockAccessIn, blockPos7);
          }
@@ -523,7 +523,7 @@ public class BlockModelRenderer {
             f5 = g;
             i2 = j;
          } else {
-            BlockPos blockPos8 = blockPos3.offset(enumNeighborInfo.field_178276_g[2]);
+            BlockPos blockPos8 = blockPos3.offset(enumNeighborInfo.corners[2]);
             f5 = BlockModelRenderer.fixAoLightValue(blockAccessIn.getBlockState(blockPos8).getBlock().getAmbientOcclusionLightValue());
             i2 = blockIn.getMixedBrightnessForBlock(blockAccessIn, blockPos8);
          }
@@ -534,7 +534,7 @@ public class BlockModelRenderer {
             f6 = g;
             i3 = j;
          } else {
-            BlockPos blockPos9 = blockPos3.offset(enumNeighborInfo.field_178276_g[3]);
+            BlockPos blockPos9 = blockPos3.offset(enumNeighborInfo.corners[3]);
             f6 = BlockModelRenderer.fixAoLightValue(blockAccessIn.getBlockState(blockPos9).getBlock().getAmbientOcclusionLightValue());
             i3 = blockIn.getMixedBrightnessForBlock(blockAccessIn, blockPos9);
          }
@@ -549,52 +549,52 @@ public class BlockModelRenderer {
             : blockAccessIn.getBlockState(blockPosIn).getBlock().getAmbientOcclusionLightValue();
          f7 = BlockModelRenderer.fixAoLightValue(f7);
          BlockModelRenderer.VertexTranslations vertexTranslations = BlockModelRenderer.VertexTranslations.getVertexTranslations(facingIn);
-         if (boundsFlags.get(1) && enumNeighborInfo.field_178289_i) {
+         if (boundsFlags.get(1) && enumNeighborInfo.doNonCubicWeight) {
             float f8 = (f2 + f + f4 + f7) * 0.25F;
             float f9 = (h + f + f3 + f7) * 0.25F;
             float f10 = (h + g + f5 + f7) * 0.25F;
             float f11 = (f2 + g + f6 + f7) * 0.25F;
-            float f12 = quadBounds[enumNeighborInfo.field_178286_j[0].field_178229_m] * quadBounds[enumNeighborInfo.field_178286_j[1].field_178229_m];
-            float f13 = quadBounds[enumNeighborInfo.field_178286_j[2].field_178229_m] * quadBounds[enumNeighborInfo.field_178286_j[3].field_178229_m];
-            float f14 = quadBounds[enumNeighborInfo.field_178286_j[4].field_178229_m] * quadBounds[enumNeighborInfo.field_178286_j[5].field_178229_m];
-            float f15 = quadBounds[enumNeighborInfo.field_178286_j[6].field_178229_m] * quadBounds[enumNeighborInfo.field_178286_j[7].field_178229_m];
-            float f16 = quadBounds[enumNeighborInfo.field_178287_k[0].field_178229_m] * quadBounds[enumNeighborInfo.field_178287_k[1].field_178229_m];
-            float f17 = quadBounds[enumNeighborInfo.field_178287_k[2].field_178229_m] * quadBounds[enumNeighborInfo.field_178287_k[3].field_178229_m];
-            float f18 = quadBounds[enumNeighborInfo.field_178287_k[4].field_178229_m] * quadBounds[enumNeighborInfo.field_178287_k[5].field_178229_m];
-            float f19 = quadBounds[enumNeighborInfo.field_178287_k[6].field_178229_m] * quadBounds[enumNeighborInfo.field_178287_k[7].field_178229_m];
-            float f20 = quadBounds[enumNeighborInfo.field_178284_l[0].field_178229_m] * quadBounds[enumNeighborInfo.field_178284_l[1].field_178229_m];
-            float f21 = quadBounds[enumNeighborInfo.field_178284_l[2].field_178229_m] * quadBounds[enumNeighborInfo.field_178284_l[3].field_178229_m];
-            float f22 = quadBounds[enumNeighborInfo.field_178284_l[4].field_178229_m] * quadBounds[enumNeighborInfo.field_178284_l[5].field_178229_m];
-            float f23 = quadBounds[enumNeighborInfo.field_178284_l[6].field_178229_m] * quadBounds[enumNeighborInfo.field_178284_l[7].field_178229_m];
-            float f24 = quadBounds[enumNeighborInfo.field_178285_m[0].field_178229_m] * quadBounds[enumNeighborInfo.field_178285_m[1].field_178229_m];
-            float f25 = quadBounds[enumNeighborInfo.field_178285_m[2].field_178229_m] * quadBounds[enumNeighborInfo.field_178285_m[3].field_178229_m];
-            float f26 = quadBounds[enumNeighborInfo.field_178285_m[4].field_178229_m] * quadBounds[enumNeighborInfo.field_178285_m[5].field_178229_m];
-            float f27 = quadBounds[enumNeighborInfo.field_178285_m[6].field_178229_m] * quadBounds[enumNeighborInfo.field_178285_m[7].field_178229_m];
-            this.vertexColorMultiplier[vertexTranslations.field_178191_g] = f8 * f12 + f9 * f13 + f10 * f14 + f11 * f15;
-            this.vertexColorMultiplier[vertexTranslations.field_178200_h] = f8 * f16 + f9 * f17 + f10 * f18 + f11 * f19;
-            this.vertexColorMultiplier[vertexTranslations.field_178201_i] = f8 * f20 + f9 * f21 + f10 * f22 + f11 * f23;
-            this.vertexColorMultiplier[vertexTranslations.field_178198_j] = f8 * f24 + f9 * f25 + f10 * f26 + f11 * f27;
+            float f12 = quadBounds[enumNeighborInfo.vert0Weights[0].shape] * quadBounds[enumNeighborInfo.vert0Weights[1].shape];
+            float f13 = quadBounds[enumNeighborInfo.vert0Weights[2].shape] * quadBounds[enumNeighborInfo.vert0Weights[3].shape];
+            float f14 = quadBounds[enumNeighborInfo.vert0Weights[4].shape] * quadBounds[enumNeighborInfo.vert0Weights[5].shape];
+            float f15 = quadBounds[enumNeighborInfo.vert0Weights[6].shape] * quadBounds[enumNeighborInfo.vert0Weights[7].shape];
+            float f16 = quadBounds[enumNeighborInfo.vert1Weights[0].shape] * quadBounds[enumNeighborInfo.vert1Weights[1].shape];
+            float f17 = quadBounds[enumNeighborInfo.vert1Weights[2].shape] * quadBounds[enumNeighborInfo.vert1Weights[3].shape];
+            float f18 = quadBounds[enumNeighborInfo.vert1Weights[4].shape] * quadBounds[enumNeighborInfo.vert1Weights[5].shape];
+            float f19 = quadBounds[enumNeighborInfo.vert1Weights[6].shape] * quadBounds[enumNeighborInfo.vert1Weights[7].shape];
+            float f20 = quadBounds[enumNeighborInfo.vert2Weights[0].shape] * quadBounds[enumNeighborInfo.vert2Weights[1].shape];
+            float f21 = quadBounds[enumNeighborInfo.vert2Weights[2].shape] * quadBounds[enumNeighborInfo.vert2Weights[3].shape];
+            float f22 = quadBounds[enumNeighborInfo.vert2Weights[4].shape] * quadBounds[enumNeighborInfo.vert2Weights[5].shape];
+            float f23 = quadBounds[enumNeighborInfo.vert2Weights[6].shape] * quadBounds[enumNeighborInfo.vert2Weights[7].shape];
+            float f24 = quadBounds[enumNeighborInfo.vert3Weights[0].shape] * quadBounds[enumNeighborInfo.vert3Weights[1].shape];
+            float f25 = quadBounds[enumNeighborInfo.vert3Weights[2].shape] * quadBounds[enumNeighborInfo.vert3Weights[3].shape];
+            float f26 = quadBounds[enumNeighborInfo.vert3Weights[4].shape] * quadBounds[enumNeighborInfo.vert3Weights[5].shape];
+            float f27 = quadBounds[enumNeighborInfo.vert3Weights[6].shape] * quadBounds[enumNeighborInfo.vert3Weights[7].shape];
+            this.vertexColorMultiplier[vertexTranslations.vert0] = f8 * f12 + f9 * f13 + f10 * f14 + f11 * f15;
+            this.vertexColorMultiplier[vertexTranslations.vert1] = f8 * f16 + f9 * f17 + f10 * f18 + f11 * f19;
+            this.vertexColorMultiplier[vertexTranslations.vert2] = f8 * f20 + f9 * f21 + f10 * f22 + f11 * f23;
+            this.vertexColorMultiplier[vertexTranslations.vert3] = f8 * f24 + f9 * f25 + f10 * f26 + f11 * f27;
             int i5 = this.getAoBrightness(l, i, n, i4);
             int i6 = this.getAoBrightness(k, i, m, i4);
             int i7 = this.getAoBrightness(k, j, i2, i4);
             int i8 = this.getAoBrightness(l, j, i3, i4);
-            this.vertexBrightness[vertexTranslations.field_178191_g] = this.getVertexBrightness(i5, i6, i7, i8, f12, f13, f14, f15);
-            this.vertexBrightness[vertexTranslations.field_178200_h] = this.getVertexBrightness(i5, i6, i7, i8, f16, f17, f18, f19);
-            this.vertexBrightness[vertexTranslations.field_178201_i] = this.getVertexBrightness(i5, i6, i7, i8, f20, f21, f22, f23);
-            this.vertexBrightness[vertexTranslations.field_178198_j] = this.getVertexBrightness(i5, i6, i7, i8, f24, f25, f26, f27);
+            this.vertexBrightness[vertexTranslations.vert0] = this.getVertexBrightness(i5, i6, i7, i8, f12, f13, f14, f15);
+            this.vertexBrightness[vertexTranslations.vert1] = this.getVertexBrightness(i5, i6, i7, i8, f16, f17, f18, f19);
+            this.vertexBrightness[vertexTranslations.vert2] = this.getVertexBrightness(i5, i6, i7, i8, f20, f21, f22, f23);
+            this.vertexBrightness[vertexTranslations.vert3] = this.getVertexBrightness(i5, i6, i7, i8, f24, f25, f26, f27);
          } else {
             float f28 = (f2 + f + f4 + f7) * 0.25F;
             float f29 = (h + f + f3 + f7) * 0.25F;
             float f30 = (h + g + f5 + f7) * 0.25F;
             float f31 = (f2 + g + f6 + f7) * 0.25F;
-            this.vertexBrightness[vertexTranslations.field_178191_g] = this.getAoBrightness(l, i, n, i4);
-            this.vertexBrightness[vertexTranslations.field_178200_h] = this.getAoBrightness(k, i, m, i4);
-            this.vertexBrightness[vertexTranslations.field_178201_i] = this.getAoBrightness(k, j, i2, i4);
-            this.vertexBrightness[vertexTranslations.field_178198_j] = this.getAoBrightness(l, j, i3, i4);
-            this.vertexColorMultiplier[vertexTranslations.field_178191_g] = f28;
-            this.vertexColorMultiplier[vertexTranslations.field_178200_h] = f29;
-            this.vertexColorMultiplier[vertexTranslations.field_178201_i] = f30;
-            this.vertexColorMultiplier[vertexTranslations.field_178198_j] = f31;
+            this.vertexBrightness[vertexTranslations.vert0] = this.getAoBrightness(l, i, n, i4);
+            this.vertexBrightness[vertexTranslations.vert1] = this.getAoBrightness(k, i, m, i4);
+            this.vertexBrightness[vertexTranslations.vert2] = this.getAoBrightness(k, j, i2, i4);
+            this.vertexBrightness[vertexTranslations.vert3] = this.getAoBrightness(l, j, i3, i4);
+            this.vertexColorMultiplier[vertexTranslations.vert0] = f28;
+            this.vertexColorMultiplier[vertexTranslations.vert1] = f29;
+            this.vertexColorMultiplier[vertexTranslations.vert2] = f30;
+            this.vertexColorMultiplier[vertexTranslations.vert3] = f31;
          }
       }
 
@@ -905,13 +905,13 @@ public class BlockModelRenderer {
          }
       );
 
-      public final EnumFacing[] field_178276_g;
-      public final float field_178288_h;
-      public final boolean field_178289_i;
-      public final BlockModelRenderer.Orientation[] field_178286_j;
-      public final BlockModelRenderer.Orientation[] field_178287_k;
-      public final BlockModelRenderer.Orientation[] field_178284_l;
-      public final BlockModelRenderer.Orientation[] field_178285_m;
+      public final EnumFacing[] corners;
+      public final float shadeWeight;
+      public final boolean doNonCubicWeight;
+      public final BlockModelRenderer.Orientation[] vert0Weights;
+      public final BlockModelRenderer.Orientation[] vert1Weights;
+      public final BlockModelRenderer.Orientation[] vert2Weights;
+      public final BlockModelRenderer.Orientation[] vert3Weights;
       private static final BlockModelRenderer.EnumNeighborInfo[] VALUES = new BlockModelRenderer.EnumNeighborInfo[6];
       private static final BlockModelRenderer.EnumNeighborInfo[] ENUM_VALUES = new BlockModelRenderer.EnumNeighborInfo[]{DOWN, UP, NORTH, SOUTH, WEST, EAST};
 
@@ -926,13 +926,13 @@ public class BlockModelRenderer {
          BlockModelRenderer.Orientation[] orientations3,
          BlockModelRenderer.Orientation[] orientations4
       ) {
-         this.field_178276_g = enumFacings;
-         this.field_178288_h = f;
-         this.field_178289_i = bl;
-         this.field_178286_j = orientations;
-         this.field_178287_k = orientations2;
-         this.field_178284_l = orientations3;
-         this.field_178285_m = orientations4;
+         this.corners = enumFacings;
+         this.shadeWeight = f;
+         this.doNonCubicWeight = bl;
+         this.vert0Weights = orientations;
+         this.vert1Weights = orientations2;
+         this.vert2Weights = orientations3;
+         this.vert3Weights = orientations4;
       }
 
       public static BlockModelRenderer.EnumNeighborInfo getNeighbourInfo(EnumFacing enumFacing) {
@@ -963,13 +963,13 @@ public class BlockModelRenderer {
       FLIP_WEST("FLIP_WEST", 10, EnumFacing.WEST, true),
       FLIP_EAST("FLIP_EAST", 11, EnumFacing.EAST, true);
 
-      public final int field_178229_m;
+      public final int shape;
       private static final BlockModelRenderer.Orientation[] VALUES = new BlockModelRenderer.Orientation[]{
          DOWN, UP, NORTH, SOUTH, WEST, EAST, FLIP_DOWN, FLIP_UP, FLIP_NORTH, FLIP_SOUTH, FLIP_WEST, FLIP_EAST
       };
 
       Orientation(String string2, int j, EnumFacing enumFacing, boolean bl) {
-         this.field_178229_m = enumFacing.getIndex() + (bl ? EnumFacing.values().length : 0);
+         this.shape = enumFacing.getIndex() + (bl ? EnumFacing.values().length : 0);
       }
    }
 
@@ -981,20 +981,20 @@ public class BlockModelRenderer {
       WEST("WEST", 4, 3, 0, 1, 2),
       EAST("EAST", 5, 1, 2, 3, 0);
 
-      private final int field_178191_g;
-      private final int field_178200_h;
-      private final int field_178201_i;
-      private final int field_178198_j;
+      private final int vert0;
+      private final int vert1;
+      private final int vert2;
+      private final int vert3;
       private static final BlockModelRenderer.VertexTranslations[] VALUES = new BlockModelRenderer.VertexTranslations[6];
       private static final BlockModelRenderer.VertexTranslations[] ENUM_VALUES = new BlockModelRenderer.VertexTranslations[]{
          DOWN, UP, NORTH, SOUTH, WEST, EAST
       };
 
       VertexTranslations(String string2, int j, int k, int l, int m, int n) {
-         this.field_178191_g = k;
-         this.field_178200_h = l;
-         this.field_178201_i = m;
-         this.field_178198_j = n;
+         this.vert0 = k;
+         this.vert1 = l;
+         this.vert2 = m;
+         this.vert3 = n;
       }
 
       public static BlockModelRenderer.VertexTranslations getVertexTranslations(EnumFacing enumFacing) {

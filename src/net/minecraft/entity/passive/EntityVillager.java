@@ -420,7 +420,7 @@ public class EntityVillager extends EntityAgeable implements IMerchant, INpc {
       for (int i = 0; i < nbtTagList.tagCount(); i++) {
          ItemStack itemStack = ItemStack.loadItemStackFromNBT(nbtTagList.getCompoundTagAt(i));
          if (itemStack != null) {
-            this.villagerInventory.func_174894_a(itemStack);
+            this.villagerInventory.addItem(itemStack);
          }
       }
 
@@ -527,7 +527,7 @@ public class EntityVillager extends EntityAgeable implements IMerchant, INpc {
    }
 
    public boolean getIsWillingToMate(boolean updateFirst) {
-      if (!this.isWillingToMate && updateFirst && this.func_175553_cp()) {
+      if (!this.isWillingToMate && updateFirst && this.hasEnoughFoodToBreed()) {
          boolean bl = false;
 
          for (int i = 0; i < this.villagerInventory.getSizeInventory(); i++) {
@@ -785,7 +785,7 @@ public class EntityVillager extends EntityAgeable implements IMerchant, INpc {
       ItemStack itemStack = itemEntity.getEntityItem();
       Item item = itemStack.getItem();
       if (this.canVillagerPickupItem(item)) {
-         ItemStack itemStack2 = this.villagerInventory.func_174894_a(itemStack);
+         ItemStack itemStack2 = this.villagerInventory.addItem(itemStack);
          if (itemStack2 == null) {
             itemEntity.setDead();
          } else {
@@ -798,7 +798,7 @@ public class EntityVillager extends EntityAgeable implements IMerchant, INpc {
       return itemIn == Items.bread || itemIn == Items.potato || itemIn == Items.carrot || itemIn == Items.wheat || itemIn == Items.wheat_seeds;
    }
 
-   public boolean func_175553_cp() {
+   public boolean hasEnoughFoodToBreed() {
       return this.hasEnoughItems(1);
    }
 
@@ -806,7 +806,7 @@ public class EntityVillager extends EntityAgeable implements IMerchant, INpc {
       return this.hasEnoughItems(2);
    }
 
-   public boolean func_175557_cr() {
+   public boolean wantsMoreFood() {
       boolean bl = this.getProfession() == 0;
       return bl ? !this.hasEnoughItems(5) : !this.hasEnoughItems(1);
    }
@@ -886,13 +886,13 @@ public class EntityVillager extends EntityAgeable implements IMerchant, INpc {
       public ItemStack buyingItemStack;
       public EntityVillager.PriceInfo buyingPriceInfo;
       public ItemStack sellingItemstack;
-      public EntityVillager.PriceInfo field_179408_d;
+      public EntityVillager.PriceInfo sellingPriceInfo;
 
       public ItemAndEmeraldToItem(Item item, EntityVillager.PriceInfo priceInfo, Item item2, EntityVillager.PriceInfo priceInfo2) {
          this.buyingItemStack = new ItemStack(item);
          this.buyingPriceInfo = priceInfo;
          this.sellingItemstack = new ItemStack(item2);
-         this.field_179408_d = priceInfo2;
+         this.sellingPriceInfo = priceInfo2;
       }
 
       @Override
@@ -903,8 +903,8 @@ public class EntityVillager extends EntityAgeable implements IMerchant, INpc {
          }
 
          int j = 1;
-         if (this.field_179408_d != null) {
-            j = this.field_179408_d.getPrice(randomIn);
+         if (this.sellingPriceInfo != null) {
+            j = this.sellingPriceInfo.getPrice(randomIn);
          }
 
          recipeList.add(

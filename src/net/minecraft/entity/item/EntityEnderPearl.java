@@ -12,7 +12,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 
 public class EntityEnderPearl extends EntityThrowable {
-   public EntityLivingBase field_181555_c;
+   public EntityLivingBase perlThrower;
 
    public EntityEnderPearl(World worldIn) {
       super(worldIn);
@@ -20,7 +20,7 @@ public class EntityEnderPearl extends EntityThrowable {
 
    public EntityEnderPearl(World worldIn, EntityLivingBase entityLivingBase) {
       super(worldIn, entityLivingBase);
-      this.field_181555_c = entityLivingBase;
+      this.perlThrower = entityLivingBase;
    }
 
    public EntityEnderPearl(World worldIn, double x, double y, double z) {
@@ -31,7 +31,7 @@ public class EntityEnderPearl extends EntityThrowable {
    public void onImpact(MovingObjectPosition movingObjectPosition) {
       EntityLivingBase entityLivingBase = this.getThrower();
       if (movingObjectPosition.entityHit != null) {
-         if (movingObjectPosition.entityHit == this.field_181555_c) {
+         if (movingObjectPosition.entityHit == this.perlThrower) {
             return;
          }
 

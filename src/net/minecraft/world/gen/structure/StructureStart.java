@@ -99,7 +99,7 @@ public abstract class StructureStart {
       this.boundingBox.offset(0, l, 0);
 
       for (StructureComponent structureComponent : this.components) {
-         structureComponent.func_181138_a(0, l, 0);
+         structureComponent.offset(0, l, 0);
       }
    }
 
@@ -116,7 +116,7 @@ public abstract class StructureStart {
       this.boundingBox.offset(0, m, 0);
 
       for (StructureComponent structureComponent : this.components) {
-         structureComponent.func_181138_a(0, m, 0);
+         structureComponent.offset(0, m, 0);
       }
    }
 
@@ -124,11 +124,11 @@ public abstract class StructureStart {
       return true;
    }
 
-   public boolean func_175788_a(ChunkCoordIntPair pair) {
+   public boolean isValidForPostProcess(ChunkCoordIntPair pair) {
       return true;
    }
 
-   public void func_175787_b(ChunkCoordIntPair pair) {
+   public void notifyPostProcessAt(ChunkCoordIntPair pair) {
    }
 
    public int getChunkPosX() {

@@ -155,7 +155,7 @@ public class ChunkProviderServer implements IChunkProvider {
    public void populate(IChunkProvider chunkProvider, int x, int z) {
       Chunk chunk = this.provideChunk(x, z);
       if (!chunk.isTerrainPopulated()) {
-         chunk.func_150809_p();
+         chunk.checkLight();
          if (this.serverChunkGenerator != null) {
             this.serverChunkGenerator.populate(chunkProvider, x, z);
             chunk.setChunkModified();

@@ -8,13 +8,13 @@ import net.minecraft.util.EnumChatFormatting;
 
 public abstract class GuiResourcePackList extends GuiListExtended {
    public final Minecraft mc;
-   public final List<ResourcePackListEntry> field_148204_l;
+   public final List<ResourcePackListEntry> resourcePackEntries;
 
    public GuiResourcePackList(Minecraft mcIn, int i, int j, List<ResourcePackListEntry> list) {
       super(mcIn, i, j, 32, j - 55 + 4, 36);
       this.mc = mcIn;
-      this.field_148204_l = list;
-      this.field_148163_i = false;
+      this.resourcePackEntries = list;
+      this.centerListVertically = false;
       this.setHasListHeader(true, (int)(mcIn.fontRendererObj.FONT_HEIGHT * 1.5F));
    }
 
@@ -29,7 +29,7 @@ public abstract class GuiResourcePackList extends GuiListExtended {
    public abstract String getListHeader();
 
    public List<ResourcePackListEntry> getList() {
-      return this.field_148204_l;
+      return this.resourcePackEntries;
    }
 
    @Override

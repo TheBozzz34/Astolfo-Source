@@ -19,38 +19,38 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.world.WorldSettings;
 
 public class TeleportToPlayer implements ISpectatorMenuView, ISpectatorMenuObject {
-   private static final Ordering<NetworkPlayerInfo> field_178674_a = Ordering.from(new Comparator<NetworkPlayerInfo>() {
+   private static final Ordering<NetworkPlayerInfo> PROFILE_ORDER = Ordering.from(new Comparator<NetworkPlayerInfo>() {
       public int compare(NetworkPlayerInfo networkPlayerInfo, NetworkPlayerInfo networkPlayerInfo2) {
          return ComparisonChain.start().compare(networkPlayerInfo.getGameProfile().getId(), networkPlayerInfo2.getGameProfile().getId()).result();
       }
    });
-   private final List<ISpectatorMenuObject> field_178673_b = Lists.newArrayList();
+   private final List<ISpectatorMenuObject> items = Lists.newArrayList();
 
    public TeleportToPlayer() {
-      this(field_178674_a.sortedCopy(Minecraft.getMinecraft().getNetHandler().getPlayerInfoMap()));
+      this(PROFILE_ORDER.sortedCopy(Minecraft.getMinecraft().getNetHandler().getPlayerInfoMap()));
    }
 
    public TeleportToPlayer(Collection<NetworkPlayerInfo> collection) {
-      for (NetworkPlayerInfo networkPlayerInfo : field_178674_a.sortedCopy(collection)) {
+      for (NetworkPlayerInfo networkPlayerInfo : PROFILE_ORDER.sortedCopy(collection)) {
          if (networkPlayerInfo.getGameType() != WorldSettings.GameType.SPECTATOR) {
-            this.field_178673_b.add(new PlayerMenuObject(networkPlayerInfo.getGameProfile()));
+            this.items.add(new PlayerMenuObject(networkPlayerInfo.getGameProfile()));
          }
       }
    }
 
    @Override
-   public List<ISpectatorMenuObject> func_178669_a() {
-      return this.field_178673_b;
+   public List<ISpectatorMenuObject> getItems() {
+      return this.items;
    }
 
    @Override
-   public IChatComponent func_178670_b() {
+   public IChatComponent getPrompt() {
       return new ChatComponentText("Select a player to teleport to");
    }
 
    @Override
-   public void func_178661_a(SpectatorMenu menu) {
-      menu.func_178647_a(this);
+   public void selectItem(SpectatorMenu menu) {
+      menu.selectCategory(this);
    }
 
    @Override
@@ -59,13 +59,13 @@ public class TeleportToPlayer implements ISpectatorMenuView, ISpectatorMenuObjec
    }
 
    @Override
-   public void func_178663_a(float f, int alpha) {
-      Minecraft.getMinecraft().getTextureManager().bindTexture(GuiSpectator.field_175269_a);
+   public void renderIcon(float f, int alpha) {
+      Minecraft.getMinecraft().getTextureManager().bindTexture(GuiSpectator.SPECTATOR_WIDGETS);
       Gui.drawModalRectWithCustomSizedTexture(0, 0, 0.0F, 0.0F, 16, 16, 256.0F, 256.0F);
    }
 
    @Override
-   public boolean func_178662_A_() {
-      return !this.field_178673_b.isEmpty();
+   public boolean isEnabled() {
+      return !this.items.isEmpty();
    }
 }

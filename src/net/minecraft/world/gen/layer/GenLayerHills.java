@@ -6,18 +6,18 @@ import org.apache.logging.log4j.Logger;
 
 public class GenLayerHills extends GenLayer {
    private static final Logger logger = LogManager.getLogger();
-   private GenLayer field_151628_d;
+   private GenLayer riverLayer;
 
    public GenLayerHills(long l, GenLayer genLayer, GenLayer genLayer2) {
       super(l);
       this.parent = genLayer;
-      this.field_151628_d = genLayer2;
+      this.riverLayer = genLayer2;
    }
 
    @Override
    public int[] getInts(int areaX, int areaY, int areaWidth, int areaHeight) {
       int[] ints = this.parent.getInts(areaX - 1, areaY - 1, areaWidth + 2, areaHeight + 2);
-      int[] ints2 = this.field_151628_d.getInts(areaX - 1, areaY - 1, areaWidth + 2, areaHeight + 2);
+      int[] ints2 = this.riverLayer.getInts(areaX - 1, areaY - 1, areaWidth + 2, areaHeight + 2);
       int[] ints3 = IntCache.getIntCache(areaWidth * areaHeight);
 
       for (int i = 0; i < areaHeight; i++) {

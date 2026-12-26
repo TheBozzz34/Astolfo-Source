@@ -83,7 +83,7 @@ public class EnchantmentProtection extends Enchantment {
       return i;
    }
 
-   public static double func_92092_a(Entity entity, double d) {
+   public static double getBlastDamageReduction(Entity entity, double d) {
       int i = EnchantmentHelper.getMaxEnchantmentLevel(Enchantment.blastProtection.effectId, entity.getInventory());
       if (i > 0) {
          d -= MathHelper.floor_double(d * (i * 0.15F));

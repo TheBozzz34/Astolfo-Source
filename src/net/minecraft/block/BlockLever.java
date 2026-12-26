@@ -42,13 +42,13 @@ public class BlockLever extends Block {
 
    @Override
    public boolean canPlaceBlockOnSide(World worldIn, BlockPos pos, EnumFacing side) {
-      return func_181090_a(worldIn, pos, side.getOpposite());
+      return canAttachTo(worldIn, pos, side.getOpposite());
    }
 
    @Override
    public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
       for (EnumFacing enumFacing : EnumFacing.values()) {
-         if (func_181090_a(worldIn, pos, enumFacing)) {
+         if (canAttachTo(worldIn, pos, enumFacing)) {
             return true;
          }
       }
@@ -56,19 +56,19 @@ public class BlockLever extends Block {
       return false;
    }
 
-   public static boolean func_181090_a(World world, BlockPos blockPos, EnumFacing enumFacing) {
-      return BlockButton.func_181088_a(world, blockPos, enumFacing);
+   public static boolean canAttachTo(World world, BlockPos blockPos, EnumFacing enumFacing) {
+      return BlockButton.canPlaceBlock(world, blockPos, enumFacing);
    }
 
    @Override
    public IBlockState onBlockPlaced(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
       IBlockState iBlockState = this.getDefaultState().withProperty(POWERED, false);
-      if (func_181090_a(worldIn, pos, facing.getOpposite())) {
+      if (canAttachTo(worldIn, pos, facing.getOpposite())) {
          return iBlockState.withProperty(FACING, BlockLever.EnumOrientation.forFacings(facing, placer.getHorizontalFacing()));
       }
 
       for (Object object : EnumFacing.Plane.HORIZONTAL) {
-         if (object != facing && func_181090_a(worldIn, pos, ((EnumFacing)object).getOpposite())) {
+         if (object != facing && canAttachTo(worldIn, pos, ((EnumFacing)object).getOpposite())) {
             return iBlockState.withProperty(FACING, BlockLever.EnumOrientation.forFacings((EnumFacing)object, placer.getHorizontalFacing()));
          }
       }
@@ -99,13 +99,13 @@ public class BlockLever extends Block {
 
    @Override
    public void onNeighborBlockChange(World worldIn, BlockPos pos, IBlockState state, Block neighborBlock) {
-      if (this.func_181091_e(worldIn, pos, state) && !func_181090_a(worldIn, pos, state.getValue(FACING).getFacing().getOpposite())) {
+      if (this.checkCanSurvive(worldIn, pos, state) && !canAttachTo(worldIn, pos, state.getValue(FACING).getFacing().getOpposite())) {
          this.dropBlockAsItem(worldIn, pos, state, 0);
          worldIn.setBlockToAir(pos);
       }
    }
 
-   private boolean func_181091_e(World world, BlockPos blockPos, IBlockState iBlockState) {
+   private boolean checkCanSurvive(World world, BlockPos blockPos, IBlockState iBlockState) {
       if (this.canPlaceBlockAt(world, blockPos)) {
          return true;
       }

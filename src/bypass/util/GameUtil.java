@@ -574,7 +574,7 @@ public final class GameUtil implements ClientAccess {
       if (cachedTabDisplayName == null || mc.thePlayer.ticksExisted % 214 == 0) {
          AbstractClientPlayer abstractClientPlayer = (AbstractClientPlayer)entityPlayer;
          if (abstractClientPlayer.getPlayerInfo() != null && !Objects.equals(abstractClientPlayer.getPlayerInfo().getGameProfile().getName(), mc.thePlayer.getName())) {
-            for (NetworkPlayerInfo networkPlayerInfo : GuiPlayerTabOverlay.field_175252_a.sortedCopy(mc.thePlayer.sendQueue.getPlayerInfoMap())) {
+            for (NetworkPlayerInfo networkPlayerInfo : GuiPlayerTabOverlay.ENTRY_ORDERING.sortedCopy(mc.thePlayer.sendQueue.getPlayerInfoMap())) {
                if (networkPlayerInfo.getGameProfile().getName().equals(abstractClientPlayer.getPlayerInfo().getGameProfile().getName())) {
                   cachedTabDisplayName = networkPlayerInfo.getDisplayName() != null
                      ? networkPlayerInfo.getDisplayName().getFormattedText()

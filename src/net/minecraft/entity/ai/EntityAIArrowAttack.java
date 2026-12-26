@@ -11,10 +11,10 @@ public class EntityAIArrowAttack extends EntityAIBase {
    private EntityLivingBase attackTarget;
    private int rangedAttackTime = -1;
    private double entityMoveSpeed;
-   private int field_75318_f;
-   private int field_96561_g;
+   private int seeTime;
+   private int attackIntervalMin;
    private int maxRangedAttackTime;
-   private float field_96562_i;
+   private float attackRadius;
    private float maxAttackDistance;
 
    public EntityAIArrowAttack(IRangedAttackMob attacker, double movespeed, int i, float f) {
@@ -29,9 +29,9 @@ public class EntityAIArrowAttack extends EntityAIBase {
       this.rangedAttackEntityHost = attacker;
       this.entityHost = (EntityLiving)attacker;
       this.entityMoveSpeed = movespeed;
-      this.field_96561_g = i;
+      this.attackIntervalMin = i;
       this.maxRangedAttackTime = maxAttackTime;
-      this.field_96562_i = maxAttackDistanceIn;
+      this.attackRadius = maxAttackDistanceIn;
       this.maxAttackDistance = maxAttackDistanceIn * maxAttackDistanceIn;
       this.setMutexBits(3);
    }
@@ -55,7 +55,7 @@ public class EntityAIArrowAttack extends EntityAIBase {
    @Override
    public void resetTask() {
       this.attackTarget = null;
-      this.field_75318_f = 0;
+      this.seeTime = 0;
       this.rangedAttackTime = -1;
    }
 
@@ -64,12 +64,12 @@ public class EntityAIArrowAttack extends EntityAIBase {
       double d = this.entityHost.getDistanceSq(this.attackTarget.posX, this.attackTarget.getEntityBoundingBox().minY, this.attackTarget.posZ);
       boolean bl = this.entityHost.getEntitySenses().canSee(this.attackTarget);
       if (bl) {
-         this.field_75318_f++;
+         this.seeTime++;
       } else {
-         this.field_75318_f = 0;
+         this.seeTime = 0;
       }
 
-      if (d <= this.maxAttackDistance && this.field_75318_f >= 20) {
+      if (d <= this.maxAttackDistance && this.seeTime >= 20) {
          this.entityHost.getNavigator().clearPathEntity();
       } else {
          this.entityHost.getNavigator().tryMoveToEntityLiving(this.attackTarget, this.entityMoveSpeed);
@@ -81,13 +81,13 @@ public class EntityAIArrowAttack extends EntityAIBase {
             return;
          }
 
-         float f = MathHelper.sqrt_double(d) / this.field_96562_i;
+         float f = MathHelper.sqrt_double(d) / this.attackRadius;
          float g = MathHelper.clamp_float(f, 0.1F, 1.0F);
          this.rangedAttackEntityHost.attackEntityWithRangedAttack(this.attackTarget, g);
-         this.rangedAttackTime = MathHelper.floor_float(f * (this.maxRangedAttackTime - this.field_96561_g) + this.field_96561_g);
+         this.rangedAttackTime = MathHelper.floor_float(f * (this.maxRangedAttackTime - this.attackIntervalMin) + this.attackIntervalMin);
       } else if (this.rangedAttackTime < 0) {
-         float h = MathHelper.sqrt_double(d) / this.field_96562_i;
-         this.rangedAttackTime = MathHelper.floor_float(h * (this.maxRangedAttackTime - this.field_96561_g) + this.field_96561_g);
+         float h = MathHelper.sqrt_double(d) / this.attackRadius;
+         this.rangedAttackTime = MathHelper.floor_float(h * (this.maxRangedAttackTime - this.attackIntervalMin) + this.attackIntervalMin);
       }
    }
 }

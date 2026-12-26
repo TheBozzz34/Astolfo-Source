@@ -16,12 +16,12 @@ public class WorldGenMegaJungle extends WorldGenHugeTrees {
 
    @Override
    public boolean generate(World worldIn, Random rand, BlockPos position) {
-      int i = this.func_150533_a(rand);
-      if (!this.func_175929_a(worldIn, rand, position, i)) {
+      int i = this.getHeight(rand);
+      if (!this.ensureGrowable(worldIn, rand, position, i)) {
          return false;
       }
 
-      this.func_175930_c(worldIn, position.up(i), 2);
+      this.createCrown(worldIn, position.up(i), 2);
 
       for (int j = position.getY() + i - 2 - rand.nextInt(4); j > position.getY() + i / 2; j -= 2 + rand.nextInt(4)) {
          float f = rand.nextFloat() * (float) Math.PI * 2.0F;
@@ -39,45 +39,45 @@ public class WorldGenMegaJungle extends WorldGenHugeTrees {
 
          for (int i3 = j - n; i3 <= i2; i3++) {
             int i4 = i3 - i2;
-            this.func_175928_b(worldIn, new BlockPos(k, i3, l), 1 - i4);
+            this.growLeavesLayer(worldIn, new BlockPos(k, i3, l), 1 - i4);
          }
       }
 
       for (int i5 = 0; i5 < i; i5++) {
          BlockPos blockPos = position.up(i5);
-         if (this.func_150523_a(worldIn.getBlockState(blockPos).getBlock())) {
+         if (this.canGrowInto(worldIn.getBlockState(blockPos).getBlock())) {
             this.setBlockAndNotifyAdequately(worldIn, blockPos, this.woodMetadata);
             if (i5 > 0) {
-               this.func_181632_a(worldIn, rand, blockPos.west(), BlockVine.EAST);
-               this.func_181632_a(worldIn, rand, blockPos.north(), BlockVine.SOUTH);
+               this.placeVine(worldIn, rand, blockPos.west(), BlockVine.EAST);
+               this.placeVine(worldIn, rand, blockPos.north(), BlockVine.SOUTH);
             }
          }
 
          if (i5 < i - 1) {
             BlockPos blockPos2 = blockPos.east();
-            if (this.func_150523_a(worldIn.getBlockState(blockPos2).getBlock())) {
+            if (this.canGrowInto(worldIn.getBlockState(blockPos2).getBlock())) {
                this.setBlockAndNotifyAdequately(worldIn, blockPos2, this.woodMetadata);
                if (i5 > 0) {
-                  this.func_181632_a(worldIn, rand, blockPos2.east(), BlockVine.WEST);
-                  this.func_181632_a(worldIn, rand, blockPos2.north(), BlockVine.SOUTH);
+                  this.placeVine(worldIn, rand, blockPos2.east(), BlockVine.WEST);
+                  this.placeVine(worldIn, rand, blockPos2.north(), BlockVine.SOUTH);
                }
             }
 
             BlockPos blockPos3 = blockPos.south().east();
-            if (this.func_150523_a(worldIn.getBlockState(blockPos3).getBlock())) {
+            if (this.canGrowInto(worldIn.getBlockState(blockPos3).getBlock())) {
                this.setBlockAndNotifyAdequately(worldIn, blockPos3, this.woodMetadata);
                if (i5 > 0) {
-                  this.func_181632_a(worldIn, rand, blockPos3.east(), BlockVine.WEST);
-                  this.func_181632_a(worldIn, rand, blockPos3.south(), BlockVine.NORTH);
+                  this.placeVine(worldIn, rand, blockPos3.east(), BlockVine.WEST);
+                  this.placeVine(worldIn, rand, blockPos3.south(), BlockVine.NORTH);
                }
             }
 
             BlockPos blockPos4 = blockPos.south();
-            if (this.func_150523_a(worldIn.getBlockState(blockPos4).getBlock())) {
+            if (this.canGrowInto(worldIn.getBlockState(blockPos4).getBlock())) {
                this.setBlockAndNotifyAdequately(worldIn, blockPos4, this.woodMetadata);
                if (i5 > 0) {
-                  this.func_181632_a(worldIn, rand, blockPos4.west(), BlockVine.EAST);
-                  this.func_181632_a(worldIn, rand, blockPos4.south(), BlockVine.NORTH);
+                  this.placeVine(worldIn, rand, blockPos4.west(), BlockVine.EAST);
+                  this.placeVine(worldIn, rand, blockPos4.south(), BlockVine.NORTH);
                }
             }
          }
@@ -86,17 +86,17 @@ public class WorldGenMegaJungle extends WorldGenHugeTrees {
       return true;
    }
 
-   private void func_181632_a(World world, Random random2, BlockPos blockPos, PropertyBool propertyBool) {
+   private void placeVine(World world, Random random2, BlockPos blockPos, PropertyBool propertyBool) {
       if (random2.nextInt(3) > 0 && world.isAirBlock(blockPos)) {
          this.setBlockAndNotifyAdequately(world, blockPos, Blocks.vine.getDefaultState().withProperty(propertyBool, true));
       }
    }
 
-   private void func_175930_c(World worldIn, BlockPos blockPos, int i) {
+   private void createCrown(World worldIn, BlockPos blockPos, int i) {
       byte b = 2;
 
       for (int j = -b; j <= 0; j++) {
-         this.func_175925_a(worldIn, blockPos.up(j), i + 1 - j);
+         this.growLeavesLayerStrict(worldIn, blockPos.up(j), i + 1 - j);
       }
    }
 }

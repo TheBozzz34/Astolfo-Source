@@ -10,24 +10,24 @@ import net.minecraft.realms.RealmsButton;
 import net.minecraft.realms.RealmsScreen;
 
 public class GuiScreenRealmsProxy extends GuiScreen {
-   private RealmsScreen field_154330_a;
+   private RealmsScreen proxy;
 
    public GuiScreenRealmsProxy(RealmsScreen realmsScreen) {
-      this.field_154330_a = realmsScreen;
+      this.proxy = realmsScreen;
       super.buttonList = Collections.synchronizedList(Lists.newArrayList());
    }
 
-   public RealmsScreen func_154321_a() {
-      return this.field_154330_a;
+   public RealmsScreen getProxy() {
+      return this.proxy;
    }
 
    @Override
    public void initGui() {
-      this.field_154330_a.init();
+      this.proxy.init();
       super.initGui();
    }
 
-   public void func_154325_a(String string, int i, int j, int k) {
+   public void drawCenteredString(String string, int i, int j, int k) {
       super.drawCenteredString(this.fontRendererObj, string, i, j, k);
    }
 
@@ -37,7 +37,7 @@ public class GuiScreenRealmsProxy extends GuiScreen {
 
    @Override
    public void drawTexturedModalRect(int x, int y, int textureX, int textureY, int width, int height) {
-      this.field_154330_a.blit(x, y, textureX, textureY, width, height);
+      this.proxy.blit(x, y, textureX, textureY, width, height);
       super.drawTexturedModalRect(x, y, textureX, textureY, width, height);
    }
 
@@ -63,7 +63,7 @@ public class GuiScreenRealmsProxy extends GuiScreen {
 
    @Override
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-      this.field_154330_a.render(mouseX, mouseY, partialTicks);
+      this.proxy.render(mouseX, mouseY, partialTicks);
    }
 
    @Override
@@ -83,15 +83,15 @@ public class GuiScreenRealmsProxy extends GuiScreen {
 
    @Override
    public void updateScreen() {
-      this.field_154330_a.tick();
+      this.proxy.tick();
       super.updateScreen();
    }
 
-   public int func_154329_h() {
+   public int getFontHeight() {
       return this.fontRendererObj.FONT_HEIGHT;
    }
 
-   public int func_154326_c(String string) {
+   public int getStringWidth(String string) {
       return this.fontRendererObj.getStringWidth(string);
    }
 
@@ -99,24 +99,24 @@ public class GuiScreenRealmsProxy extends GuiScreen {
       this.fontRendererObj.drawStringWithShadow(string, i, j, k);
    }
 
-   public List<String> func_154323_a(String string, int i) {
+   public List<String> fontSplit(String string, int i) {
       return this.fontRendererObj.listFormattedStringToWidth(string, i);
    }
 
    @Override
    public final void actionPerformed(GuiButton button) throws IOException {
-      this.field_154330_a.buttonClicked(((GuiButtonRealmsProxy)button).getRealmsButton());
+      this.proxy.buttonClicked(((GuiButtonRealmsProxy)button).getRealmsButton());
    }
 
-   public void func_154324_i() {
+   public void buttonsClear() {
       super.buttonList.clear();
    }
 
-   public void func_154327_a(RealmsButton realmsButton) {
+   public void buttonsAdd(RealmsButton realmsButton) {
       super.buttonList.add(realmsButton.getProxy());
    }
 
-   public List<RealmsButton> func_154320_j() {
+   public List<RealmsButton> buttons() {
       ArrayList arrayList = Lists.newArrayListWithExpectedSize(super.buttonList.size());
 
       for (GuiButton guiButton : super.buttonList) {
@@ -126,51 +126,51 @@ public class GuiScreenRealmsProxy extends GuiScreen {
       return arrayList;
    }
 
-   public void func_154328_b(RealmsButton realmsButton) {
+   public void buttonsRemove(RealmsButton realmsButton) {
       super.buttonList.remove(realmsButton);
    }
 
    @Override
    public void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
-      this.field_154330_a.mouseClicked(mouseX, mouseY, mouseButton);
+      this.proxy.mouseClicked(mouseX, mouseY, mouseButton);
       super.mouseClicked(mouseX, mouseY, mouseButton);
    }
 
    @Override
    public void handleMouseInput() throws IOException {
-      this.field_154330_a.mouseEvent();
+      this.proxy.mouseEvent();
       super.handleMouseInput();
    }
 
    @Override
    public void handleKeyboardEvent() throws IOException {
-      this.field_154330_a.keyboardEvent();
+      this.proxy.keyboardEvent();
       super.handleKeyboardEvent();
    }
 
    @Override
    public void mouseReleased(int mouseX, int mouseY, int state) {
-      this.field_154330_a.mouseReleased(mouseX, mouseY, state);
+      this.proxy.mouseReleased(mouseX, mouseY, state);
    }
 
    @Override
    public void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
-      this.field_154330_a.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+      this.proxy.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
    }
 
    @Override
    public void keyTyped(char typedChar, int keyCode) throws IOException {
-      this.field_154330_a.keyPressed(typedChar, keyCode);
+      this.proxy.keyPressed(typedChar, keyCode);
    }
 
    @Override
    public void confirmClicked(boolean result, int id) {
-      this.field_154330_a.confirmResult(result, id);
+      this.proxy.confirmResult(result, id);
    }
 
    @Override
    public void onGuiClosed() {
-      this.field_154330_a.removed();
+      this.proxy.removed();
       super.onGuiClosed();
    }
 }

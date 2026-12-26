@@ -32,7 +32,7 @@ public class WorldManager implements IWorldAccess {
    @Override
    public void onEntityRemoved(Entity entityIn) {
       this.theWorldServer.getEntityTracker().untrackEntity(entityIn);
-      this.theWorldServer.getScoreboard().func_181140_a(entityIn);
+      this.theWorldServer.getScoreboard().removeEntity(entityIn);
    }
 
    @Override

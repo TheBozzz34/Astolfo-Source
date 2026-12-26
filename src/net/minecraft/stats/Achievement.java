@@ -79,8 +79,8 @@ public class Achievement extends StatBase {
       return iChatComponent;
    }
 
-   public Achievement func_150953_b(Class<? extends IJsonSerializable> class2) {
-      return (Achievement)super.func_150953_b(class2);
+   public Achievement setSerializableClazz(Class<? extends IJsonSerializable> class2) {
+      return (Achievement)super.setSerializableClazz(class2);
    }
 
    public String getDescription() {

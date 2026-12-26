@@ -62,7 +62,7 @@ public class Village {
 
       int j = this.numVillagers / 10;
       if (this.numIronGolems < j && this.villageDoorInfoList.size() > 20 && this.worldObj.rand.nextInt(7000) == 0) {
-         Vec3 vec3 = this.func_179862_a(this.center, 2, 4, 2);
+         Vec3 vec3 = this.findRandomSpawnPos(this.center, 2, 4, 2);
          if (vec3 != null) {
             EntityIronGolem entityIronGolem = new EntityIronGolem(this.worldObj);
             entityIronGolem.setPosition(vec3.xCoord, vec3.yCoord, vec3.zCoord);
@@ -72,10 +72,10 @@ public class Village {
       }
    }
 
-   private Vec3 func_179862_a(BlockPos blockPos, int i, int j, int k) {
+   private Vec3 findRandomSpawnPos(BlockPos blockPos, int i, int j, int k) {
       for (int l = 0; l < 10; l++) {
          BlockPos blockPos2 = blockPos.add(this.worldObj.rand.nextInt(16) - 8, this.worldObj.rand.nextInt(6) - 3, this.worldObj.rand.nextInt(16) - 8);
-         if (this.func_179866_a(blockPos2) && this.func_179861_a(new BlockPos(i, j, k), blockPos2)) {
+         if (this.isBlockPosWithinSqVillageRadius(blockPos2) && this.isAreaClearAround(new BlockPos(i, j, k), blockPos2)) {
             return new Vec3(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
          }
       }
@@ -83,7 +83,7 @@ public class Village {
       return null;
    }
 
-   private boolean func_179861_a(BlockPos blockPos, BlockPos blockPos2) {
+   private boolean isAreaClearAround(BlockPos blockPos, BlockPos blockPos2) {
       if (!World.doesBlockHaveSolidTopSurface(this.worldObj, blockPos2.down())) {
          return false;
       }
@@ -159,7 +159,7 @@ public class Village {
       return this.numVillagers;
    }
 
-   public boolean func_179866_a(BlockPos pos) {
+   public boolean isBlockPosWithinSqVillageRadius(BlockPos pos) {
       return this.center.distanceSq(pos) < this.villageRadius * this.villageRadius;
    }
 

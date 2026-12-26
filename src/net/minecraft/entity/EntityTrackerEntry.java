@@ -255,7 +255,7 @@ public class EntityTrackerEntry {
 
       this.updateCounter++;
       if (this.trackedEntity.velocityChanged) {
-         this.func_151261_b(new S12PacketEntityVelocity(this.trackedEntity));
+         this.sendToTrackingAndSelf(new S12PacketEntityVelocity(this.trackedEntity));
          this.trackedEntity.velocityChanged = false;
       }
    }
@@ -263,14 +263,14 @@ public class EntityTrackerEntry {
    private void sendMetadataToAllAssociatedPlayers() {
       DataWatcher dataWatcher = this.trackedEntity.getDataWatcher();
       if (dataWatcher.hasObjectChanged()) {
-         this.func_151261_b(new S1CPacketEntityMetadata(this.trackedEntity.getEntityId(), dataWatcher, false));
+         this.sendToTrackingAndSelf(new S1CPacketEntityMetadata(this.trackedEntity.getEntityId(), dataWatcher, false));
       }
 
       if (this.trackedEntity instanceof EntityLivingBase) {
          ServersideAttributeMap serversideAttributeMap = (ServersideAttributeMap)((EntityLivingBase)this.trackedEntity).getAttributeMap();
          Set set = serversideAttributeMap.getAttributeInstanceSet();
          if (!set.isEmpty()) {
-            this.func_151261_b(new S20PacketEntityProperties(this.trackedEntity.getEntityId(), set));
+            this.sendToTrackingAndSelf(new S20PacketEntityProperties(this.trackedEntity.getEntityId(), set));
          }
 
          set.clear();
@@ -283,7 +283,7 @@ public class EntityTrackerEntry {
       }
    }
 
-   public void func_151261_b(Packet packetIn) {
+   public void sendToTrackingAndSelf(Packet packetIn) {
       this.sendPacketToTrackedPlayers(packetIn);
       if (this.trackedEntity instanceof EntityPlayerMP) {
          ((EntityPlayerMP)this.trackedEntity).playerNetServerHandler.sendPacket(packetIn);
@@ -305,7 +305,7 @@ public class EntityTrackerEntry {
 
    public void updatePlayerEntity(EntityPlayerMP playerMP) {
       if (playerMP != this.trackedEntity) {
-         if (this.func_180233_c(playerMP)) {
+         if (this.isVisibleTo(playerMP)) {
             if (!this.trackingPlayers.contains(playerMP) && (this.isPlayerWatchingThisChunk(playerMP) || this.trackedEntity.forceSpawn)) {
                this.trackingPlayers.add(playerMP);
                Packet packet = this.createSpawnPacket();
@@ -380,7 +380,7 @@ public class EntityTrackerEntry {
       }
    }
 
-   public boolean func_180233_c(EntityPlayerMP playerMP) {
+   public boolean isVisibleTo(EntityPlayerMP playerMP) {
       double d = playerMP.posX - this.encodedPosX / 32;
       double e = playerMP.posZ - this.encodedPosZ / 32;
       return d >= -this.trackingDistanceThreshold

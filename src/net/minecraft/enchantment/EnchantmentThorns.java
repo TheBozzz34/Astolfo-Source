@@ -38,9 +38,9 @@ public class EnchantmentThorns extends Enchantment {
    public void onUserHurt(EntityLivingBase user, Entity attacker, int level) {
       Random random = user.getRNG();
       ItemStack itemStack = EnchantmentHelper.getEnchantedItem(Enchantment.thorns, user);
-      if (func_92094_a(level, random)) {
+      if (shouldHit(level, random)) {
          if (attacker != null) {
-            attacker.attackEntityFrom(DamageSource.causeThornsDamage(user), func_92095_b(level, random));
+            attacker.attackEntityFrom(DamageSource.causeThornsDamage(user), getDamage(level, random));
             attacker.playSound("damage.thorns", 0.5F, 1.0F);
          }
 
@@ -52,11 +52,11 @@ public class EnchantmentThorns extends Enchantment {
       }
    }
 
-   public static boolean func_92094_a(int i, Random random2) {
+   public static boolean shouldHit(int i, Random random2) {
       return i <= 0 ? false : random2.nextFloat() < 0.15F * i;
    }
 
-   public static int func_92095_b(int i, Random random2) {
+   public static int getDamage(int i, Random random2) {
       return i > 10 ? i - 10 : 1 + random2.nextInt(4);
    }
 }

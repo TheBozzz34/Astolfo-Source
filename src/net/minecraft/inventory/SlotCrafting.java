@@ -97,7 +97,7 @@ public class SlotCrafting extends Slot {
    @Override
    public void onPickupFromSlot(EntityPlayer playerIn, ItemStack stack) {
       this.onCrafting(stack);
-      ItemStack[] itemStacks = CraftingManager.getInstance().func_180303_b(this.craftMatrix, playerIn.worldObj);
+      ItemStack[] itemStacks = CraftingManager.getInstance().getRemainingItems(this.craftMatrix, playerIn.worldObj);
 
       for (int i = 0; i < itemStacks.length; i++) {
          ItemStack itemStack = this.craftMatrix.getStackInSlot(i);

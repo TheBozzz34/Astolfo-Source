@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class ClassInheritanceMultiMap<T> extends AbstractSet<T> {
-   private static final Set<Class<?>> field_181158_a = Sets.newHashSet();
+   private static final Set<Class<?>> ALL_KNOWN = Sets.newHashSet();
    private final Map<Class<?>, List<T>> map = Maps.newHashMap();
    private final Set<Class<?>> knownKeys = Sets.newIdentityHashSet();
    private final Class<T> baseClass;
@@ -22,13 +22,13 @@ public class ClassInheritanceMultiMap<T> extends AbstractSet<T> {
       this.knownKeys.add(baseClassIn);
       this.map.put(baseClassIn, this.values);
 
-      for (Class class2 : field_181158_a) {
+      for (Class class2 : ALL_KNOWN) {
          this.createLookup(class2);
       }
    }
 
    public void createLookup(Class<?> clazz) {
-      field_181158_a.add(clazz);
+      ALL_KNOWN.add(clazz);
 
       for (Object object : this.values) {
          if (clazz.isAssignableFrom(object.getClass())) {

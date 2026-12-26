@@ -109,7 +109,7 @@ public abstract class BlockStoneSlab extends BlockSlab {
 
    @Override
    public MapColor getMapColor(IBlockState state) {
-      return state.getValue(VARIANT).func_181074_c();
+      return state.getValue(VARIANT).getMapColor();
    }
 
    public enum EnumType implements IStringSerializable {
@@ -124,7 +124,7 @@ public abstract class BlockStoneSlab extends BlockSlab {
 
       private static final BlockStoneSlab.EnumType[] META_LOOKUP = new BlockStoneSlab.EnumType[values().length];
       private final int meta;
-      private final MapColor field_181075_k;
+      private final MapColor mapColor;
       private final String name;
       private final String unlocalizedName;
 
@@ -134,7 +134,7 @@ public abstract class BlockStoneSlab extends BlockSlab {
 
       EnumType(int j, MapColor mapColor, String string2, String string3) {
          this.meta = j;
-         this.field_181075_k = mapColor;
+         this.mapColor = mapColor;
          this.name = string2;
          this.unlocalizedName = string3;
       }
@@ -143,8 +143,8 @@ public abstract class BlockStoneSlab extends BlockSlab {
          return this.meta;
       }
 
-      public MapColor func_181074_c() {
-         return this.field_181075_k;
+      public MapColor getMapColor() {
+         return this.mapColor;
       }
 
       @Override

@@ -9,7 +9,7 @@ public class GuiYesNo extends GuiScreen {
    public GuiYesNoCallback parentScreen;
    public String messageLine1;
    private String messageLine2;
-   private final List<String> field_175298_s = Lists.newArrayList();
+   private final List<String> listLines = Lists.newArrayList();
    public String confirmButtonText;
    public String cancelButtonText;
    public int parentButtonClickedId;
@@ -37,8 +37,8 @@ public class GuiYesNo extends GuiScreen {
    public void initGui() {
       this.buttonList.add(new GuiOptionButton(0, this.width / 2 - 155, this.height / 6 + 96, this.confirmButtonText));
       this.buttonList.add(new GuiOptionButton(1, this.width / 2 - 155 + 160, this.height / 6 + 96, this.cancelButtonText));
-      this.field_175298_s.clear();
-      this.field_175298_s.addAll(this.fontRendererObj.listFormattedStringToWidth(this.messageLine2, this.width - 50));
+      this.listLines.clear();
+      this.listLines.addAll(this.fontRendererObj.listFormattedStringToWidth(this.messageLine2, this.width - 50));
    }
 
    @Override
@@ -52,7 +52,7 @@ public class GuiYesNo extends GuiScreen {
       this.drawCenteredString(this.fontRendererObj, this.messageLine1, this.width / 2, 70, 16777215);
       int i = 90;
 
-      for (String string : this.field_175298_s) {
+      for (String string : this.listLines) {
          this.drawCenteredString(this.fontRendererObj, string, this.width / 2, i, 16777215);
          i += this.fontRendererObj.FONT_HEIGHT;
       }

@@ -5,36 +5,36 @@ import net.minecraft.client.network.LanServerDetector;
 import net.minecraft.client.resources.I18n;
 
 public class ServerListEntryLanDetected implements GuiListExtended.IGuiListEntry {
-   private final GuiMultiplayer field_148292_c;
+   private final GuiMultiplayer screen;
    public final Minecraft mc;
-   public final LanServerDetector.LanServer field_148291_b;
-   private long field_148290_d = 0L;
+   public final LanServerDetector.LanServer serverData;
+   private long lastClickTime = 0L;
 
    public ServerListEntryLanDetected(GuiMultiplayer guiMultiplayer, LanServerDetector.LanServer lanServer) {
-      this.field_148292_c = guiMultiplayer;
-      this.field_148291_b = lanServer;
+      this.screen = guiMultiplayer;
+      this.serverData = lanServer;
       this.mc = Minecraft.getMinecraft();
    }
 
    @Override
    public void drawEntry(int slotIndex, int x, int y, int listWidth, int slotHeight, int mouseX, int mouseY, boolean isSelected) {
       this.mc.fontRendererObj.drawStringNoShadow(I18n.format("lanServer.title"), x + 32 + 3, y + 1, 16777215);
-      this.mc.fontRendererObj.drawStringNoShadow(this.field_148291_b.getServerMotd(), x + 32 + 3, y + 12, 8421504);
+      this.mc.fontRendererObj.drawStringNoShadow(this.serverData.getServerMotd(), x + 32 + 3, y + 12, 8421504);
       if (this.mc.gameSettings.hideServerAddress) {
          this.mc.fontRendererObj.drawStringNoShadow(I18n.format("selectServer.hiddenAddress"), x + 32 + 3, y + 12 + 11, 3158064);
       } else {
-         this.mc.fontRendererObj.drawStringNoShadow(this.field_148291_b.getServerIpPort(), x + 32 + 3, y + 12 + 11, 3158064);
+         this.mc.fontRendererObj.drawStringNoShadow(this.serverData.getServerIpPort(), x + 32 + 3, y + 12 + 11, 3158064);
       }
    }
 
    @Override
    public boolean mousePressed(int slotIndex, int i, int j, int k, int l, int m) {
-      this.field_148292_c.selectServer(slotIndex);
-      if (Minecraft.getSystemTime() - this.field_148290_d < 250L) {
-         this.field_148292_c.connectToSelected();
+      this.screen.selectServer(slotIndex);
+      if (Minecraft.getSystemTime() - this.lastClickTime < 250L) {
+         this.screen.connectToSelected();
       }
 
-      this.field_148290_d = Minecraft.getSystemTime();
+      this.lastClickTime = Minecraft.getSystemTime();
       return false;
    }
 
@@ -47,6 +47,6 @@ public class ServerListEntryLanDetected implements GuiListExtended.IGuiListEntry
    }
 
    public LanServerDetector.LanServer getLanServer() {
-      return this.field_148291_b;
+      return this.serverData;
    }
 }

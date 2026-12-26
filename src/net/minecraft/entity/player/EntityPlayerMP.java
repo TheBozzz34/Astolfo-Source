@@ -265,7 +265,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 
             for (Object object2 : arrayList) {
                Chunk chunk2 = (Chunk)object2;
-               this.getServerForPlayer().getEntityTracker().func_85172_a(this, chunk2);
+               this.getServerForPlayer().getEntityTracker().sendLeashedEntitiesInChunk(this, chunk2);
             }
          }
       }
@@ -335,9 +335,9 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
    public void updateBiomesExplored() {
       BiomeGenBase biomeGenBase = this.worldObj.getBiomeGenForCoords(new BlockPos(MathHelper.floor_double(this.posX), 0, MathHelper.floor_double(this.posZ)));
       String string = biomeGenBase.biomeName;
-      JsonSerializableSet jsonSerializableSet = this.getStatFile().func_150870_b(AchievementList.exploreAllBiomes);
+      JsonSerializableSet jsonSerializableSet = this.getStatFile().getProgress(AchievementList.exploreAllBiomes);
       if (jsonSerializableSet == null) {
-         jsonSerializableSet = this.getStatFile().func_150872_a(AchievementList.exploreAllBiomes, new JsonSerializableSet());
+         jsonSerializableSet = this.getStatFile().setProgress(AchievementList.exploreAllBiomes, new JsonSerializableSet());
       }
 
       jsonSerializableSet.add(string);
@@ -384,21 +384,21 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 
       for (ScoreObjective scoreObjective : this.worldObj.getScoreboard().getObjectivesFromCriteria(IScoreObjectiveCriteria.deathCount)) {
          Score score = this.getWorldScoreboard().getValueFromObjective(this.getName(), scoreObjective);
-         score.func_96648_a();
+         score.incrementScore();
       }
 
       EntityLivingBase entityLivingBase = this.getAttackingEntity();
       if (entityLivingBase != null) {
          EntityList.EntityEggInfo entityEggInfo = EntityList.entityEggs.get(EntityList.getEntityID(entityLivingBase));
          if (entityEggInfo != null) {
-            this.triggerAchievement(entityEggInfo.field_151513_e);
+            this.triggerAchievement(entityEggInfo.entityKilledByStat);
          }
 
          entityLivingBase.addToPlayerScore(this, this.scoreValue);
       }
 
       this.triggerAchievement(StatList.deathsStat);
-      this.func_175145_a(StatList.timeSinceDeathStat);
+      this.takeStat(StatList.timeSinceDeathStat);
       this.getCombatTracker().reset();
    }
 
@@ -502,7 +502,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
    @Override
    public void wakeUpPlayer(boolean immediately, boolean updateWorldFlag, boolean setSpawn) {
       if (this.isPlayerSleeping()) {
-         this.getServerForPlayer().getEntityTracker().func_151248_b(this, new S0BPacketAnimation(this, 2));
+         this.getServerForPlayer().getEntityTracker().sendToTrackingAndSelf(this, new S0BPacketAnimation(this, 2));
       }
 
       super.wakeUpPlayer(immediately, updateWorldFlag, setSpawn);
@@ -712,14 +712,14 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
             this.getWorldScoreboard().getValueFromObjective(this.getName(), scoreObjective).increseScore(amount);
          }
 
-         if (this.statsFile.func_150879_e()) {
-            this.statsFile.func_150876_a(this);
+         if (this.statsFile.hasUnsentAchievement()) {
+            this.statsFile.sendStats(this);
          }
       }
    }
 
    @Override
-   public void func_175145_a(StatBase statBase) {
+   public void takeStat(StatBase statBase) {
       if (statBase != null) {
          this.statsFile.unlockAchievement(this, statBase, 0);
 
@@ -727,8 +727,8 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
             this.getWorldScoreboard().getValueFromObjective(this.getName(), scoreObjective).setScorePoints(0);
          }
 
-         if (this.statsFile.func_150879_e()) {
-            this.statsFile.func_150876_a(this);
+         if (this.statsFile.hasUnsentAchievement()) {
+            this.statsFile.sendStats(this);
          }
       }
    }
@@ -762,7 +762,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
    public void setItemInUse(ItemStack stack, int duration) {
       super.setItemInUse(stack, duration);
       if (stack != null && stack.getItem() != null && stack.getItem().getItemUseAction(stack) == EnumAction.EAT) {
-         this.getServerForPlayer().getEntityTracker().func_151248_b(this, new S0BPacketAnimation(this, 3));
+         this.getServerForPlayer().getEntityTracker().sendToTrackingAndSelf(this, new S0BPacketAnimation(this, 3));
       }
    }
 
@@ -800,12 +800,12 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 
    @Override
    public void onCriticalHit(Entity entityHit) {
-      this.getServerForPlayer().getEntityTracker().func_151248_b(this, new S0BPacketAnimation(entityHit, 4));
+      this.getServerForPlayer().getEntityTracker().sendToTrackingAndSelf(this, new S0BPacketAnimation(entityHit, 4));
    }
 
    @Override
    public void onEnchantmentCritical(Entity entityHit) {
-      this.getServerForPlayer().getEntityTracker().func_151248_b(this, new S0BPacketAnimation(entityHit, 5));
+      this.getServerForPlayer().getEntityTracker().sendToTrackingAndSelf(this, new S0BPacketAnimation(entityHit, 5));
    }
 
    @Override
@@ -913,7 +913,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
          super.updatePotionMetadata();
       }
 
-      this.getServerForPlayer().getEntityTracker().func_180245_a(this);
+      this.getServerForPlayer().getEntityTracker().updateVisibility(this);
    }
 
    public Entity getSpectatingEntity() {

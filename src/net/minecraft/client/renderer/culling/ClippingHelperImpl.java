@@ -10,7 +10,7 @@ public class ClippingHelperImpl extends ClippingHelper {
    private static ClippingHelperImpl instance = new ClippingHelperImpl();
    private FloatBuffer projectionMatrixBuffer = GLAllocation.createDirectFloatBuffer(16);
    private FloatBuffer modelviewMatrixBuffer = GLAllocation.createDirectFloatBuffer(16);
-   private FloatBuffer field_78564_h = GLAllocation.createDirectFloatBuffer(16);
+   private FloatBuffer floatBuffer16 = GLAllocation.createDirectFloatBuffer(16);
 
    public static ClippingHelper getInstance() {
       instance.init();
@@ -28,7 +28,7 @@ public class ClippingHelperImpl extends ClippingHelper {
    public void init() {
       ((Buffer)this.projectionMatrixBuffer).clear();
       ((Buffer)this.modelviewMatrixBuffer).clear();
-      ((Buffer)this.field_78564_h).clear();
+      ((Buffer)this.floatBuffer16).clear();
       GlStateManager.getFloat(2983, this.projectionMatrixBuffer);
       GlStateManager.getFloat(2982, this.modelviewMatrixBuffer);
       float[] floats = this.projectionMatrix;

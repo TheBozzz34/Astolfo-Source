@@ -213,8 +213,11 @@ code is in `bypass.loader.check`.
 
 ## 8. Known limits
 
-- About 1,440 Minecraft methods and fields have names like `func_178603_a` and `field_147431_j`.
-  These are the SRG names. The last MCP release for Minecraft 1.8.9 does not give them other names.
+- About 140 Minecraft methods and fields have names like `func_178603_a` and `field_147431_j`.
+  These are the SRG names. The MCP releases do not give most of them other names.
+- About 1,300 Minecraft methods and fields have names from the MCP releases for Minecraft 1.9.4 to
+  1.12. The MCP release for Minecraft 1.8.9 does not give them names. These members have the same
+  SRG name in the later releases. Thus, they are the same members.
 - About 60 enum constants of the client keep their obfuscated names, for example
   `AstolfoUserStatus.A`. The GUI shows these names and the configuration files keep them. A new
   name would change the behavior of the client.
@@ -228,7 +231,8 @@ The release of the client is obfuscated with Zelix KlassMaster. The tools in
 steps:
 
 1. Decrypt the strings, the numbers and the method references.
-2. Give Minecraft the MCP names, and give OptiFine and the libraries their own names.
+2. Give Minecraft the MCP names, and give OptiFine and the libraries their own names. Use the MCP
+   names of later Minecraft versions where the MCP names of 1.8.9 are missing.
 3. Remove the key code that the obfuscator left, and decrypt the strings of the client.
 4. Give names to the members of OptiFine, Minecraft and the libraries from code that matches
    their releases.

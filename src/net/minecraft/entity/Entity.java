@@ -1549,15 +1549,13 @@ public abstract class Entity implements ICommandSender {
       } else {
          if (!this.worldObj.isRemote && !pos.equals(this.lastPortalPos)) {
             this.lastPortalPos = pos;
-            BlockPattern.PatternHelper patternHelper = Blocks.portal.func_181089_f(this.worldObj, pos);
+            BlockPattern.PatternHelper patternHelper = Blocks.portal.createPatternHelper(this.worldObj, pos);
             double d = patternHelper.getFinger().getAxis() == EnumFacing.Axis.X ? patternHelper.getPos().getZ() : patternHelper.getPos().getX();
             double e = patternHelper.getFinger().getAxis() == EnumFacing.Axis.X ? this.posZ : this.posX;
             e = Math.abs(
-               MathHelper.func_181160_c(
-                  e - (patternHelper.getFinger().rotateY().getAxisDirection() == EnumFacing.AxisDirection.NEGATIVE ? 1 : 0), d, d - patternHelper.func_181118_d()
-               )
+               MathHelper.pct(e - (patternHelper.getFinger().rotateY().getAxisDirection() == EnumFacing.AxisDirection.NEGATIVE ? 1 : 0), d, d - patternHelper.getWidth())
             );
-            double d2 = MathHelper.func_181160_c(this.posY - 1.0, patternHelper.getPos().getY(), patternHelper.getPos().getY() - patternHelper.func_181119_e());
+            double d2 = MathHelper.pct(this.posY - 1.0, patternHelper.getPos().getY(), patternHelper.getPos().getY() - patternHelper.getHeight());
             this.lastPortalVec = new Vec3(e, d2, 0.0);
             this.teleportDirection = patternHelper.getFinger();
          }
@@ -1853,7 +1851,7 @@ public abstract class Entity implements ICommandSender {
       return 3;
    }
 
-   public Vec3 func_181014_aG() {
+   public Vec3 getLastPortalVec() {
       return this.lastPortalVec;
    }
 

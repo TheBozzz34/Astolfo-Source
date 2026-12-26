@@ -34,26 +34,26 @@ public class GuiSlider extends GuiButton {
       this.displayString = this.getDisplayString();
    }
 
-   public float func_175220_c() {
+   public float getSliderValue() {
       return this.min + (this.max - this.min) * this.sliderPosition;
    }
 
-   public void func_175218_a(float f, boolean bl) {
+   public void setSliderValue(float f, boolean bl) {
       this.sliderPosition = (f - this.min) / (this.max - this.min);
       this.displayString = this.getDisplayString();
       if (bl) {
-         this.responder.onTick(this.id, this.func_175220_c());
+         this.responder.onTick(this.id, this.getSliderValue());
       }
    }
 
-   public float func_175217_d() {
+   public float getSliderPosition() {
       return this.sliderPosition;
    }
 
    private String getDisplayString() {
       return this.formatHelper == null
-         ? I18n.format(this.name) + ": " + this.func_175220_c()
-         : this.formatHelper.getText(this.id, I18n.format(this.name), this.func_175220_c());
+         ? I18n.format(this.name) + ": " + this.getSliderValue()
+         : this.formatHelper.getText(this.id, I18n.format(this.name), this.getSliderValue());
    }
 
    @Override
@@ -75,7 +75,7 @@ public class GuiSlider extends GuiButton {
             }
 
             this.displayString = this.getDisplayString();
-            this.responder.onTick(this.id, this.func_175220_c());
+            this.responder.onTick(this.id, this.getSliderValue());
          }
 
          GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -84,10 +84,10 @@ public class GuiSlider extends GuiButton {
       }
    }
 
-   public void func_175219_a(float f) {
+   public void setSliderPosition(float f) {
       this.sliderPosition = f;
       this.displayString = this.getDisplayString();
-      this.responder.onTick(this.id, this.func_175220_c());
+      this.responder.onTick(this.id, this.getSliderValue());
    }
 
    @Override
@@ -103,7 +103,7 @@ public class GuiSlider extends GuiButton {
          }
 
          this.displayString = this.getDisplayString();
-         this.responder.onTick(this.id, this.func_175220_c());
+         this.responder.onTick(this.id, this.getSliderValue());
          this.isMouseDown = true;
          return true;
       } else {

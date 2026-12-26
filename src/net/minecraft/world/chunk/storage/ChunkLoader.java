@@ -97,7 +97,7 @@ public class ChunkLoader {
       for (int i6 = 0; i6 < 16; i6++) {
          for (int i7 = 0; i7 < 16; i7++) {
             mutableBlockPos.set(anvilConverterData.x << 4 | i6, 0, anvilConverterData.z << 4 | i7);
-            bytes2[i7 << 4 | i6] = (byte)(worldChunkManager.getBiomeGenerator(mutableBlockPos, BiomeGenBase.field_180279_ad).biomeID & 0xFF);
+            bytes2[i7 << 4 | i6] = (byte)(worldChunkManager.getBiomeGenerator(mutableBlockPos, BiomeGenBase.DEFAULT).biomeID & 0xFF);
          }
       }
 

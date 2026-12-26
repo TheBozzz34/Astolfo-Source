@@ -29,7 +29,7 @@ public class S00PacketKeepAlive implements Packet<INetHandlerPlayClient> {
       buf.writeVarIntToBuffer(this.id);
    }
 
-   public int func_149134_c() {
+   public int getId() {
       return this.id;
    }
 }

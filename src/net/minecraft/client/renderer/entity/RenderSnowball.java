@@ -9,13 +9,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
 public class RenderSnowball<T extends Entity> extends Render<T> {
-   public final Item field_177084_a;
-   private final RenderItem field_177083_e;
+   public final Item item;
+   private final RenderItem itemRenderer;
 
    public RenderSnowball(RenderManager renderManagerIn, Item item, RenderItem renderItem) {
       super(renderManagerIn);
-      this.field_177084_a = item;
-      this.field_177083_e = renderItem;
+      this.item = item;
+      this.itemRenderer = renderItem;
    }
 
    @Override
@@ -27,14 +27,14 @@ public class RenderSnowball<T extends Entity> extends Render<T> {
       GlStateManager.rotate(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
       GlStateManager.rotate(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
       this.bindTexture(TextureMap.locationBlocksTexture);
-      this.field_177083_e.renderItem(this.func_177082_d((T)entity), ItemCameraTransforms.TransformType.GROUND);
+      this.itemRenderer.renderItem(this.getStackToRender((T)entity), ItemCameraTransforms.TransformType.GROUND);
       GlStateManager.disableRescaleNormal();
       GlStateManager.popMatrix();
       super.doRender((T)entity, x, y, z, entityYaw, partialTicks);
    }
 
-   public ItemStack func_177082_d(T entityIn) {
-      return new ItemStack(this.field_177084_a, 1, 0);
+   public ItemStack getStackToRender(T entityIn) {
+      return new ItemStack(this.item, 1, 0);
    }
 
    @Override

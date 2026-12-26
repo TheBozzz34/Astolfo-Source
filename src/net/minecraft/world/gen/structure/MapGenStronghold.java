@@ -13,18 +13,18 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 
 public class MapGenStronghold extends MapGenStructure {
-   private List<BiomeGenBase> field_151546_e;
+   private List<BiomeGenBase> allowedBiomes;
    private boolean ranBiomeCheck;
    private ChunkCoordIntPair[] structureCoords = new ChunkCoordIntPair[3];
-   private double field_82671_h = 32.0;
-   private int field_82672_i = 3;
+   private double distance = 32.0;
+   private int spread = 3;
 
    public MapGenStronghold() {
-      this.field_151546_e = Lists.newArrayList();
+      this.allowedBiomes = Lists.newArrayList();
 
       for (BiomeGenBase biomeGenBase : BiomeGenBase.getBiomeGenArray()) {
          if (biomeGenBase != null && biomeGenBase.minHeight > 0.0F) {
-            this.field_151546_e.add(biomeGenBase);
+            this.allowedBiomes.add(biomeGenBase);
          }
       }
    }
@@ -34,11 +34,11 @@ public class MapGenStronghold extends MapGenStructure {
 
       for (Entry entry : map.entrySet()) {
          if (((String)entry.getKey()).equals("distance")) {
-            this.field_82671_h = MathHelper.parseDoubleWithDefaultAndMax((String)entry.getValue(), this.field_82671_h, 1.0);
+            this.distance = MathHelper.parseDoubleWithDefaultAndMax((String)entry.getValue(), this.distance, 1.0);
          } else if (((String)entry.getKey()).equals("count")) {
             this.structureCoords = new ChunkCoordIntPair[MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.structureCoords.length, 1)];
          } else if (((String)entry.getKey()).equals("spread")) {
-            this.field_82672_i = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.field_82672_i, 1);
+            this.spread = MathHelper.parseIntWithDefaultAndMax((String)entry.getValue(), this.spread, 1);
          }
       }
    }
@@ -57,20 +57,20 @@ public class MapGenStronghold extends MapGenStructure {
          int i = 1;
 
          for (int j = 0; j < this.structureCoords.length; j++) {
-            double e = (1.25 * i + random.nextDouble()) * this.field_82671_h * i;
+            double e = (1.25 * i + random.nextDouble()) * this.distance * i;
             int k = (int)Math.round(Math.cos(d) * e);
             int l = (int)Math.round(Math.sin(d) * e);
-            BlockPos blockPos = this.worldObj.getWorldChunkManager().findBiomePosition((k << 4) + 8, (l << 4) + 8, 112, this.field_151546_e, random);
+            BlockPos blockPos = this.worldObj.getWorldChunkManager().findBiomePosition((k << 4) + 8, (l << 4) + 8, 112, this.allowedBiomes, random);
             if (blockPos != null) {
                k = blockPos.getX() >> 4;
                l = blockPos.getZ() >> 4;
             }
 
             this.structureCoords[j] = new ChunkCoordIntPair(k, l);
-            d += (Math.PI * 2) * i / this.field_82672_i;
-            if (j == this.field_82672_i) {
+            d += (Math.PI * 2) * i / this.spread;
+            if (j == this.spread) {
                i += 2 + random.nextInt(5);
-               this.field_82672_i = this.field_82672_i + 1 + random.nextInt(2);
+               this.spread = this.spread + 1 + random.nextInt(2);
             }
          }
 
@@ -120,7 +120,7 @@ public class MapGenStronghold extends MapGenStructure {
          StructureStrongholdPieces.Stairs2 stairs2 = new StructureStrongholdPieces.Stairs2(0, random2, (i << 4) + 2, (j << 4) + 2);
          this.components.add(stairs2);
          stairs2.buildComponent(stairs2, this.components, random2);
-         List list = stairs2.field_75026_c;
+         List list = stairs2.pendingChildren;
 
          while (!list.isEmpty()) {
             int k = random2.nextInt(list.size());

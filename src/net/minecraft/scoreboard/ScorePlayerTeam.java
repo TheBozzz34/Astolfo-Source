@@ -118,7 +118,7 @@ public class ScorePlayerTeam extends Team {
       this.theScoreboard.sendTeamUpdate(this);
    }
 
-   public int func_98299_i() {
+   public int getFriendlyFlags() {
       byte b = 0;
       if (this.getAllowFriendlyFire()) {
          b |= 1;
@@ -131,7 +131,7 @@ public class ScorePlayerTeam extends Team {
       return b;
    }
 
-   public void func_98298_a(int i) {
+   public void setFriendlyFlags(int i) {
       this.setAllowFriendlyFire((i & 1) > 0);
       this.setSeeFriendlyInvisiblesEnabled((i & 2) > 0);
    }

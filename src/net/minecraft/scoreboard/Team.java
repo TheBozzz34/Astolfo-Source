@@ -33,11 +33,11 @@ public abstract class Team {
       public final String internalName;
       public final int id;
 
-      public static String[] func_178825_a() {
+      public static String[] getNames() {
          return field_178828_g.keySet().toArray(new String[field_178828_g.size()]);
       }
 
-      public static Team.EnumVisible func_178824_a(String string) {
+      public static Team.EnumVisible getByName(String string) {
          return field_178828_g.get(string);
       }
 

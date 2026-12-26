@@ -16,15 +16,15 @@ import net.minecraft.util.ResourceLocation;
 public class RenderZombie extends RenderBiped<EntityZombie> {
    private static final ResourceLocation zombieTextures = new ResourceLocation("textures/entity/zombie/zombie.png");
    private static final ResourceLocation zombieVillagerTextures = new ResourceLocation("textures/entity/zombie/zombie_villager.png");
-   private final ModelBiped field_82434_o;
+   private final ModelBiped defaultModel;
    private final ModelZombieVillager zombieVillagerModel;
-   private final List<LayerRenderer<EntityZombie>> field_177121_n;
-   private final List<LayerRenderer<EntityZombie>> field_177122_o;
+   private final List<LayerRenderer<EntityZombie>> villagerLayers;
+   private final List<LayerRenderer<EntityZombie>> defaultLayers;
 
    public RenderZombie(RenderManager renderManagerIn) {
       super(renderManagerIn, new ModelZombie(), 0.5F, 1.0F);
       LayerRenderer layerRenderer = this.layerRenderers.get(0);
-      this.field_82434_o = this.modelBipedMain;
+      this.defaultModel = this.modelBipedMain;
       this.zombieVillagerModel = new ModelZombieVillager();
       this.addLayer(new LayerHeldItem(this));
       LayerBipedArmor layerBipedArmor = new LayerBipedArmor(this) {
@@ -35,7 +35,7 @@ public class RenderZombie extends RenderBiped<EntityZombie> {
          }
       };
       this.addLayer(layerBipedArmor);
-      this.field_177122_o = Lists.newArrayList(this.layerRenderers);
+      this.defaultLayers = Lists.newArrayList(this.layerRenderers);
       if (layerRenderer instanceof LayerCustomHead) {
          this.removeLayer(layerRenderer);
          this.addLayer(new LayerCustomHead(this.zombieVillagerModel.bipedHead));
@@ -43,11 +43,11 @@ public class RenderZombie extends RenderBiped<EntityZombie> {
 
       this.removeLayer(layerBipedArmor);
       this.addLayer(new LayerVillagerArmor(this));
-      this.field_177121_n = Lists.newArrayList(this.layerRenderers);
+      this.villagerLayers = Lists.newArrayList(this.layerRenderers);
    }
 
    public void doRender(EntityZombie entity, double x, double y, double z, float entityYaw, float partialTicks) {
-      this.func_82427_a(entity);
+      this.swapArmor(entity);
       super.doRender(entity, x, y, z, entityYaw, partialTicks);
    }
 
@@ -55,13 +55,13 @@ public class RenderZombie extends RenderBiped<EntityZombie> {
       return entity.isVillager() ? zombieVillagerTextures : zombieTextures;
    }
 
-   private void func_82427_a(EntityZombie zombie) {
+   private void swapArmor(EntityZombie zombie) {
       if (zombie.isVillager()) {
          this.mainModel = this.zombieVillagerModel;
-         this.layerRenderers = this.field_177121_n;
+         this.layerRenderers = this.villagerLayers;
       } else {
-         this.mainModel = this.field_82434_o;
-         this.layerRenderers = this.field_177122_o;
+         this.mainModel = this.defaultModel;
+         this.layerRenderers = this.defaultLayers;
       }
 
       this.modelBipedMain = (ModelBiped)this.mainModel;

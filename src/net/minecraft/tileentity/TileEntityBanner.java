@@ -15,7 +15,7 @@ import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 public class TileEntityBanner extends TileEntity {
    private int baseColor;
    private NBTTagList patterns;
-   private boolean field_175119_g;
+   private boolean patternDataSet;
    private List<TileEntityBanner.EnumBannerPattern> patternList;
    private List<EnumDyeColor> colorList;
    private String patternResourceLocation;
@@ -40,7 +40,7 @@ public class TileEntityBanner extends TileEntity {
       this.patternList = null;
       this.colorList = null;
       this.patternResourceLocation = "";
-      this.field_175119_g = true;
+      this.patternDataSet = true;
    }
 
    @Override
@@ -64,7 +64,7 @@ public class TileEntityBanner extends TileEntity {
       this.patternList = null;
       this.colorList = null;
       this.patternResourceLocation = null;
-      this.field_175119_g = true;
+      this.patternDataSet = true;
    }
 
    @Override
@@ -109,7 +109,7 @@ public class TileEntityBanner extends TileEntity {
 
    private void initializeBannerData() {
       if (this.patternList == null || this.colorList == null || this.patternResourceLocation == null) {
-         if (!this.field_175119_g) {
+         if (!this.patternDataSet) {
             this.patternResourceLocation = "";
          } else {
             this.patternList = Lists.newArrayList();

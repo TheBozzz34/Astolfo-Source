@@ -17,8 +17,8 @@ public class RenderChicken extends RenderLiving<EntityChicken> {
    }
 
    public float handleRotationFloat(EntityChicken livingBase, float partialTicks) {
-      float f = livingBase.field_70888_h + (livingBase.wingRotation - livingBase.field_70888_h) * partialTicks;
-      float g = livingBase.field_70884_g + (livingBase.destPos - livingBase.field_70884_g) * partialTicks;
+      float f = livingBase.oFlap + (livingBase.wingRotation - livingBase.oFlap) * partialTicks;
+      float g = livingBase.oFlapSpeed + (livingBase.destPos - livingBase.oFlapSpeed) * partialTicks;
       return (MathHelper.sin(f) + 1.0F) * g;
    }
 }

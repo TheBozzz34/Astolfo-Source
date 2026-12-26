@@ -480,7 +480,7 @@ public abstract class Container {
       return i & 3;
    }
 
-   public static int func_94534_d(int i, int j) {
+   public static int getQuickcraftMask(int i, int j) {
       return i & 3 | (j & 3) << 2;
    }
 

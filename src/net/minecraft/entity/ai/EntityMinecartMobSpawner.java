@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 public class EntityMinecartMobSpawner extends EntityMinecart {
    private final MobSpawnerBaseLogic mobSpawnerLogic = new MobSpawnerBaseLogic() {
       @Override
-      public void func_98267_a(int id) {
+      public void broadcastEvent(int id) {
          EntityMinecartMobSpawner.this.worldObj.setEntityState(EntityMinecartMobSpawner.this, (byte)id);
       }
 

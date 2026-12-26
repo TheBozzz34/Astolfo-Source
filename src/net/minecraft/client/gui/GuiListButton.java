@@ -4,34 +4,34 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
 
 public class GuiListButton extends GuiButton {
-   private boolean field_175216_o;
+   private boolean value;
    private String localizationStr;
    private final GuiPageButtonList.GuiResponder guiResponder;
 
    public GuiListButton(GuiPageButtonList.GuiResponder responder, int i, int j, int k, String string, boolean bl) {
       super(i, j, k, 150, 20, "");
       this.localizationStr = string;
-      this.field_175216_o = bl;
+      this.value = bl;
       this.displayString = this.buildDisplayString();
       this.guiResponder = responder;
    }
 
    private String buildDisplayString() {
-      return I18n.format(this.localizationStr) + ": " + (this.field_175216_o ? I18n.format("gui.yes") : I18n.format("gui.no"));
+      return I18n.format(this.localizationStr) + ": " + (this.value ? I18n.format("gui.yes") : I18n.format("gui.no"));
    }
 
-   public void func_175212_b(boolean bl) {
-      this.field_175216_o = bl;
+   public void setValue(boolean bl) {
+      this.value = bl;
       this.displayString = this.buildDisplayString();
-      this.guiResponder.func_175321_a(this.id, bl);
+      this.guiResponder.setEntryValue(this.id, bl);
    }
 
    @Override
    public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
       if (super.mousePressed(mc, mouseX, mouseY)) {
-         this.field_175216_o = !this.field_175216_o;
+         this.value = !this.value;
          this.displayString = this.buildDisplayString();
-         this.guiResponder.func_175321_a(this.id, this.field_175216_o);
+         this.guiResponder.setEntryValue(this.id, this.value);
          return true;
       } else {
          return false;

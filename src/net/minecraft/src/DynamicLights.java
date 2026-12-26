@@ -199,7 +199,7 @@ public class DynamicLights {
 
       if (entity instanceof EntityBlaze) {
          EntityBlaze entityBlaze = (EntityBlaze)entity;
-         return entityBlaze.func_70845_n() ? 15 : 10;
+         return entityBlaze.isCharged() ? 15 : 10;
       }
 
       if (entity instanceof EntityMagmaCube) {

@@ -9,38 +9,38 @@ import net.minecraft.realms.RealmsSimpleScrolledSelectionList;
 import net.minecraft.util.MathHelper;
 
 public class GuiSimpleScrolledSelectionListProxy extends GuiSlot {
-   private final RealmsSimpleScrolledSelectionList field_178050_u;
+   private final RealmsSimpleScrolledSelectionList realmsScrolledSelectionList;
 
    public GuiSimpleScrolledSelectionListProxy(
       RealmsSimpleScrolledSelectionList realmsSimpleScrolledSelectionList, int widthIn, int heightIn, int topIn, int bottomIn, int slotHeightIn
    ) {
       super(Minecraft.getMinecraft(), widthIn, heightIn, topIn, bottomIn, slotHeightIn);
-      this.field_178050_u = realmsSimpleScrolledSelectionList;
+      this.realmsScrolledSelectionList = realmsSimpleScrolledSelectionList;
    }
 
    @Override
    public int getSize() {
-      return this.field_178050_u.getItemCount();
+      return this.realmsScrolledSelectionList.getItemCount();
    }
 
    @Override
    public void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
-      this.field_178050_u.selectItem(slotIndex, isDoubleClick, mouseX, mouseY);
+      this.realmsScrolledSelectionList.selectItem(slotIndex, isDoubleClick, mouseX, mouseY);
    }
 
    @Override
    public boolean isSelected(int slotIndex) {
-      return this.field_178050_u.isSelectedItem(slotIndex);
+      return this.realmsScrolledSelectionList.isSelectedItem(slotIndex);
    }
 
    @Override
    public void drawBackground() {
-      this.field_178050_u.renderBackground();
+      this.realmsScrolledSelectionList.renderBackground();
    }
 
    @Override
    public void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn) {
-      this.field_178050_u.renderItem(entryID, i, j, k, mouseXIn, mouseYIn);
+      this.realmsScrolledSelectionList.renderItem(entryID, i, j, k, mouseXIn, mouseYIn);
    }
 
    public int getWidth() {
@@ -57,12 +57,12 @@ public class GuiSimpleScrolledSelectionListProxy extends GuiSlot {
 
    @Override
    public int getContentHeight() {
-      return this.field_178050_u.getMaxPosition();
+      return this.realmsScrolledSelectionList.getMaxPosition();
    }
 
    @Override
    public int getScrollBarX() {
-      return this.field_178050_u.getScrollbarPosition();
+      return this.realmsScrolledSelectionList.getScrollbarPosition();
    }
 
    @Override
@@ -72,7 +72,7 @@ public class GuiSimpleScrolledSelectionListProxy extends GuiSlot {
 
    @Override
    public void drawScreen(int mouseXIn, int mouseYIn, float f) {
-      if (this.field_178041_q) {
+      if (this.visible) {
          this.mouseX = mouseXIn;
          this.mouseY = mouseYIn;
          this.drawBackground();
@@ -98,7 +98,7 @@ public class GuiSimpleScrolledSelectionListProxy extends GuiSlot {
          GlStateManager.disableAlpha();
          GlStateManager.shadeModel(7425);
          GlStateManager.disableTexture2D();
-         int m = this.func_148135_f();
+         int m = this.getMaxScroll();
          if (m > 0) {
             int n = (this.bottom - this.top) * (this.bottom - this.top) / this.getContentHeight();
             n = MathHelper.clamp_int(n, 32, this.bottom - this.top - 8);
@@ -127,7 +127,7 @@ public class GuiSimpleScrolledSelectionListProxy extends GuiSlot {
             tessellator.draw();
          }
 
-         this.func_148142_b(mouseXIn, mouseYIn);
+         this.renderDecorations(mouseXIn, mouseYIn);
          GlStateManager.enableTexture2D();
          GlStateManager.shadeModel(7424);
          GlStateManager.enableAlpha();

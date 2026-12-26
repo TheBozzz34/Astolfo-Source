@@ -15,7 +15,7 @@ public class S14PacketEntity implements Packet<INetHandlerPlayClient> {
    public byte yaw;
    public byte pitch;
    public boolean onGround;
-   public boolean field_149069_g;
+   public boolean rotating;
    public boolean hasMovement;
 
    public S14PacketEntity() {
@@ -60,16 +60,16 @@ public class S14PacketEntity implements Packet<INetHandlerPlayClient> {
       return this.posZ;
    }
 
-   public byte func_149066_f() {
+   public byte getYaw() {
       return this.yaw;
    }
 
-   public byte func_149063_g() {
+   public byte getPitch() {
       return this.pitch;
    }
 
-   public boolean func_149060_h() {
-      return this.field_149069_g;
+   public boolean isRotating() {
+      return this.rotating;
    }
 
    public boolean hasMovement() {
@@ -114,14 +114,14 @@ public class S14PacketEntity implements Packet<INetHandlerPlayClient> {
 
    public static class S16PacketEntityLook extends S14PacketEntity {
       public S16PacketEntityLook() {
-         this.field_149069_g = true;
+         this.rotating = true;
       }
 
       public S16PacketEntityLook(int entityIdIn, byte yawIn, byte pitchIn, boolean onGroundIn) {
          super(entityIdIn);
          this.yaw = yawIn;
          this.pitch = pitchIn;
-         this.field_149069_g = true;
+         this.rotating = true;
          this.onGround = onGroundIn;
       }
 
@@ -144,7 +144,7 @@ public class S14PacketEntity implements Packet<INetHandlerPlayClient> {
 
    public static class S17PacketEntityLookMove extends S14PacketEntity {
       public S17PacketEntityLookMove() {
-         this.field_149069_g = true;
+         this.rotating = true;
       }
 
       public S17PacketEntityLookMove(int i, byte b, byte b2, byte b3, byte b4, byte b5, boolean bl) {
@@ -155,7 +155,7 @@ public class S14PacketEntity implements Packet<INetHandlerPlayClient> {
          this.yaw = b4;
          this.pitch = b5;
          this.onGround = bl;
-         this.field_149069_g = true;
+         this.rotating = true;
          this.hasMovement = true;
       }
 

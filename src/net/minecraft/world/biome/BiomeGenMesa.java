@@ -16,18 +16,18 @@ import net.minecraft.world.gen.NoiseGeneratorPerlin;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 
 public class BiomeGenMesa extends BiomeGenBase {
-   private IBlockState[] field_150621_aC;
-   private long field_150622_aD;
-   private NoiseGeneratorPerlin field_150623_aE;
-   private NoiseGeneratorPerlin field_150624_aF;
-   private NoiseGeneratorPerlin field_150625_aG;
-   private boolean field_150626_aH;
-   private boolean field_150620_aI;
+   private IBlockState[] clayBands;
+   private long worldSeed;
+   private NoiseGeneratorPerlin pillarNoise;
+   private NoiseGeneratorPerlin pillarRoofNoise;
+   private NoiseGeneratorPerlin clayBandsOffsetNoise;
+   private boolean brycePillars;
+   private boolean hasForest;
 
    public BiomeGenMesa(int id, boolean bl, boolean bl2) {
       super(id);
-      this.field_150626_aH = bl;
-      this.field_150620_aI = bl2;
+      this.brycePillars = bl;
+      this.hasForest = bl2;
       this.setDisableRain();
       this.setTemperatureRainfall(2.0F, 0.0F);
       this.spawnableCreatureList.clear();
@@ -66,25 +66,25 @@ public class BiomeGenMesa extends BiomeGenBase {
 
    @Override
    public void genTerrainBlocks(World worldIn, Random rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
-      if (this.field_150621_aC == null || this.field_150622_aD != worldIn.getSeed()) {
-         this.func_150619_a(worldIn.getSeed());
+      if (this.clayBands == null || this.worldSeed != worldIn.getSeed()) {
+         this.generateBands(worldIn.getSeed());
       }
 
-      if (this.field_150623_aE == null || this.field_150624_aF == null || this.field_150622_aD != worldIn.getSeed()) {
-         Random random = new Random(this.field_150622_aD);
-         this.field_150623_aE = new NoiseGeneratorPerlin(random, 4);
-         this.field_150624_aF = new NoiseGeneratorPerlin(random, 1);
+      if (this.pillarNoise == null || this.pillarRoofNoise == null || this.worldSeed != worldIn.getSeed()) {
+         Random random = new Random(this.worldSeed);
+         this.pillarNoise = new NoiseGeneratorPerlin(random, 4);
+         this.pillarRoofNoise = new NoiseGeneratorPerlin(random, 1);
       }
 
-      this.field_150622_aD = worldIn.getSeed();
+      this.worldSeed = worldIn.getSeed();
       double d = 0.0;
-      if (this.field_150626_aH) {
+      if (this.brycePillars) {
          int i = (x & -16) + (z & 15);
          int j = (z & -16) + (x & 15);
-         double e = Math.min(Math.abs(noiseVal), this.field_150623_aE.func_151601_a(i * 0.25, j * 0.25));
+         double e = Math.min(Math.abs(noiseVal), this.pillarNoise.getValue(i * 0.25, j * 0.25));
          if (e > 0.0) {
             double d2 = 0.001953125;
-            double d3 = Math.abs(this.field_150624_aF.func_151601_a(i * d2, j * d2));
+            double d3 = Math.abs(this.pillarRoofNoise.getValue(i * d2, j * d2));
             d = e * e * 2.5;
             double d4 = Math.ceil(d3 * 50.0) + 14.0;
             if (d > d4) {
@@ -139,7 +139,7 @@ public class BiomeGenMesa extends BiomeGenBase {
                            l, i3, k, iBlockState2.getBlock().getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.ORANGE)
                         );
                      }
-                  } else if (!this.field_150620_aI || i3 <= 86 + n * 2) {
+                  } else if (!this.hasForest || i3 <= 86 + n * 2) {
                      if (i3 <= m + 3 + n) {
                         chunkPrimerIn.setBlockState(l, i3, k, this.topBlock);
                         bl2 = true;
@@ -150,7 +150,7 @@ public class BiomeGenMesa extends BiomeGenBase {
                         } else if (bl) {
                            iBlockState4 = Blocks.hardened_clay.getDefaultState();
                         } else {
-                           iBlockState4 = this.func_180629_a(x, i3, z);
+                           iBlockState4 = this.getBand(x, i3, z);
                         }
 
                         chunkPrimerIn.setBlockState(l, i3, k, iBlockState4);
@@ -169,7 +169,7 @@ public class BiomeGenMesa extends BiomeGenBase {
                         l, i3, k, Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.ORANGE)
                      );
                   } else {
-                     IBlockState iBlockState5 = this.func_180629_a(x, i3, z);
+                     IBlockState iBlockState5 = this.getBand(x, i3, z);
                      chunkPrimerIn.setBlockState(l, i3, k, iBlockState5);
                   }
                }
@@ -178,16 +178,16 @@ public class BiomeGenMesa extends BiomeGenBase {
       }
    }
 
-   private void func_150619_a(long l) {
-      this.field_150621_aC = new IBlockState[64];
-      Arrays.fill(this.field_150621_aC, Blocks.hardened_clay.getDefaultState());
+   private void generateBands(long l) {
+      this.clayBands = new IBlockState[64];
+      Arrays.fill(this.clayBands, Blocks.hardened_clay.getDefaultState());
       Random random = new Random(l);
-      this.field_150625_aG = new NoiseGeneratorPerlin(random, 1);
+      this.clayBandsOffsetNoise = new NoiseGeneratorPerlin(random, 1);
 
       for (int i = 0; i < 64; i++) {
          i += random.nextInt(5) + 1;
          if (i < 64) {
-            this.field_150621_aC[i] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.ORANGE);
+            this.clayBands[i] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.ORANGE);
          }
       }
 
@@ -198,7 +198,7 @@ public class BiomeGenMesa extends BiomeGenBase {
          int n = random.nextInt(64);
 
          for (int i2 = 0; n + i2 < 64 && i2 < m; i2++) {
-            this.field_150621_aC[n + i2] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.YELLOW);
+            this.clayBands[n + i2] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.YELLOW);
          }
       }
 
@@ -209,7 +209,7 @@ public class BiomeGenMesa extends BiomeGenBase {
          int i6 = random.nextInt(64);
 
          for (int i7 = 0; i6 + i7 < 64 && i7 < i5; i7++) {
-            this.field_150621_aC[i6 + i7] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.BROWN);
+            this.clayBands[i6 + i7] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.BROWN);
          }
       }
 
@@ -220,7 +220,7 @@ public class BiomeGenMesa extends BiomeGenBase {
          int i11 = random.nextInt(64);
 
          for (int i12 = 0; i11 + i12 < 64 && i12 < i10; i12++) {
-            this.field_150621_aC[i11 + i12] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.RED);
+            this.clayBands[i11 + i12] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.RED);
          }
       }
 
@@ -232,27 +232,27 @@ public class BiomeGenMesa extends BiomeGenBase {
          i14 += random.nextInt(16) + 4;
 
          for (int i16 = 0; i14 + i16 < 64 && i16 < b; i16++) {
-            this.field_150621_aC[i14 + i16] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.WHITE);
+            this.clayBands[i14 + i16] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.WHITE);
             if (i14 + i16 > 1 && random.nextBoolean()) {
-               this.field_150621_aC[i14 + i16 - 1] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.SILVER);
+               this.clayBands[i14 + i16 - 1] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.SILVER);
             }
 
             if (i14 + i16 < 63 && random.nextBoolean()) {
-               this.field_150621_aC[i14 + i16 + 1] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.SILVER);
+               this.clayBands[i14 + i16 + 1] = Blocks.stained_hardened_clay.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.SILVER);
             }
          }
       }
    }
 
-   private IBlockState func_180629_a(int i, int j, int k) {
-      int l = (int)Math.round(this.field_150625_aG.func_151601_a(i * 1.0 / 512.0, i * 1.0 / 512.0) * 2.0);
-      return this.field_150621_aC[(j + l + 64) % 64];
+   private IBlockState getBand(int i, int j, int k) {
+      int l = (int)Math.round(this.clayBandsOffsetNoise.getValue(i * 1.0 / 512.0, i * 1.0 / 512.0) * 2.0);
+      return this.clayBands[(j + l + 64) % 64];
    }
 
    @Override
    public BiomeGenBase createMutatedBiome(int i) {
       boolean bl = this.biomeID == BiomeGenBase.mesa.biomeID;
-      BiomeGenMesa biomeGenMesa = new BiomeGenMesa(i, bl, this.field_150620_aI);
+      BiomeGenMesa biomeGenMesa = new BiomeGenMesa(i, bl, this.hasForest);
       if (!bl) {
          biomeGenMesa.setHeight(height_LowHills);
          biomeGenMesa.setBiomeName(this.biomeName + " M");

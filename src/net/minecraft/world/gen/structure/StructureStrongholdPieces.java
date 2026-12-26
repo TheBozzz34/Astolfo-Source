@@ -88,7 +88,7 @@ public class StructureStrongholdPieces {
       return bl;
    }
 
-   private static StructureStrongholdPieces.Stronghold func_175954_a(
+   private static StructureStrongholdPieces.Stronghold findAndCreatePieceFactory(
       Class<? extends StructureStrongholdPieces.Stronghold> class2,
       List<StructureComponent> list,
       Random random2,
@@ -100,33 +100,33 @@ public class StructureStrongholdPieces {
    ) {
       StructureStrongholdPieces.Stronghold stronghold = null;
       if (class2 == StructureStrongholdPieces.Straight.class) {
-         stronghold = StructureStrongholdPieces.Straight.func_175862_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.Straight.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.Prison.class) {
-         stronghold = StructureStrongholdPieces.Prison.func_175860_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.Prison.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.LeftTurn.class) {
-         stronghold = StructureStrongholdPieces.LeftTurn.func_175867_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.LeftTurn.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.RightTurn.class) {
-         stronghold = StructureStrongholdPieces.RightTurn.func_175867_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.RightTurn.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.RoomCrossing.class) {
-         stronghold = StructureStrongholdPieces.RoomCrossing.func_175859_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.RoomCrossing.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.StairsStraight.class) {
-         stronghold = StructureStrongholdPieces.StairsStraight.func_175861_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.StairsStraight.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.Stairs.class) {
-         stronghold = StructureStrongholdPieces.Stairs.func_175863_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.Stairs.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.Crossing.class) {
-         stronghold = StructureStrongholdPieces.Crossing.func_175866_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.Crossing.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.ChestCorridor.class) {
-         stronghold = StructureStrongholdPieces.ChestCorridor.func_175868_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.ChestCorridor.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.Library.class) {
-         stronghold = StructureStrongholdPieces.Library.func_175864_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.Library.createPiece(list, random2, i, j, k, enumFacing, l);
       } else if (class2 == StructureStrongholdPieces.PortalRoom.class) {
-         stronghold = StructureStrongholdPieces.PortalRoom.func_175865_a(list, random2, i, j, k, enumFacing, l);
+         stronghold = StructureStrongholdPieces.PortalRoom.createPiece(list, random2, i, j, k, enumFacing, l);
       }
 
       return stronghold;
    }
 
-   private static StructureStrongholdPieces.Stronghold func_175955_b(
+   private static StructureStrongholdPieces.Stronghold generatePieceFromSmallDoor(
       StructureStrongholdPieces.Stairs2 stairs2, List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
    ) {
       if (!canAddStructurePieces()) {
@@ -134,7 +134,7 @@ public class StructureStrongholdPieces {
       }
 
       if (strongComponentType != null) {
-         StructureStrongholdPieces.Stronghold stronghold = func_175954_a(strongComponentType, list, random2, i, j, k, enumFacing, l);
+         StructureStrongholdPieces.Stronghold stronghold = findAndCreatePieceFactory(strongComponentType, list, random2, i, j, k, enumFacing, l);
          strongComponentType = null;
          if (stronghold != null) {
             return stronghold;
@@ -154,7 +154,7 @@ public class StructureStrongholdPieces {
                   break;
                }
 
-               StructureStrongholdPieces.Stronghold stronghold2 = func_175954_a(pieceWeight2.pieceClass, list, random2, i, j, k, enumFacing, l);
+               StructureStrongholdPieces.Stronghold stronghold2 = findAndCreatePieceFactory(pieceWeight2.pieceClass, list, random2, i, j, k, enumFacing, l);
                if (stronghold2 != null) {
                   pieceWeight2.instancesSpawned++;
                   stairs2.strongholdPieceWeight = pieceWeight2;
@@ -168,11 +168,11 @@ public class StructureStrongholdPieces {
          }
       }
 
-      StructureBoundingBox structureBoundingBox = StructureStrongholdPieces.Corridor.func_175869_a(list, random2, i, j, k, enumFacing);
+      StructureBoundingBox structureBoundingBox = StructureStrongholdPieces.Corridor.findPieceBox(list, random2, i, j, k, enumFacing);
       return structureBoundingBox != null && structureBoundingBox.minY > 1 ? new StructureStrongholdPieces.Corridor(l, random2, structureBoundingBox, enumFacing) : null;
    }
 
-   private static StructureComponent func_175953_c(
+   private static StructureComponent generateAndAddPiece(
       StructureStrongholdPieces.Stairs2 stairs2, List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
    ) {
       if (l > 50) {
@@ -180,10 +180,10 @@ public class StructureStrongholdPieces {
       }
 
       if (Math.abs(i - stairs2.getBoundingBox().minX) <= 112 && Math.abs(k - stairs2.getBoundingBox().minZ) <= 112) {
-         StructureStrongholdPieces.Stronghold stronghold = func_175955_b(stairs2, list, random2, i, j, k, enumFacing, l + 1);
+         StructureStrongholdPieces.Stronghold stronghold = generatePieceFromSmallDoor(stairs2, list, random2, i, j, k, enumFacing, l + 1);
          if (stronghold != null) {
             list.add(stronghold);
-            stairs2.field_75026_c.add(stronghold);
+            stairs2.pendingChildren.add(stronghold);
          }
 
          return stronghold;
@@ -221,7 +221,7 @@ public class StructureStrongholdPieces {
       public ChestCorridor(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
       }
 
@@ -242,7 +242,7 @@ public class StructureStrongholdPieces {
          this.getNextComponentNormal((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, 1, 1);
       }
 
-      public static StructureStrongholdPieces.ChestCorridor func_175868_a(
+      public static StructureStrongholdPieces.ChestCorridor createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -1, 0, 5, 5, 7, enumFacing);
@@ -258,7 +258,7 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 4, 4, 6, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 1, 1, 0);
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 1, 1, 0);
          this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, StructureStrongholdPieces.Stronghold.Door.OPENING, 1, 1, 6);
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 3, 1, 2, 3, 1, 4, Blocks.stonebrick.getDefaultState(), Blocks.stonebrick.getDefaultState(), false);
          this.setBlockState(worldIn, Blocks.stone_slab.getStateFromMeta(BlockStoneSlab.EnumType.SMOOTHBRICK.getMetadata()), 3, 1, 1, structureBoundingBoxIn);
@@ -292,7 +292,7 @@ public class StructureStrongholdPieces {
    }
 
    public static class Corridor extends StructureStrongholdPieces.Stronghold {
-      private int field_74993_a;
+      private int steps;
 
       public Corridor() {
       }
@@ -301,24 +301,22 @@ public class StructureStrongholdPieces {
          super(i);
          this.coordBaseMode = enumFacing;
          this.boundingBox = structureBoundingBox;
-         this.field_74993_a = enumFacing != EnumFacing.NORTH && enumFacing != EnumFacing.SOUTH
-            ? structureBoundingBox.getXSize()
-            : structureBoundingBox.getZSize();
+         this.steps = enumFacing != EnumFacing.NORTH && enumFacing != EnumFacing.SOUTH ? structureBoundingBox.getXSize() : structureBoundingBox.getZSize();
       }
 
       @Override
       public void writeStructureToNBT(NBTTagCompound tagCompound) {
          super.writeStructureToNBT(tagCompound);
-         tagCompound.setInteger("Steps", this.field_74993_a);
+         tagCompound.setInteger("Steps", this.steps);
       }
 
       @Override
       public void readStructureFromNBT(NBTTagCompound tagCompound) {
          super.readStructureFromNBT(tagCompound);
-         this.field_74993_a = tagCompound.getInteger("Steps");
+         this.steps = tagCompound.getInteger("Steps");
       }
 
-      public static StructureBoundingBox func_175869_a(List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing) {
+      public static StructureBoundingBox findPieceBox(List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -1, 0, 5, 5, 4, enumFacing);
          StructureComponent structureComponent = StructureComponent.findIntersecting(list, structureBoundingBox);
          if (structureComponent == null) {
@@ -343,7 +341,7 @@ public class StructureStrongholdPieces {
             return false;
          }
 
-         for (int i = 0; i < this.field_74993_a; i++) {
+         for (int i = 0; i < this.steps; i++) {
             this.setBlockState(worldIn, Blocks.stonebrick.getDefaultState(), 0, 0, i, structureBoundingBoxIn);
             this.setBlockState(worldIn, Blocks.stonebrick.getDefaultState(), 1, 0, i, structureBoundingBoxIn);
             this.setBlockState(worldIn, Blocks.stonebrick.getDefaultState(), 2, 0, i, structureBoundingBoxIn);
@@ -370,10 +368,10 @@ public class StructureStrongholdPieces {
    }
 
    public static class Crossing extends StructureStrongholdPieces.Stronghold {
-      private boolean field_74996_b;
-      private boolean field_74997_c;
-      private boolean field_74995_d;
-      private boolean field_74999_h;
+      private boolean leftLow;
+      private boolean leftHigh;
+      private boolean rightLow;
+      private boolean rightHigh;
 
       public Crossing() {
       }
@@ -381,30 +379,30 @@ public class StructureStrongholdPieces {
       public Crossing(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
-         this.field_74996_b = random2.nextBoolean();
-         this.field_74997_c = random2.nextBoolean();
-         this.field_74995_d = random2.nextBoolean();
-         this.field_74999_h = random2.nextInt(3) > 0;
+         this.leftLow = random2.nextBoolean();
+         this.leftHigh = random2.nextBoolean();
+         this.rightLow = random2.nextBoolean();
+         this.rightHigh = random2.nextInt(3) > 0;
       }
 
       @Override
       public void writeStructureToNBT(NBTTagCompound tagCompound) {
          super.writeStructureToNBT(tagCompound);
-         tagCompound.setBoolean("leftLow", this.field_74996_b);
-         tagCompound.setBoolean("leftHigh", this.field_74997_c);
-         tagCompound.setBoolean("rightLow", this.field_74995_d);
-         tagCompound.setBoolean("rightHigh", this.field_74999_h);
+         tagCompound.setBoolean("leftLow", this.leftLow);
+         tagCompound.setBoolean("leftHigh", this.leftHigh);
+         tagCompound.setBoolean("rightLow", this.rightLow);
+         tagCompound.setBoolean("rightHigh", this.rightHigh);
       }
 
       @Override
       public void readStructureFromNBT(NBTTagCompound tagCompound) {
          super.readStructureFromNBT(tagCompound);
-         this.field_74996_b = tagCompound.getBoolean("leftLow");
-         this.field_74997_c = tagCompound.getBoolean("leftHigh");
-         this.field_74995_d = tagCompound.getBoolean("rightLow");
-         this.field_74999_h = tagCompound.getBoolean("rightHigh");
+         this.leftLow = tagCompound.getBoolean("leftLow");
+         this.leftHigh = tagCompound.getBoolean("leftHigh");
+         this.rightLow = tagCompound.getBoolean("rightLow");
+         this.rightHigh = tagCompound.getBoolean("rightHigh");
       }
 
       @Override
@@ -417,24 +415,24 @@ public class StructureStrongholdPieces {
          }
 
          this.getNextComponentNormal((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, 5, 1);
-         if (this.field_74996_b) {
+         if (this.leftLow) {
             this.getNextComponentX((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, i, 1);
          }
 
-         if (this.field_74997_c) {
+         if (this.leftHigh) {
             this.getNextComponentX((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, j, 7);
          }
 
-         if (this.field_74995_d) {
+         if (this.rightLow) {
             this.getNextComponentZ((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, i, 1);
          }
 
-         if (this.field_74999_h) {
+         if (this.rightHigh) {
             this.getNextComponentZ((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, j, 7);
          }
       }
 
-      public static StructureStrongholdPieces.Crossing func_175866_a(
+      public static StructureStrongholdPieces.Crossing createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -4, -3, 0, 10, 9, 11, enumFacing);
@@ -450,20 +448,20 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 9, 8, 10, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 4, 3, 0);
-         if (this.field_74996_b) {
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 4, 3, 0);
+         if (this.leftLow) {
             this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 3, 1, 0, 5, 3, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          }
 
-         if (this.field_74995_d) {
+         if (this.rightLow) {
             this.fillWithBlocks(worldIn, structureBoundingBoxIn, 9, 3, 1, 9, 5, 3, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          }
 
-         if (this.field_74997_c) {
+         if (this.leftHigh) {
             this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 5, 7, 0, 7, 9, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          }
 
-         if (this.field_74999_h) {
+         if (this.rightHigh) {
             this.fillWithBlocks(worldIn, structureBoundingBoxIn, 9, 5, 7, 9, 7, 9, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          }
 
@@ -495,7 +493,7 @@ public class StructureStrongholdPieces {
       public LeftTurn(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
       }
 
@@ -508,7 +506,7 @@ public class StructureStrongholdPieces {
          }
       }
 
-      public static StructureStrongholdPieces.LeftTurn func_175867_a(
+      public static StructureStrongholdPieces.LeftTurn createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -1, 0, 5, 5, 5, enumFacing);
@@ -524,7 +522,7 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 4, 4, 4, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 1, 1, 0);
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 1, 1, 0);
          if (this.coordBaseMode != EnumFacing.NORTH && this.coordBaseMode != EnumFacing.EAST) {
             this.fillWithBlocks(worldIn, structureBoundingBoxIn, 4, 1, 1, 4, 3, 3, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          } else {
@@ -550,7 +548,7 @@ public class StructureStrongholdPieces {
       public Library(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
          this.isLargeRoom = structureBoundingBox.getYSize() > 6;
       }
@@ -567,7 +565,7 @@ public class StructureStrongholdPieces {
          this.isLargeRoom = tagCompound.getBoolean("Tall");
       }
 
-      public static StructureStrongholdPieces.Library func_175864_a(
+      public static StructureStrongholdPieces.Library createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -4, -1, 0, 14, 11, 15, enumFacing);
@@ -593,8 +591,8 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 13, b - 1, 14, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 4, 1, 0);
-         this.func_175805_a(
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 4, 1, 0);
+         this.fillWithBlocksRandomly(
             worldIn, structureBoundingBoxIn, randomIn, 0.07F, 2, 1, 1, 11, 4, 13, Blocks.web.getDefaultState(), Blocks.web.getDefaultState(), false
          );
 
@@ -779,7 +777,7 @@ public class StructureStrongholdPieces {
          }
       }
 
-      public static StructureStrongholdPieces.PortalRoom func_175865_a(
+      public static StructureStrongholdPieces.PortalRoom createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -4, -1, 0, 11, 8, 16, enumFacing);
@@ -980,7 +978,7 @@ public class StructureStrongholdPieces {
       public Prison(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
       }
 
@@ -989,7 +987,7 @@ public class StructureStrongholdPieces {
          this.getNextComponentNormal((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, 1, 1);
       }
 
-      public static StructureStrongholdPieces.Prison func_175860_a(
+      public static StructureStrongholdPieces.Prison createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -1, 0, 9, 5, 11, enumFacing);
@@ -1005,7 +1003,7 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 8, 4, 10, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 1, 1, 0);
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 1, 1, 0);
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 1, 1, 10, 3, 3, 10, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 4, 1, 1, 4, 3, 1, false, randomIn, StructureStrongholdPieces.strongholdStones);
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 4, 1, 3, 4, 3, 3, false, randomIn, StructureStrongholdPieces.strongholdStones);
@@ -1040,7 +1038,7 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 4, 4, 4, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 1, 1, 0);
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 1, 1, 0);
          if (this.coordBaseMode != EnumFacing.NORTH && this.coordBaseMode != EnumFacing.EAST) {
             this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 1, 1, 0, 3, 3, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          } else {
@@ -1069,7 +1067,7 @@ public class StructureStrongholdPieces {
       public RoomCrossing(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
          this.roomType = random2.nextInt(5);
       }
@@ -1093,7 +1091,7 @@ public class StructureStrongholdPieces {
          this.getNextComponentZ((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, 1, 4);
       }
 
-      public static StructureStrongholdPieces.RoomCrossing func_175859_a(
+      public static StructureStrongholdPieces.RoomCrossing createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -4, -1, 0, 11, 7, 11, enumFacing);
@@ -1109,7 +1107,7 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 10, 6, 10, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 4, 1, 0);
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 4, 1, 0);
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 4, 1, 10, 6, 3, 10, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 0, 1, 4, 0, 3, 6, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
          this.fillWithBlocks(worldIn, structureBoundingBoxIn, 10, 1, 4, 10, 3, 6, Blocks.air.getDefaultState(), Blocks.air.getDefaultState(), false);
@@ -1227,16 +1225,16 @@ public class StructureStrongholdPieces {
    }
 
    public static class Stairs extends StructureStrongholdPieces.Stronghold {
-      private boolean field_75024_a;
+      private boolean source;
 
       public Stairs() {
       }
 
       public Stairs(int i, Random random2, int j, int k) {
          super(i);
-         this.field_75024_a = true;
+         this.source = true;
          this.coordBaseMode = EnumFacing.Plane.HORIZONTAL.random(random2);
-         this.field_143013_d = StructureStrongholdPieces.Stronghold.Door.OPENING;
+         this.entryDoor = StructureStrongholdPieces.Stronghold.Door.OPENING;
          switch (this.coordBaseMode) {
             case SOUTH:
             case NORTH:
@@ -1249,34 +1247,34 @@ public class StructureStrongholdPieces {
 
       public Stairs(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
-         this.field_75024_a = false;
+         this.source = false;
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
       }
 
       @Override
       public void writeStructureToNBT(NBTTagCompound tagCompound) {
          super.writeStructureToNBT(tagCompound);
-         tagCompound.setBoolean("Source", this.field_75024_a);
+         tagCompound.setBoolean("Source", this.source);
       }
 
       @Override
       public void readStructureFromNBT(NBTTagCompound tagCompound) {
          super.readStructureFromNBT(tagCompound);
-         this.field_75024_a = tagCompound.getBoolean("Source");
+         this.source = tagCompound.getBoolean("Source");
       }
 
       @Override
       public void buildComponent(StructureComponent componentIn, List<StructureComponent> listIn, Random rand) {
-         if (this.field_75024_a) {
+         if (this.source) {
             StructureStrongholdPieces.strongComponentType = StructureStrongholdPieces.Crossing.class;
          }
 
          this.getNextComponentNormal((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, 1, 1);
       }
 
-      public static StructureStrongholdPieces.Stairs func_175863_a(
+      public static StructureStrongholdPieces.Stairs createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -7, 0, 5, 11, 5, enumFacing);
@@ -1292,7 +1290,7 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 4, 10, 4, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 1, 7, 0);
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 1, 7, 0);
          this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, StructureStrongholdPieces.Stronghold.Door.OPENING, 1, 1, 4);
          this.setBlockState(worldIn, Blocks.stonebrick.getDefaultState(), 2, 6, 1, structureBoundingBoxIn);
          this.setBlockState(worldIn, Blocks.stonebrick.getDefaultState(), 1, 5, 1, structureBoundingBoxIn);
@@ -1318,7 +1316,7 @@ public class StructureStrongholdPieces {
    public static class Stairs2 extends StructureStrongholdPieces.Stairs {
       public StructureStrongholdPieces.PieceWeight strongholdPieceWeight;
       public StructureStrongholdPieces.PortalRoom strongholdPortalRoom;
-      public List<StructureComponent> field_75026_c = Lists.newArrayList();
+      public List<StructureComponent> pendingChildren = Lists.newArrayList();
 
       public Stairs2() {
       }
@@ -1340,7 +1338,7 @@ public class StructureStrongholdPieces {
       public StairsStraight(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
       }
 
@@ -1349,7 +1347,7 @@ public class StructureStrongholdPieces {
          this.getNextComponentNormal((StructureStrongholdPieces.Stairs2)componentIn, listIn, rand, 1, 1);
       }
 
-      public static StructureStrongholdPieces.StairsStraight func_175861_a(
+      public static StructureStrongholdPieces.StairsStraight createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -7, 0, 5, 11, 8, enumFacing);
@@ -1365,7 +1363,7 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 4, 10, 7, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 1, 7, 0);
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 1, 7, 0);
          this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, StructureStrongholdPieces.Stronghold.Door.OPENING, 1, 1, 7);
          int i = this.getMetadataWithOffset(Blocks.stone_stairs, 2);
 
@@ -1417,7 +1415,7 @@ public class StructureStrongholdPieces {
       public Straight(int i, Random random2, StructureBoundingBox structureBoundingBox, EnumFacing enumFacing) {
          super(i);
          this.coordBaseMode = enumFacing;
-         this.field_143013_d = this.getRandomDoor(random2);
+         this.entryDoor = this.getRandomDoor(random2);
          this.boundingBox = structureBoundingBox;
          this.expandsX = random2.nextInt(2) == 0;
          this.expandsZ = random2.nextInt(2) == 0;
@@ -1449,7 +1447,7 @@ public class StructureStrongholdPieces {
          }
       }
 
-      public static StructureStrongholdPieces.Straight func_175862_a(
+      public static StructureStrongholdPieces.Straight createPiece(
          List<StructureComponent> list, Random random2, int i, int j, int k, EnumFacing enumFacing, int l
       ) {
          StructureBoundingBox structureBoundingBox = StructureBoundingBox.getComponentToAddBoundingBox(i, j, k, -1, -1, 0, 5, 5, 7, enumFacing);
@@ -1465,7 +1463,7 @@ public class StructureStrongholdPieces {
          }
 
          this.fillWithRandomizedBlocks(worldIn, structureBoundingBoxIn, 0, 0, 0, 4, 4, 6, true, randomIn, StructureStrongholdPieces.strongholdStones);
-         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.field_143013_d, 1, 1, 0);
+         this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, this.entryDoor, 1, 1, 0);
          this.placeDoor(worldIn, randomIn, structureBoundingBoxIn, StructureStrongholdPieces.Stronghold.Door.OPENING, 1, 1, 6);
          this.randomlyPlaceBlock(worldIn, structureBoundingBoxIn, randomIn, 0.1F, 1, 2, 1, Blocks.torch.getDefaultState());
          this.randomlyPlaceBlock(worldIn, structureBoundingBoxIn, randomIn, 0.1F, 3, 2, 1, Blocks.torch.getDefaultState());
@@ -1484,7 +1482,7 @@ public class StructureStrongholdPieces {
    }
 
    public abstract static class Stronghold extends StructureComponent {
-      public StructureStrongholdPieces.Stronghold.Door field_143013_d = StructureStrongholdPieces.Stronghold.Door.OPENING;
+      public StructureStrongholdPieces.Stronghold.Door entryDoor = StructureStrongholdPieces.Stronghold.Door.OPENING;
 
       public Stronghold() {
       }
@@ -1495,12 +1493,12 @@ public class StructureStrongholdPieces {
 
       @Override
       public void writeStructureToNBT(NBTTagCompound tagCompound) {
-         tagCompound.setString("EntryDoor", this.field_143013_d.name());
+         tagCompound.setString("EntryDoor", this.entryDoor.name());
       }
 
       @Override
       public void readStructureFromNBT(NBTTagCompound tagCompound) {
-         this.field_143013_d = StructureStrongholdPieces.Stronghold.Door.valueOf(tagCompound.getString("EntryDoor"));
+         this.entryDoor = StructureStrongholdPieces.Stronghold.Door.valueOf(tagCompound.getString("EntryDoor"));
       }
 
       public void placeDoor(
@@ -1574,7 +1572,7 @@ public class StructureStrongholdPieces {
          if (this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case SOUTH:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1585,7 +1583,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case WEST:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1596,7 +1594,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case EAST:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1607,7 +1605,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case NORTH:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1627,7 +1625,7 @@ public class StructureStrongholdPieces {
          if (this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case SOUTH:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1638,7 +1636,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case WEST:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1649,7 +1647,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case EAST:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1660,7 +1658,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case NORTH:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1680,7 +1678,7 @@ public class StructureStrongholdPieces {
          if (this.coordBaseMode != null) {
             switch (this.coordBaseMode) {
                case SOUTH:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1691,7 +1689,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case WEST:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1702,7 +1700,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case EAST:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,
@@ -1713,7 +1711,7 @@ public class StructureStrongholdPieces {
                      this.getComponentType()
                   );
                case NORTH:
-                  return StructureStrongholdPieces.func_175953_c(
+                  return StructureStrongholdPieces.generateAndAddPiece(
                      stairs2,
                      list,
                      random2,

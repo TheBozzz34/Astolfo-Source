@@ -58,7 +58,7 @@ public class CommandGive extends CommandBase {
          sender.setCommandStat(CommandResultStats.Type.AFFECTED_ITEMS, i);
          EntityItem entityItem = entityPlayerMP.dropPlayerItemWithRandomChoice(itemStack, false);
          if (entityItem != null) {
-            entityItem.func_174870_v();
+            entityItem.makeFakeItem();
          }
       } else {
          sender.setCommandStat(CommandResultStats.Type.AFFECTED_ITEMS, i - itemStack.stackSize);

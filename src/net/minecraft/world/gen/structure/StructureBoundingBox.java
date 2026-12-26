@@ -47,7 +47,7 @@ public class StructureBoundingBox {
       }
    }
 
-   public static StructureBoundingBox func_175899_a(int i, int j, int k, int l, int m, int n) {
+   public static StructureBoundingBox createProper(int i, int j, int k, int l, int m, int n) {
       return new StructureBoundingBox(Math.min(i, l), Math.min(j, m), Math.min(k, n), Math.max(i, l), Math.max(j, m), Math.max(k, n));
    }
 
@@ -127,7 +127,7 @@ public class StructureBoundingBox {
          && vec.getY() <= this.maxY;
    }
 
-   public Vec3i func_175896_b() {
+   public Vec3i getLength() {
       return new Vec3i(this.maxX - this.minX, this.maxY - this.minY, this.maxZ - this.minZ);
    }
 

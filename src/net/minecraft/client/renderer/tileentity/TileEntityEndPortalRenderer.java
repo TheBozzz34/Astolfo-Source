@@ -16,15 +16,15 @@ import net.minecraft.util.ResourceLocation;
 public class TileEntityEndPortalRenderer extends TileEntitySpecialRenderer<TileEntityEndPortal> {
    private static final ResourceLocation END_SKY_TEXTURE = new ResourceLocation("textures/environment/end_sky.png");
    private static final ResourceLocation END_PORTAL_TEXTURE = new ResourceLocation("textures/entity/end_portal.png");
-   private static final Random field_147527_e = new Random(31100L);
-   public FloatBuffer field_147528_b = GLAllocation.createDirectFloatBuffer(16);
+   private static final Random RANDOM = new Random(31100L);
+   public FloatBuffer buffer = GLAllocation.createDirectFloatBuffer(16);
 
    public void renderTileEntityAt(TileEntityEndPortal te, double x, double y, double z, float partialTicks, int destroyStage) {
       float f = (float)this.rendererDispatcher.entityX;
       float g = (float)this.rendererDispatcher.entityY;
       float h = (float)this.rendererDispatcher.entityZ;
       GlStateManager.disableLighting();
-      field_147527_e.setSeed(31100L);
+      RANDOM.setSeed(31100L);
       float f2 = 0.75F;
 
       for (int i = 0; i < 16; i++) {
@@ -61,10 +61,10 @@ public class TileEntityEndPortalRenderer extends TileEntitySpecialRenderer<TileE
          GlStateManager.texGen(GlStateManager.TexGen.T, 9217);
          GlStateManager.texGen(GlStateManager.TexGen.R, 9217);
          GlStateManager.texGen(GlStateManager.TexGen.Q, 9216);
-         GlStateManager.texGen(GlStateManager.TexGen.S, 9473, this.func_147525_a(1.0F, 0.0F, 0.0F, 0.0F));
-         GlStateManager.texGen(GlStateManager.TexGen.T, 9473, this.func_147525_a(0.0F, 0.0F, 1.0F, 0.0F));
-         GlStateManager.texGen(GlStateManager.TexGen.R, 9473, this.func_147525_a(0.0F, 0.0F, 0.0F, 1.0F));
-         GlStateManager.texGen(GlStateManager.TexGen.Q, 9474, this.func_147525_a(0.0F, 1.0F, 0.0F, 0.0F));
+         GlStateManager.texGen(GlStateManager.TexGen.S, 9473, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+         GlStateManager.texGen(GlStateManager.TexGen.T, 9473, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
+         GlStateManager.texGen(GlStateManager.TexGen.R, 9473, this.getBuffer(0.0F, 0.0F, 0.0F, 1.0F));
+         GlStateManager.texGen(GlStateManager.TexGen.Q, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
          GlStateManager.enableTexGenCoord(GlStateManager.TexGen.S);
          GlStateManager.enableTexGenCoord(GlStateManager.TexGen.T);
          GlStateManager.enableTexGenCoord(GlStateManager.TexGen.R);
@@ -86,9 +86,9 @@ public class TileEntityEndPortalRenderer extends TileEntitySpecialRenderer<TileE
          Tessellator tessellator = Tessellator.getInstance();
          WorldRenderer worldRenderer = tessellator.getWorldRenderer();
          worldRenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
-         float f10 = (field_147527_e.nextFloat() * 0.5F + 0.1F) * f5;
-         float f11 = (field_147527_e.nextFloat() * 0.5F + 0.4F) * f5;
-         float f12 = (field_147527_e.nextFloat() * 0.5F + 0.5F) * f5;
+         float f10 = (RANDOM.nextFloat() * 0.5F + 0.1F) * f5;
+         float f11 = (RANDOM.nextFloat() * 0.5F + 0.4F) * f5;
+         float f12 = (RANDOM.nextFloat() * 0.5F + 0.5F) * f5;
          if (i == 0) {
             f10 = f11 = f12 = 1.0F * f5;
          }
@@ -111,10 +111,10 @@ public class TileEntityEndPortalRenderer extends TileEntitySpecialRenderer<TileE
       GlStateManager.enableLighting();
    }
 
-   private FloatBuffer func_147525_a(float f, float g, float h, float f2) {
-      ((Buffer)this.field_147528_b).clear();
-      this.field_147528_b.put(f).put(g).put(h).put(f2);
-      ((Buffer)this.field_147528_b).flip();
-      return this.field_147528_b;
+   private FloatBuffer getBuffer(float f, float g, float h, float f2) {
+      ((Buffer)this.buffer).clear();
+      this.buffer.put(f).put(g).put(h).put(f2);
+      ((Buffer)this.buffer).flip();
+      return this.buffer;
    }
 }

@@ -370,7 +370,7 @@ public class CommandScoreboard extends CommandBase {
                   throw new WrongUsageException("commands.scoreboard.teams.option.usage");
                }
 
-               throw new WrongUsageException("commands.scoreboard.teams.option.noValue", string, joinNiceString(Team.EnumVisible.func_178825_a()));
+               throw new WrongUsageException("commands.scoreboard.teams.option.noValue", string, joinNiceString(Team.EnumVisible.getNames()));
             }
 
             throw new WrongUsageException("commands.scoreboard.teams.option.noValue", string, joinNiceStringFromCollection(Arrays.asList("true", "false")));
@@ -401,16 +401,16 @@ public class CommandScoreboard extends CommandBase {
 
             scorePlayerTeam.setSeeFriendlyInvisiblesEnabled(string2.equalsIgnoreCase("true"));
          } else if (string.equalsIgnoreCase("nametagVisibility")) {
-            Team.EnumVisible enumVisible = Team.EnumVisible.func_178824_a(string2);
+            Team.EnumVisible enumVisible = Team.EnumVisible.getByName(string2);
             if (enumVisible == null) {
-               throw new WrongUsageException("commands.scoreboard.teams.option.noValue", string, joinNiceString(Team.EnumVisible.func_178825_a()));
+               throw new WrongUsageException("commands.scoreboard.teams.option.noValue", string, joinNiceString(Team.EnumVisible.getNames()));
             }
 
             scorePlayerTeam.setNameTagVisibility(enumVisible);
          } else if (string.equalsIgnoreCase("deathMessageVisibility")) {
-            Team.EnumVisible enumVisible2 = Team.EnumVisible.func_178824_a(string2);
+            Team.EnumVisible enumVisible2 = Team.EnumVisible.getByName(string2);
             if (enumVisible2 == null) {
-               throw new WrongUsageException("commands.scoreboard.teams.option.noValue", string, joinNiceString(Team.EnumVisible.func_178825_a()));
+               throw new WrongUsageException("commands.scoreboard.teams.option.noValue", string, joinNiceString(Team.EnumVisible.getNames()));
             }
 
             scorePlayerTeam.setDeathMessageVisibility(enumVisible2);
@@ -684,7 +684,7 @@ public class CommandScoreboard extends CommandBase {
             NBTTagCompound nbtTagCompound = JsonToNBT.getTagFromJson(buildString(strings, i));
             NBTTagCompound nbtTagCompound2 = new NBTTagCompound();
             entity.writeToNBT(nbtTagCompound2);
-            if (!NBTUtil.func_181123_a(nbtTagCompound, nbtTagCompound2, true)) {
+            if (!NBTUtil.areNBTEquals(nbtTagCompound, nbtTagCompound2, true)) {
                throw new CommandException("commands.scoreboard.players.set.tagMismatch", string2);
             }
          } catch (NBTException nbtException) {
@@ -931,7 +931,7 @@ public class CommandScoreboard extends CommandBase {
                      }
 
                      if (args[3].equalsIgnoreCase("nametagVisibility") || args[3].equalsIgnoreCase("deathMessageVisibility")) {
-                        return getListOfStringsMatchingLastWord(args, Team.EnumVisible.func_178825_a());
+                        return getListOfStringsMatchingLastWord(args, Team.EnumVisible.getNames());
                      }
 
                      if (args[3].equalsIgnoreCase("friendlyfire") || args[3].equalsIgnoreCase("seeFriendlyInvisibles")) {

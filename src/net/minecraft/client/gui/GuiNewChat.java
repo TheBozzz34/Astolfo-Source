@@ -203,7 +203,9 @@ public class GuiNewChat extends Gui {
                   if (iChatComponent instanceof ChatComponentText) {
                      n += this.mc
                         .fontRendererObj
-                        .getStringWidth(GuiUtilRenderComponents.func_178909_a(((ChatComponentText)iChatComponent).getChatComponentText_TextValue(), false));
+                        .getStringWidth(
+                           GuiUtilRenderComponents.removeTextColorsIfConfigured(((ChatComponentText)iChatComponent).getChatComponentText_TextValue(), false)
+                        );
                      if (n > j) {
                         return iChatComponent;
                      }

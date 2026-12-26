@@ -17,7 +17,7 @@ public class StatFileWriter {
       return achievementIn.parentAchievement == null || this.hasAchievementUnlocked(achievementIn.parentAchievement);
    }
 
-   public int func_150874_c(Achievement achievement) {
+   public int countRequirementsUntilAvailable(Achievement achievement) {
       if (this.hasAchievementUnlocked(achievement)) {
          return 0;
       }
@@ -52,12 +52,12 @@ public class StatFileWriter {
       return tupleIntJsonSerializable == null ? 0 : tupleIntJsonSerializable.getIntegerValue();
    }
 
-   public <T extends IJsonSerializable> T func_150870_b(StatBase statBase) {
+   public <T extends IJsonSerializable> T getProgress(StatBase statBase) {
       TupleIntJsonSerializable tupleIntJsonSerializable = this.statsData.get(statBase);
       return tupleIntJsonSerializable != null ? tupleIntJsonSerializable.getJsonSerializableValue() : null;
    }
 
-   public <T extends IJsonSerializable> T func_150872_a(StatBase statBase, T iJsonSerializable) {
+   public <T extends IJsonSerializable> T setProgress(StatBase statBase, T iJsonSerializable) {
       TupleIntJsonSerializable tupleIntJsonSerializable = this.statsData.get(statBase);
       if (tupleIntJsonSerializable == null) {
          tupleIntJsonSerializable = new TupleIntJsonSerializable();

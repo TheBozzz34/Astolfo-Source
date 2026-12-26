@@ -280,15 +280,15 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
    private final MinecraftSessionService sessionService;
    private SkinManager skinManager;
    private final Queue<FutureTask<?>> scheduledTasks = Queues.newArrayDeque();
-   private long field_175615_aJ = 0L;
+   private long lastFrameTime = 0L;
    private final Thread mcThread = Thread.currentThread();
    private ModelManager modelManager;
    private BlockRendererDispatcher blockRenderDispatcher;
    public volatile boolean running = true;
    public String debug = "";
-   public boolean field_175613_B = false;
-   public boolean field_175614_C = false;
-   public boolean field_175611_D = false;
+   public boolean wireframe = false;
+   public boolean chunkPath = false;
+   public boolean chunkVisibility = false;
    public boolean renderChunksMany = true;
    public long debugUpdateTime = getSystemTime();
    public int fpsCounter;
@@ -972,7 +972,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
       if (list != null && !list.isEmpty()) {
          Profiler.Result result = (Profiler.Result)list.remove(0);
          if (keyCount == 0) {
-            if (result.field_76331_c.length() > 0) {
+            if (result.profilerName.length() > 0) {
                int i = this.debugProfilerName.lastIndexOf(".");
                if (i >= 0) {
                   this.debugProfilerName = this.debugProfilerName.substring(0, i);
@@ -980,12 +980,12 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
             }
          } else {
             keyCount--;
-            if (keyCount < list.size() && !((Profiler.Result)list.get(keyCount)).field_76331_c.equals("unspecified")) {
+            if (keyCount < list.size() && !((Profiler.Result)list.get(keyCount)).profilerName.equals("unspecified")) {
                if (this.debugProfilerName.length() > 0) {
                   this.debugProfilerName = this.debugProfilerName + ".";
                }
 
-               this.debugProfilerName = this.debugProfilerName + ((Profiler.Result)list.get(keyCount)).field_76331_c;
+               this.debugProfilerName = this.debugProfilerName + ((Profiler.Result)list.get(keyCount)).profilerName;
             }
          }
       }
@@ -1022,7 +1022,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
 
          for (int k = 0; k < list.size(); k++) {
             Profiler.Result result2 = (Profiler.Result)list.get(k);
-            int l = MathHelper.floor_double(result2.field_76332_a / 4.0) + 1;
+            int l = MathHelper.floor_double(result2.usePercentage / 4.0) + 1;
             worldRenderer.begin(6, DefaultVertexFormats.POSITION_COLOR);
             int m = result2.getColor();
             int n = m >> 16 & 0xFF;
@@ -1031,7 +1031,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
             worldRenderer.pos(i, j, 0.0).color(n, i2, i3, 255).endVertex();
 
             for (int i4 = l; i4 >= 0; i4--) {
-               float f = (float)((d + result2.field_76332_a * i4 / l) * Math.PI * 2.0 / 100.0);
+               float f = (float)((d + result2.usePercentage * i4 / l) * Math.PI * 2.0 / 100.0);
                float g = MathHelper.sin(f) * s;
                float h = MathHelper.cos(f) * s * 0.5F;
                worldRenderer.pos(i + g, j - h, 0.0).color(n, i2, i3, 255).endVertex();
@@ -1041,7 +1041,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
             worldRenderer.begin(5, DefaultVertexFormats.POSITION_COLOR);
 
             for (int i5 = l; i5 >= 0; i5--) {
-               float f2 = (float)((d + result2.field_76332_a * i5 / l) * Math.PI * 2.0 / 100.0);
+               float f2 = (float)((d + result2.usePercentage * i5 / l) * Math.PI * 2.0 / 100.0);
                float f3 = MathHelper.sin(f2) * s;
                float f4 = MathHelper.cos(f2) * s * 0.5F;
                worldRenderer.pos(i + f3, j - f4, 0.0).color(n >> 1, i2 >> 1, i3 >> 1, 255).endVertex();
@@ -1049,50 +1049,50 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
             }
 
             tessellator.draw();
-            d += result2.field_76332_a;
+            d += result2.usePercentage;
          }
 
          DecimalFormat decimalFormat = new DecimalFormat("##0.00");
          GlStateManager.enableTexture2D();
          String string = "";
-         if (!result.field_76331_c.equals("unspecified")) {
+         if (!result.profilerName.equals("unspecified")) {
             string = string + "[0] ";
          }
 
-         if (result.field_76331_c.length() == 0) {
+         if (result.profilerName.length() == 0) {
             string = string + "ROOT ";
          } else {
-            string = string + result.field_76331_c + " ";
+            string = string + result.profilerName + " ";
          }
 
          int i6 = 16777215;
          this.fontRendererObj.drawStringWithShadow(string, i - s, j - s / 2 - 16, i6);
          this.fontRendererObj
             .drawStringWithShadow(
-               string = decimalFormat.format(result.field_76330_b) + "%", i + s - this.fontRendererObj.getStringWidth(string), j - s / 2 - 16, i6
+               string = decimalFormat.format(result.totalUsePercentage) + "%", i + s - this.fontRendererObj.getStringWidth(string), j - s / 2 - 16, i6
             );
 
          for (int i7 = 0; i7 < list.size(); i7++) {
             Profiler.Result result3 = (Profiler.Result)list.get(i7);
             String string2 = "";
-            if (result3.field_76331_c.equals("unspecified")) {
+            if (result3.profilerName.equals("unspecified")) {
                string2 = string2 + "[?] ";
             } else {
                string2 = string2 + "[" + (i7 + 1) + "] ";
             }
 
-            string2 = string2 + result3.field_76331_c;
+            string2 = string2 + result3.profilerName;
             this.fontRendererObj.drawStringWithShadow(string2, i - s, j + s / 2 + i7 * 8 + 20, result3.getColor());
             this.fontRendererObj
                .drawStringWithShadow(
-                  string2 = decimalFormat.format(result3.field_76332_a) + "%",
+                  string2 = decimalFormat.format(result3.usePercentage) + "%",
                   i + s - 50 - this.fontRendererObj.getStringWidth(string2),
                   j + s / 2 + i7 * 8 + 20,
                   result3.getColor()
                );
             this.fontRendererObj
                .drawStringWithShadow(
-                  string2 = decimalFormat.format(result3.field_76330_b) + "%",
+                  string2 = decimalFormat.format(result3.totalUsePercentage) + "%",
                   i + s - this.fontRendererObj.getStringWidth(string2),
                   j + s / 2 + i7 * 8 + 20,
                   result3.getColor()
@@ -1400,7 +1400,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
             if (Mouse.getEventButtonState()) {
                Astolfo.INSTANCE.getEventBus().post(new MouseClickEvent(i));
                if (this.thePlayer.isSpectator() && i == 2) {
-                  this.ingameGUI.getSpectatorGui().func_175261_b();
+                  this.ingameGUI.getSpectatorGui().onMiddleClick();
                } else {
                   KeyBinding.onTick(i - 100);
                }
@@ -1412,8 +1412,8 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
                if (j != 0) {
                   if (this.thePlayer.isSpectator()) {
                      j = j < 0 ? -1 : 1;
-                     if (this.ingameGUI.getSpectatorGui().func_175262_a()) {
-                        this.ingameGUI.getSpectatorGui().func_175259_b(-j);
+                     if (this.ingameGUI.getSpectatorGui().isMenuActive()) {
+                        this.ingameGUI.getSpectatorGui().onMouseScroll(-j);
                      } else {
                         float f = MathHelper.clamp_float(this.thePlayer.capabilities.getFlySpeed() + j * 0.005F, 0.0F, 0.2F);
                         this.thePlayer.capabilities.setFlySpeed(f);
@@ -1568,7 +1568,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
          for (int n = 0; n < 9; n++) {
             if (this.gameSettings.keyBindsHotbar[n].isPressed()) {
                if (this.thePlayer.isSpectator()) {
-                  this.ingameGUI.getSpectatorGui().func_175260_a(n);
+                  this.ingameGUI.getSpectatorGui().onHotbarSelected(n);
                } else {
                   this.thePlayer.inventory.currentItem = n;
                }
@@ -1850,7 +1850,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
          }
 
          if (this.thePlayer == null) {
-            this.thePlayer = this.playerController.func_178892_a(worldClientIn, new StatFileWriter());
+            this.thePlayer = this.playerController.createClientPlayer(worldClientIn, new StatFileWriter());
             this.playerController.flipPlayer(this.thePlayer);
          }
 
@@ -1906,7 +1906,8 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
 
       this.renderViewEntity = null;
       EntityPlayerSP entityPlayerSP = this.thePlayer;
-      this.thePlayer = this.playerController.func_178892_a(this.theWorld, this.thePlayer == null ? new StatFileWriter() : this.thePlayer.getStatFileWriter());
+      this.thePlayer = this.playerController
+         .createClientPlayer(this.theWorld, this.thePlayer == null ? new StatFileWriter() : this.thePlayer.getStatFileWriter());
       this.thePlayer.getDataWatcher().updateWatchedObjectsFromList(entityPlayerSP.getDataWatcher().getAllWatched());
       this.thePlayer.dimension = dimension;
       this.renderViewEntity = this.thePlayer;

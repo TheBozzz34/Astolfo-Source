@@ -39,7 +39,7 @@ public class GuiCustomizeSkin extends GuiScreen {
          } else if (button instanceof GuiCustomizeSkin.ButtonPart) {
             EnumPlayerModelParts enumPlayerModelParts = ((GuiCustomizeSkin.ButtonPart)button).playerModelParts;
             this.mc.gameSettings.switchModelPartEnabled(enumPlayerModelParts);
-            button.displayString = this.func_175358_a(enumPlayerModelParts);
+            button.displayString = this.getMessage(enumPlayerModelParts);
          }
       }
    }
@@ -51,7 +51,7 @@ public class GuiCustomizeSkin extends GuiScreen {
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 
-   private String func_175358_a(EnumPlayerModelParts playerModelParts) {
+   private String getMessage(EnumPlayerModelParts playerModelParts) {
       String string;
       if (this.mc.gameSettings.getModelParts().contains(playerModelParts)) {
          string = I18n.format("options.on");
@@ -59,14 +59,14 @@ public class GuiCustomizeSkin extends GuiScreen {
          string = I18n.format("options.off");
       }
 
-      return playerModelParts.func_179326_d().getFormattedText() + ": " + string;
+      return playerModelParts.getName().getFormattedText() + ": " + string;
    }
 
    public class ButtonPart extends GuiButton {
       private final EnumPlayerModelParts playerModelParts;
 
       public ButtonPart(int i, int j, int k, int l, int m, EnumPlayerModelParts playerModelParts) {
-         super(i, j, k, l, m, GuiCustomizeSkin.this.func_175358_a(playerModelParts));
+         super(i, j, k, l, m, GuiCustomizeSkin.this.getMessage(playerModelParts));
          this.playerModelParts = playerModelParts;
       }
    }

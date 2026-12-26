@@ -14,7 +14,9 @@ public abstract class BehaviorProjectileDispense extends BehaviorDefaultDispense
       IPosition iPosition = BlockDispenser.getDispensePosition(source);
       EnumFacing enumFacing = BlockDispenser.getFacing(source.getBlockMetadata());
       IProjectile iProjectile = this.getProjectileEntity(world, iPosition);
-      iProjectile.setThrowableHeading(enumFacing.getFrontOffsetX(), enumFacing.getFrontOffsetY() + 0.1F, enumFacing.getFrontOffsetZ(), this.func_82500_b(), this.func_82498_a());
+      iProjectile.setThrowableHeading(
+         enumFacing.getFrontOffsetX(), enumFacing.getFrontOffsetY() + 0.1F, enumFacing.getFrontOffsetZ(), this.getProjectileVelocity(), this.getProjectileInaccuracy()
+      );
       world.spawnEntityInWorld((Entity)iProjectile);
       stack.splitStack(1);
       return stack;
@@ -27,11 +29,11 @@ public abstract class BehaviorProjectileDispense extends BehaviorDefaultDispense
 
    public abstract IProjectile getProjectileEntity(World worldIn, IPosition position);
 
-   public float func_82498_a() {
+   public float getProjectileInaccuracy() {
       return 6.0F;
    }
 
-   public float func_82500_b() {
+   public float getProjectileVelocity() {
       return 1.1F;
    }
 }

@@ -77,23 +77,19 @@ public class CommandSpreadPlayers extends CommandBase {
       sender.addChatMessage(
          new ChatComponentTranslation("commands.spreadplayers.spreading." + (bl ? "teams" : "players"), arrayList.size(), d3, d, e, d2)
       );
-      this.func_110669_a(sender, arrayList, new CommandSpreadPlayers.Position(d, e), d2, d3, ((Entity)arrayList.get(0)).worldObj, bl);
+      this.spread(sender, arrayList, new CommandSpreadPlayers.Position(d, e), d2, d3, ((Entity)arrayList.get(0)).worldObj, bl);
    }
 
-   private void func_110669_a(
-      ICommandSender iCommandSender, List<Entity> list, CommandSpreadPlayers.Position position, double d, double e, World worldIn, boolean bl
-   ) throws CommandException {
+   private void spread(ICommandSender iCommandSender, List<Entity> list, CommandSpreadPlayers.Position position, double d, double e, World worldIn, boolean bl) throws CommandException {
       Random random = new Random();
-      double d2 = position.field_111101_a - e;
-      double d3 = position.field_111100_b - e;
-      double d4 = position.field_111101_a + e;
-      double d5 = position.field_111100_b + e;
-      CommandSpreadPlayers.Position[] positions = this.func_110670_a(random, bl ? this.func_110667_a(list) : list.size(), d2, d3, d4, d5);
-      int i = this.func_110668_a(position, d, worldIn, random, d2, d3, d4, d5, positions, bl);
-      double d6 = this.func_110671_a(list, worldIn, positions, bl);
-      notifyOperators(
-         iCommandSender, this, "commands.spreadplayers.success." + (bl ? "teams" : "players"), positions.length, position.field_111101_a, position.field_111100_b
-      );
+      double d2 = position.x - e;
+      double d3 = position.z - e;
+      double d4 = position.x + e;
+      double d5 = position.z + e;
+      CommandSpreadPlayers.Position[] positions = this.createInitialPositions(random, bl ? this.getNumberOfTeams(list) : list.size(), d2, d3, d4, d5);
+      int i = this.spreadPositions(position, d, worldIn, random, d2, d3, d4, d5, positions, bl);
+      double d6 = this.setPlayerPositions(list, worldIn, positions, bl);
+      notifyOperators(iCommandSender, this, "commands.spreadplayers.success." + (bl ? "teams" : "players"), positions.length, position.x, position.z);
       if (positions.length > 1) {
          iCommandSender.addChatMessage(
             new ChatComponentTranslation("commands.spreadplayers.info." + (bl ? "teams" : "players"), String.format("%.2f", d6), i)
@@ -101,7 +97,7 @@ public class CommandSpreadPlayers extends CommandBase {
       }
    }
 
-   private int func_110667_a(List<Entity> list) {
+   private int getNumberOfTeams(List<Entity> list) {
       HashSet hashSet = Sets.newHashSet();
 
       for (Entity entity : list) {
@@ -115,7 +111,7 @@ public class CommandSpreadPlayers extends CommandBase {
       return hashSet.size();
    }
 
-   private int func_110668_a(
+   private int spreadPositions(
       CommandSpreadPlayers.Position position,
       double d,
       World worldIn,
@@ -143,39 +139,39 @@ public class CommandSpreadPlayers extends CommandBase {
             for (int l = 0; l < positions.length; l++) {
                if (j != l) {
                   CommandSpreadPlayers.Position position4 = positions[l];
-                  double d6 = position2.func_111099_a(position4);
+                  double d6 = position2.dist(position4);
                   d5 = Math.min(d6, d5);
                   if (d6 < d) {
                      k++;
-                     position3.field_111101_a = position3.field_111101_a + (position4.field_111101_a - position2.field_111101_a);
-                     position3.field_111100_b = position3.field_111100_b + (position4.field_111100_b - position2.field_111100_b);
+                     position3.x = position3.x + (position4.x - position2.x);
+                     position3.z = position3.z + (position4.z - position2.z);
                   }
                }
             }
 
             if (k > 0) {
-               position3.field_111101_a /= k;
-               position3.field_111100_b /= k;
-               double d7 = position3.func_111096_b();
+               position3.x /= k;
+               position3.z /= k;
+               double d7 = position3.getLength();
                if (d7 > 0.0) {
-                  position3.func_111095_a();
-                  position2.func_111094_b(position3);
+                  position3.normalize();
+                  position2.moveAway(position3);
                } else {
-                  position2.func_111097_a(random2, e, d2, d3, d4);
+                  position2.randomize(random2, e, d2, d3, d4);
                }
 
                bl2 = true;
             }
 
-            if (position2.func_111093_a(e, d2, d3, d4)) {
+            if (position2.clamp(e, d2, d3, d4)) {
                bl2 = true;
             }
          }
 
          if (!bl2) {
             for (CommandSpreadPlayers.Position position5 : positions) {
-               if (!position5.func_111098_b(worldIn)) {
-                  position5.func_111097_a(random2, e, d2, d3, d4);
+               if (!position5.isSafe(worldIn)) {
+                  position5.randomize(random2, e, d2, d3, d4);
                   bl2 = true;
                }
             }
@@ -184,18 +180,14 @@ public class CommandSpreadPlayers extends CommandBase {
 
       if (i >= 10000) {
          throw new CommandException(
-            "commands.spreadplayers.failure." + (bl ? "teams" : "players"),
-            positions.length,
-            position.field_111101_a,
-            position.field_111100_b,
-            String.format("%.2f", d5)
+            "commands.spreadplayers.failure." + (bl ? "teams" : "players"), positions.length, position.x, position.z, String.format("%.2f", d5)
          );
       } else {
          return i;
       }
    }
 
-   private double func_110671_a(List<Entity> list, World worldIn, CommandSpreadPlayers.Position[] positions, boolean bl) {
+   private double setPlayerPositions(List<Entity> list, World worldIn, CommandSpreadPlayers.Position[] positions, boolean bl) {
       double d = 0.0;
       int i = 0;
       HashMap hashMap = Maps.newHashMap();
@@ -214,14 +206,12 @@ public class CommandSpreadPlayers extends CommandBase {
             position = positions[i++];
          }
 
-         entity.setPositionAndUpdate(
-            MathHelper.floor_double(position.field_111101_a) + 0.5F, position.func_111092_a(worldIn), MathHelper.floor_double(position.field_111100_b) + 0.5
-         );
+         entity.setPositionAndUpdate(MathHelper.floor_double(position.x) + 0.5F, position.getSpawnY(worldIn), MathHelper.floor_double(position.z) + 0.5);
          double e = Double.MAX_VALUE;
 
          for (int k = 0; k < positions.length; k++) {
             if (position != positions[k]) {
-               double d2 = position.func_111099_a(positions[k]);
+               double d2 = position.dist(positions[k]);
                e = Math.min(d2, e);
             }
          }
@@ -232,12 +222,12 @@ public class CommandSpreadPlayers extends CommandBase {
       return d / list.size();
    }
 
-   private CommandSpreadPlayers.Position[] func_110670_a(Random random2, int i, double d, double e, double d2, double d3) {
+   private CommandSpreadPlayers.Position[] createInitialPositions(Random random2, int i, double d, double e, double d2, double d3) {
       CommandSpreadPlayers.Position[] positions = new CommandSpreadPlayers.Position[i];
 
       for (int j = 0; j < positions.length; j++) {
          CommandSpreadPlayers.Position position = new CommandSpreadPlayers.Position();
-         position.func_111097_a(random2, d, e, d2, d3);
+         position.randomize(random2, d, e, d2, d3);
          positions[j] = position;
       }
 
@@ -246,65 +236,65 @@ public class CommandSpreadPlayers extends CommandBase {
 
    @Override
    public List<String> addTabCompletionOptions(ICommandSender sender, String[] args, BlockPos pos) {
-      return args.length >= 1 && args.length <= 2 ? func_181043_b(args, 0, pos) : null;
+      return args.length >= 1 && args.length <= 2 ? getTabCompletionCoordinateXZ(args, 0, pos) : null;
    }
 
    public static class Position {
-      public double field_111101_a;
-      public double field_111100_b;
+      public double x;
+      public double z;
 
       public Position() {
       }
 
       public Position(double d, double e) {
-         this.field_111101_a = d;
-         this.field_111100_b = e;
+         this.x = d;
+         this.z = e;
       }
 
-      public double func_111099_a(CommandSpreadPlayers.Position position) {
-         double d = this.field_111101_a - position.field_111101_a;
-         double e = this.field_111100_b - position.field_111100_b;
+      public double dist(CommandSpreadPlayers.Position position) {
+         double d = this.x - position.x;
+         double e = this.z - position.z;
          return Math.sqrt(d * d + e * e);
       }
 
-      public void func_111095_a() {
-         double d = this.func_111096_b();
-         this.field_111101_a /= d;
-         this.field_111100_b /= d;
+      public void normalize() {
+         double d = this.getLength();
+         this.x /= d;
+         this.z /= d;
       }
 
-      public float func_111096_b() {
-         return MathHelper.sqrt_double(this.field_111101_a * this.field_111101_a + this.field_111100_b * this.field_111100_b);
+      public float getLength() {
+         return MathHelper.sqrt_double(this.x * this.x + this.z * this.z);
       }
 
-      public void func_111094_b(CommandSpreadPlayers.Position position) {
-         this.field_111101_a = this.field_111101_a - position.field_111101_a;
-         this.field_111100_b = this.field_111100_b - position.field_111100_b;
+      public void moveAway(CommandSpreadPlayers.Position position) {
+         this.x = this.x - position.x;
+         this.z = this.z - position.z;
       }
 
-      public boolean func_111093_a(double d, double e, double d2, double d3) {
+      public boolean clamp(double d, double e, double d2, double d3) {
          boolean bl = false;
-         if (this.field_111101_a < d) {
-            this.field_111101_a = d;
+         if (this.x < d) {
+            this.x = d;
             bl = true;
-         } else if (this.field_111101_a > d2) {
-            this.field_111101_a = d2;
+         } else if (this.x > d2) {
+            this.x = d2;
             bl = true;
          }
 
-         if (this.field_111100_b < e) {
-            this.field_111100_b = e;
+         if (this.z < e) {
+            this.z = e;
             bl = true;
-         } else if (this.field_111100_b > d3) {
-            this.field_111100_b = d3;
+         } else if (this.z > d3) {
+            this.z = d3;
             bl = true;
          }
 
          return bl;
       }
 
-      public int func_111092_a(World worldIn) {
-         BlockPos blockPos = new BlockPos(this.field_111101_a, 256.0, this.field_111100_b);
+      public int getSpawnY(World worldIn) {
+         BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
 
          while (blockPos.getY() > 0) {
             blockPos = blockPos.down();
@@ -316,8 +306,8 @@ public class CommandSpreadPlayers extends CommandBase {
          return 257;
       }
 
-      public boolean func_111098_b(World worldIn) {
-         BlockPos blockPos = new BlockPos(this.field_111101_a, 256.0, this.field_111100_b);
+      public boolean isSafe(World worldIn) {
+         BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
 
          while (blockPos.getY() > 0) {
             blockPos = blockPos.down();
@@ -330,9 +320,9 @@ public class CommandSpreadPlayers extends CommandBase {
          return false;
       }
 
-      public void func_111097_a(Random random2, double d, double e, double d2, double d3) {
-         this.field_111101_a = MathHelper.getRandomDoubleInRange(random2, d, d2);
-         this.field_111100_b = MathHelper.getRandomDoubleInRange(random2, e, d3);
+      public void randomize(Random random2, double d, double e, double d2, double d3) {
+         this.x = MathHelper.getRandomDoubleInRange(random2, d, d2);
+         this.z = MathHelper.getRandomDoubleInRange(random2, e, d3);
       }
    }
 }

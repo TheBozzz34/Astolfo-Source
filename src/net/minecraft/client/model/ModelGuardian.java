@@ -45,7 +45,7 @@ public class ModelGuardian extends ModelBase {
       this.guardianTail[1].addChild(this.guardianTail[2]);
    }
 
-   public int func_178706_a() {
+   public int getModelVersion() {
       return 54;
    }
 
@@ -69,7 +69,7 @@ public class ModelGuardian extends ModelBase {
       float[] floats4 = new float[]{0.0F, 0.0F, 8.0F, -8.0F, -8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F, 8.0F, -8.0F};
       float[] floats5 = new float[]{-8.0F, -8.0F, -8.0F, -8.0F, 0.0F, 0.0F, 0.0F, 0.0F, 8.0F, 8.0F, 8.0F, 8.0F};
       float[] floats6 = new float[]{8.0F, -8.0F, 0.0F, 0.0F, -8.0F, -8.0F, 8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F};
-      float g = (1.0F - entityGuardian.func_175469_o(f)) * 0.55F;
+      float g = (1.0F - entityGuardian.getSpikesAnimation(f)) * 0.55F;
 
       for (int i = 0; i < 12; i++) {
          this.guardianSpines[i].rotateAngleX = (float) Math.PI * floats[i];
@@ -104,7 +104,7 @@ public class ModelGuardian extends ModelBase {
       }
 
       this.guardianEye.showModel = true;
-      float h = entityGuardian.func_175471_a(f);
+      float h = entityGuardian.getTailAnimation(f);
       this.guardianTail[0].rotateAngleY = MathHelper.sin(h) * (float) Math.PI * 0.05F;
       this.guardianTail[1].rotateAngleY = MathHelper.sin(h) * (float) Math.PI * 0.1F;
       this.guardianTail[1].rotationPointX = -1.5F;

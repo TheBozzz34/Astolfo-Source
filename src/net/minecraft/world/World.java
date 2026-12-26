@@ -2130,7 +2130,7 @@ public abstract class World implements IBlockAccess {
       return null;
    }
 
-   public List<NextTickListEntry> func_175712_a(StructureBoundingBox structureBB, boolean bl) {
+   public List<NextTickListEntry> getPendingBlockUpdates(StructureBoundingBox structureBB, boolean bl) {
       return null;
    }
 

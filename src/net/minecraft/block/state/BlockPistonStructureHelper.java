@@ -43,13 +43,13 @@ public class BlockPistonStructureHelper {
          this.toDestroy.add(this.blockToMove);
          return true;
       } else {
-         if (!this.func_177251_a(this.blockToMove)) {
+         if (!this.addBlockLine(this.blockToMove)) {
             return false;
          }
 
          for (int i = 0; i < this.toMove.size(); i++) {
             BlockPos blockPos = this.toMove.get(i);
-            if (this.world.getBlockState(blockPos).getBlock() == Blocks.slime_block && !this.func_177250_b(blockPos)) {
+            if (this.world.getBlockState(blockPos).getBlock() == Blocks.slime_block && !this.addBranchingBlocks(blockPos)) {
                return false;
             }
          }
@@ -58,7 +58,7 @@ public class BlockPistonStructureHelper {
       }
    }
 
-   private boolean func_177251_a(BlockPos origin) {
+   private boolean addBlockLine(BlockPos origin) {
       Block block = this.world.getBlockState(origin).getBlock();
       if (block.getMaterial() == Material.air) {
          return true;
@@ -106,11 +106,11 @@ public class BlockPistonStructureHelper {
          BlockPos blockPos2 = origin.offset(this.moveDirection, l);
          int m = this.toMove.indexOf(blockPos2);
          if (m > -1) {
-            this.func_177255_a(j, m);
+            this.reorderListAtCollision(j, m);
 
             for (int n = 0; n <= m + j; n++) {
                BlockPos blockPos3 = this.toMove.get(n);
-               if (this.world.getBlockState(blockPos3).getBlock() == Blocks.slime_block && !this.func_177250_b(blockPos3)) {
+               if (this.world.getBlockState(blockPos3).getBlock() == Blocks.slime_block && !this.addBranchingBlocks(blockPos3)) {
                   return false;
                }
             }
@@ -142,7 +142,7 @@ public class BlockPistonStructureHelper {
       }
    }
 
-   private void func_177255_a(int i, int j) {
+   private void reorderListAtCollision(int i, int j) {
       ArrayList arrayList = Lists.newArrayList();
       ArrayList arrayList2 = Lists.newArrayList();
       ArrayList arrayList3 = Lists.newArrayList();
@@ -155,9 +155,9 @@ public class BlockPistonStructureHelper {
       this.toMove.addAll(arrayList3);
    }
 
-   private boolean func_177250_b(BlockPos blockPos) {
+   private boolean addBranchingBlocks(BlockPos blockPos) {
       for (EnumFacing enumFacing : EnumFacing.values()) {
-         if (enumFacing.getAxis() != this.moveDirection.getAxis() && !this.func_177251_a(blockPos.offset(enumFacing))) {
+         if (enumFacing.getAxis() != this.moveDirection.getAxis() && !this.addBlockLine(blockPos.offset(enumFacing))) {
             return false;
          }
       }

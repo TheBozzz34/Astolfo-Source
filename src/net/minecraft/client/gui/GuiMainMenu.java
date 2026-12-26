@@ -59,7 +59,7 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
    private static final ResourceLocation discordIcon = new ResourceLocation("client/icon/discord.png");
    private static final float BUTTON_WIDTH = 130.0F;
    private static final float BUTTON_HEIGHT = 19.0F;
-   private final boolean field_175375_v = RandomUtils.nextInt(0, 1000) == 500;
+   private final boolean mcoEnabled = RandomUtils.nextInt(0, 1000) == 500;
    public static boolean panoramaDrawn;
    private static final int astolfoImageIndex = RandomUtils.nextInt(0, 5);
    private final int changelogAddedColor = new Color(121, 255, 80, 120).getRGB();
@@ -434,13 +434,13 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
    }
 
    public void drawAstolfoImage(int i, int j, float f) {
-      int k = this.field_175375_v ? 75 : (astolfoImageIndex == 2 ? 50 : (astolfoImageIndex == 3 ? 100 : (astolfoImageIndex == 4 ? 75 : 60)));
+      int k = this.mcoEnabled ? 75 : (astolfoImageIndex == 2 ? 50 : (astolfoImageIndex == 3 ? 100 : (astolfoImageIndex == 4 ? 75 : 60)));
       int l = this.width - k;
       int m = this.height - 75;
       GL11.glEnable(3553);
       GL11.glBlendFunc(770, 771);
       GL11.glEnable(3042);
-      if (this.field_175375_v) {
+      if (this.mcoEnabled) {
          Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation("client/astolfos/miguel.png"));
       } else {
          Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation("client/astolfos/" + astolfoImageIndex + ".png"));

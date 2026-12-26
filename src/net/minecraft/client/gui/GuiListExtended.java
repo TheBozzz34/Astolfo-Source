@@ -27,7 +27,7 @@ public abstract class GuiListExtended extends GuiSlot {
    }
 
    @Override
-   public void func_178040_a(int i, int j, int k) {
+   public void updateItemPos(int i, int j, int k) {
       this.getListEntry(i).setSelected(i, j, k);
    }
 

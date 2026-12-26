@@ -10,7 +10,7 @@ import net.minecraft.entity.passive.EntityHorse;
 import net.minecraft.util.ResourceLocation;
 
 public class RenderHorse extends RenderLiving<EntityHorse> {
-   private static final Map<String, ResourceLocation> field_110852_a = Maps.newHashMap();
+   private static final Map<String, ResourceLocation> LAYERED_LOCATION_CACHE = Maps.newHashMap();
    private static final ResourceLocation whiteHorseTextures = new ResourceLocation("textures/entity/horse/horse_white.png");
    private static final ResourceLocation muleTextures = new ResourceLocation("textures/entity/horse/mule.png");
    private static final ResourceLocation donkeyTextures = new ResourceLocation("textures/entity/horse/donkey.png");
@@ -35,7 +35,7 @@ public class RenderHorse extends RenderLiving<EntityHorse> {
    }
 
    public ResourceLocation getEntityTexture(EntityHorse entity) {
-      if (!entity.func_110239_cn()) {
+      if (!entity.hasLayeredTextures()) {
          switch (entity.getHorseType()) {
             case 0:
             default:
@@ -56,15 +56,15 @@ public class RenderHorse extends RenderLiving<EntityHorse> {
 
    private ResourceLocation func_110848_b(EntityHorse horse) {
       String string = horse.getHorseTexture();
-      if (!horse.func_175507_cI()) {
+      if (!horse.hasTexture()) {
          return null;
       }
 
-      ResourceLocation resourceLocation = field_110852_a.get(string);
+      ResourceLocation resourceLocation = LAYERED_LOCATION_CACHE.get(string);
       if (resourceLocation == null) {
          resourceLocation = new ResourceLocation(string);
          Minecraft.getMinecraft().getTextureManager().loadTexture(resourceLocation, new LayeredTexture(horse.getVariantTexturePaths()));
-         field_110852_a.put(string, resourceLocation);
+         LAYERED_LOCATION_CACHE.put(string, resourceLocation);
       }
 
       return resourceLocation;

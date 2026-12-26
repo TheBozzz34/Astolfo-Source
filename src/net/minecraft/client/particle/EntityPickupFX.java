@@ -9,19 +9,19 @@ import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 
 public class EntityPickupFX extends EntityFX {
-   private Entity field_174840_a;
-   private Entity field_174843_ax;
+   private Entity item;
+   private Entity target;
    private int age;
    private int maxAge;
-   private float field_174841_aA;
-   private RenderManager field_174842_aB = Minecraft.getMinecraft().getRenderManager();
+   private float yOffset;
+   private RenderManager renderManager = Minecraft.getMinecraft().getRenderManager();
 
    public EntityPickupFX(World worldIn, Entity entity, Entity entity2, float f) {
       super(worldIn, entity.posX, entity.posY, entity.posZ, entity.motionX, entity.motionY, entity.motionZ);
-      this.field_174840_a = entity;
-      this.field_174843_ax = entity2;
+      this.item = entity;
+      this.target = entity2;
       this.maxAge = 3;
-      this.field_174841_aA = f;
+      this.yOffset = f;
    }
 
    @Override
@@ -37,12 +37,12 @@ public class EntityPickupFX extends EntityFX {
    ) {
       float f = (this.age + partialTicks) / this.maxAge;
       f *= f;
-      double d = this.field_174840_a.posX;
-      double e = this.field_174840_a.posY;
-      double d2 = this.field_174840_a.posZ;
-      double d3 = this.field_174843_ax.lastTickPosX + (this.field_174843_ax.posX - this.field_174843_ax.lastTickPosX) * partialTicks;
-      double d4 = this.field_174843_ax.lastTickPosY + (this.field_174843_ax.posY - this.field_174843_ax.lastTickPosY) * partialTicks + this.field_174841_aA;
-      double d5 = this.field_174843_ax.lastTickPosZ + (this.field_174843_ax.posZ - this.field_174843_ax.lastTickPosZ) * partialTicks;
+      double d = this.item.posX;
+      double e = this.item.posY;
+      double d2 = this.item.posZ;
+      double d3 = this.target.lastTickPosX + (this.target.posX - this.target.lastTickPosX) * partialTicks;
+      double d4 = this.target.lastTickPosY + (this.target.posY - this.target.lastTickPosY) * partialTicks + this.yOffset;
+      double d5 = this.target.lastTickPosZ + (this.target.posZ - this.target.lastTickPosZ) * partialTicks;
       double d6 = d + (d3 - d) * f;
       double d7 = e + (d4 - e) * f;
       double d8 = d2 + (d5 - d2) * f;
@@ -54,7 +54,7 @@ public class EntityPickupFX extends EntityFX {
       d6 -= interpPosX;
       d7 -= interpPosY;
       d8 -= interpPosZ;
-      this.field_174842_aB.renderEntityWithPosYaw(this.field_174840_a, (float)d6, (float)d7, (float)d8, this.field_174840_a.rotationYaw, partialTicks);
+      this.renderManager.renderEntityWithPosYaw(this.item, (float)d6, (float)d7, (float)d8, this.item.rotationYaw, partialTicks);
    }
 
    @Override

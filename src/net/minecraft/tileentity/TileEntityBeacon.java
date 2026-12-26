@@ -33,7 +33,7 @@ public class TileEntityBeacon extends TileEntityLockable implements ITickable, I
    };
    private final List<TileEntityBeacon.BeamSegment> beamSegments = Lists.newArrayList();
    private long beamRenderCounter;
-   private float field_146014_j;
+   private float beamRenderScale;
    private boolean isComplete;
    private int levels = -1;
    private int primaryEffect;
@@ -179,18 +179,18 @@ public class TileEntityBeacon extends TileEntityLockable implements ITickable, I
       int i = (int)(this.worldObj.getTotalWorldTime() - this.beamRenderCounter);
       this.beamRenderCounter = this.worldObj.getTotalWorldTime();
       if (i > 1) {
-         this.field_146014_j -= i / 40.0F;
-         if (this.field_146014_j < 0.0F) {
-            this.field_146014_j = 0.0F;
+         this.beamRenderScale -= i / 40.0F;
+         if (this.beamRenderScale < 0.0F) {
+            this.beamRenderScale = 0.0F;
          }
       }
 
-      this.field_146014_j += 0.025F;
-      if (this.field_146014_j > 1.0F) {
-         this.field_146014_j = 1.0F;
+      this.beamRenderScale += 0.025F;
+      if (this.beamRenderScale > 1.0F) {
+         this.beamRenderScale = 1.0F;
       }
 
-      return this.field_146014_j;
+      return this.beamRenderScale;
    }
 
    @Override

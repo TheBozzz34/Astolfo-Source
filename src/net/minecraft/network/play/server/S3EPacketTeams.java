@@ -30,7 +30,7 @@ public class S3EPacketTeams implements Packet<INetHandlerPlayClient> {
          this.displayName = teamIn.getTeamName();
          this.prefix = teamIn.getColorPrefix();
          this.suffix = teamIn.getColorSuffix();
-         this.friendlyFlags = teamIn.func_98299_i();
+         this.friendlyFlags = teamIn.getFriendlyFlags();
          this.nameTagVisibility = teamIn.getNameTagVisibility().internalName;
          this.color = teamIn.getChatFormat().getColorIndex();
       }

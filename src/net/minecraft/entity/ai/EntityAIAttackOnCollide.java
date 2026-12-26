@@ -80,7 +80,7 @@ public class EntityAIAttackOnCollide extends EntityAIBase {
       EntityLivingBase entityLivingBase = this.attacker.getAttackTarget();
       this.attacker.getLookHelper().setLookPositionWithEntity(entityLivingBase, 30.0F, 30.0F);
       double d = this.attacker.getDistanceSq(entityLivingBase.posX, entityLivingBase.getEntityBoundingBox().minY, entityLivingBase.posZ);
-      double e = this.func_179512_a(entityLivingBase);
+      double e = this.getAttackReachSqr(entityLivingBase);
       this.delayCounter--;
       if ((this.longMemory || this.attacker.getEntitySenses().canSee(entityLivingBase))
          && this.delayCounter <= 0
@@ -115,7 +115,7 @@ public class EntityAIAttackOnCollide extends EntityAIBase {
       }
    }
 
-   public double func_179512_a(EntityLivingBase attackTarget) {
+   public double getAttackReachSqr(EntityLivingBase attackTarget) {
       return this.attacker.width * 2.0F * this.attacker.width * 2.0F + attackTarget.width;
    }
 }

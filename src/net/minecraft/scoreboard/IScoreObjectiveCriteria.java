@@ -14,7 +14,7 @@ public interface IScoreObjectiveCriteria {
    IScoreObjectiveCriteria playerKillCount = new ScoreDummyCriteria("playerKillCount");
    IScoreObjectiveCriteria totalKillCount = new ScoreDummyCriteria("totalKillCount");
    IScoreObjectiveCriteria health = new ScoreHealthCriteria("health");
-   IScoreObjectiveCriteria[] field_178792_h = new IScoreObjectiveCriteria[]{
+   IScoreObjectiveCriteria[] TEAM_KILL = new IScoreObjectiveCriteria[]{
       new GoalColor("teamkill.", EnumChatFormatting.BLACK),
       new GoalColor("teamkill.", EnumChatFormatting.DARK_BLUE),
       new GoalColor("teamkill.", EnumChatFormatting.DARK_GREEN),
@@ -32,7 +32,7 @@ public interface IScoreObjectiveCriteria {
       new GoalColor("teamkill.", EnumChatFormatting.YELLOW),
       new GoalColor("teamkill.", EnumChatFormatting.WHITE)
    };
-   IScoreObjectiveCriteria[] field_178793_i = new IScoreObjectiveCriteria[]{
+   IScoreObjectiveCriteria[] KILLED_BY_TEAM = new IScoreObjectiveCriteria[]{
       new GoalColor("killedByTeam.", EnumChatFormatting.BLACK),
       new GoalColor("killedByTeam.", EnumChatFormatting.DARK_BLUE),
       new GoalColor("killedByTeam.", EnumChatFormatting.DARK_GREEN),
@@ -63,25 +63,25 @@ public interface IScoreObjectiveCriteria {
       INTEGER("integer"),
       HEARTS("hearts");
 
-      private static final Map<String, IScoreObjectiveCriteria.EnumRenderType> field_178801_c = Maps.newHashMap();
-      private final String field_178798_d;
+      private static final Map<String, IScoreObjectiveCriteria.EnumRenderType> BY_NAME = Maps.newHashMap();
+      private final String renderType;
 
       EnumRenderType(String string2) {
-         this.field_178798_d = string2;
+         this.renderType = string2;
       }
 
-      public String func_178796_a() {
-         return this.field_178798_d;
+      public String getRenderType() {
+         return this.renderType;
       }
 
-      public static IScoreObjectiveCriteria.EnumRenderType func_178795_a(String string) {
-         IScoreObjectiveCriteria.EnumRenderType enumRenderType = field_178801_c.get(string);
+      public static IScoreObjectiveCriteria.EnumRenderType getByName(String string) {
+         IScoreObjectiveCriteria.EnumRenderType enumRenderType = BY_NAME.get(string);
          return enumRenderType == null ? INTEGER : enumRenderType;
       }
 
       static {
          for (IScoreObjectiveCriteria.EnumRenderType enumRenderType : values()) {
-            field_178801_c.put(enumRenderType.func_178796_a(), enumRenderType);
+            BY_NAME.put(enumRenderType.getRenderType(), enumRenderType);
          }
       }
    }

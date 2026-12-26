@@ -12,7 +12,7 @@ public interface IAttributeInstance {
 
    Collection<AttributeModifier> getModifiersByOperation(int operation);
 
-   Collection<AttributeModifier> func_111122_c();
+   Collection<AttributeModifier> getModifiers();
 
    boolean hasModifier(AttributeModifier modifier);
 

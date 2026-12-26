@@ -16,7 +16,7 @@ import net.minecraft.server.MinecraftServer;
 
 public class ServerScoreboard extends Scoreboard {
    private final MinecraftServer scoreboardMCServer;
-   private final Set<ScoreObjective> field_96553_b = Sets.newHashSet();
+   private final Set<ScoreObjective> addedObjectives = Sets.newHashSet();
    private ScoreboardSaveData scoreboardSaveData;
 
    public ServerScoreboard(MinecraftServer mcServer) {
@@ -24,9 +24,9 @@ public class ServerScoreboard extends Scoreboard {
    }
 
    @Override
-   public void func_96536_a(Score score) {
-      super.func_96536_a(score);
-      if (this.field_96553_b.contains(score.getObjective())) {
+   public void onScoreUpdated(Score score) {
+      super.onScoreUpdated(score);
+      if (this.addedObjectives.contains(score.getObjective())) {
          this.scoreboardMCServer.getConfigurationManager().sendPacketToAllPlayers(new S3CPacketUpdateScore(score));
       }
 
@@ -34,15 +34,15 @@ public class ServerScoreboard extends Scoreboard {
    }
 
    @Override
-   public void func_96516_a(String string) {
-      super.func_96516_a(string);
+   public void broadcastScoreUpdate(String string) {
+      super.broadcastScoreUpdate(string);
       this.scoreboardMCServer.getConfigurationManager().sendPacketToAllPlayers(new S3CPacketUpdateScore(string));
       this.markSaveDataDirty();
    }
 
    @Override
-   public void func_178820_a(String string, ScoreObjective scoreObjective) {
-      super.func_178820_a(string, scoreObjective);
+   public void broadcastScoreUpdate(String string, ScoreObjective scoreObjective) {
+      super.broadcastScoreUpdate(string, scoreObjective);
       this.scoreboardMCServer.getConfigurationManager().sendPacketToAllPlayers(new S3CPacketUpdateScore(string, scoreObjective));
       this.markSaveDataDirty();
    }
@@ -52,7 +52,7 @@ public class ServerScoreboard extends Scoreboard {
       ScoreObjective scoreObjective2 = this.getObjectiveInDisplaySlot(i);
       super.setObjectiveInDisplaySlot(i, scoreObjective);
       if (scoreObjective2 != scoreObjective && scoreObjective2 != null) {
-         if (this.func_96552_h(scoreObjective2) > 0) {
+         if (this.getObjectiveDisplaySlotCount(scoreObjective2) > 0) {
             this.scoreboardMCServer.getConfigurationManager().sendPacketToAllPlayers(new S3DPacketDisplayScoreboard(i, scoreObjective));
          } else {
             this.sendDisplaySlotRemovalPackets(scoreObjective2);
@@ -60,10 +60,10 @@ public class ServerScoreboard extends Scoreboard {
       }
 
       if (scoreObjective != null) {
-         if (this.field_96553_b.contains(scoreObjective)) {
+         if (this.addedObjectives.contains(scoreObjective)) {
             this.scoreboardMCServer.getConfigurationManager().sendPacketToAllPlayers(new S3DPacketDisplayScoreboard(i, scoreObjective));
          } else {
-            this.func_96549_e(scoreObjective);
+            this.addObjective(scoreObjective);
          }
       }
 
@@ -98,7 +98,7 @@ public class ServerScoreboard extends Scoreboard {
    @Override
    public void onObjectiveDisplayNameChanged(ScoreObjective scoreObjective) {
       super.onObjectiveDisplayNameChanged(scoreObjective);
-      if (this.field_96553_b.contains(scoreObjective)) {
+      if (this.addedObjectives.contains(scoreObjective)) {
          this.scoreboardMCServer.getConfigurationManager().sendPacketToAllPlayers(new S3BPacketScoreboardObjective(scoreObjective, 2));
       }
 
@@ -108,7 +108,7 @@ public class ServerScoreboard extends Scoreboard {
    @Override
    public void onScoreObjectiveRemoved(ScoreObjective scoreObjective) {
       super.onScoreObjectiveRemoved(scoreObjective);
-      if (this.field_96553_b.contains(scoreObjective)) {
+      if (this.addedObjectives.contains(scoreObjective)) {
          this.sendDisplaySlotRemovalPackets(scoreObjective);
       }
 
@@ -130,8 +130,8 @@ public class ServerScoreboard extends Scoreboard {
    }
 
    @Override
-   public void func_96513_c(ScorePlayerTeam playerTeam) {
-      super.func_96513_c(playerTeam);
+   public void broadcastTeamRemove(ScorePlayerTeam playerTeam) {
+      super.broadcastTeamRemove(playerTeam);
       this.scoreboardMCServer.getConfigurationManager().sendPacketToAllPlayers(new S3EPacketTeams(playerTeam, 1));
       this.markSaveDataDirty();
    }
@@ -146,7 +146,7 @@ public class ServerScoreboard extends Scoreboard {
       }
    }
 
-   public List<Packet> func_96550_d(ScoreObjective scoreObjective) {
+   public List<Packet> getCreatePackets(ScoreObjective scoreObjective) {
       ArrayList arrayList = Lists.newArrayList();
       arrayList.add(new S3BPacketScoreboardObjective(scoreObjective, 0));
 
@@ -163,8 +163,8 @@ public class ServerScoreboard extends Scoreboard {
       return arrayList;
    }
 
-   public void func_96549_e(ScoreObjective scoreObjective) {
-      List list = this.func_96550_d(scoreObjective);
+   public void addObjective(ScoreObjective scoreObjective) {
+      List list = this.getCreatePackets(scoreObjective);
 
       for (EntityPlayerMP entityPlayerMP : this.scoreboardMCServer.getConfigurationManager().getPlayerList()) {
          for (Object object : list) {
@@ -173,10 +173,10 @@ public class ServerScoreboard extends Scoreboard {
          }
       }
 
-      this.field_96553_b.add(scoreObjective);
+      this.addedObjectives.add(scoreObjective);
    }
 
-   public List<Packet> func_96548_f(ScoreObjective scoreObjective) {
+   public List<Packet> getDestroyPackets(ScoreObjective scoreObjective) {
       ArrayList arrayList = Lists.newArrayList();
       arrayList.add(new S3BPacketScoreboardObjective(scoreObjective, 1));
 
@@ -190,7 +190,7 @@ public class ServerScoreboard extends Scoreboard {
    }
 
    public void sendDisplaySlotRemovalPackets(ScoreObjective scoreObjective) {
-      List list = this.func_96548_f(scoreObjective);
+      List list = this.getDestroyPackets(scoreObjective);
 
       for (EntityPlayerMP entityPlayerMP : this.scoreboardMCServer.getConfigurationManager().getPlayerList()) {
          for (Object object : list) {
@@ -199,10 +199,10 @@ public class ServerScoreboard extends Scoreboard {
          }
       }
 
-      this.field_96553_b.remove(scoreObjective);
+      this.addedObjectives.remove(scoreObjective);
    }
 
-   public int func_96552_h(ScoreObjective scoreObjective) {
+   public int getObjectiveDisplaySlotCount(ScoreObjective scoreObjective) {
       int i = 0;
 
       for (int j = 0; j < 19; j++) {

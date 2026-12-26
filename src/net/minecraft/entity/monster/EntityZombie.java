@@ -388,8 +388,8 @@ public class EntityZombie extends EntityMob {
    }
 
    @Override
-   public boolean func_175448_a(ItemStack stack) {
-      return stack.getItem() == Items.egg && this.isChild() && this.isRiding() ? false : super.func_175448_a(stack);
+   public boolean canEquipItem(ItemStack stack) {
+      return stack.getItem() == Items.egg && this.isChild() && this.isRiding() ? false : super.canEquipItem(stack);
    }
 
    @Override
@@ -591,7 +591,7 @@ public class EntityZombie extends EntityMob {
          && !(this instanceof EntityPigZombie)
          && ((EntityCreeper)cause.getEntity()).getPowered()
          && ((EntityCreeper)cause.getEntity()).isAIEnabled()) {
-         ((EntityCreeper)cause.getEntity()).func_175493_co();
+         ((EntityCreeper)cause.getEntity()).incrementDroppedSkulls();
          this.entityDropItem(new ItemStack(Items.skull, 1, 2), 0.0F);
       }
    }

@@ -15,19 +15,19 @@ import org.apache.logging.log4j.Logger;
 public class EntityAIFindEntityNearest extends EntityAIBase {
    private static final Logger LOGGER = LogManager.getLogger();
    private EntityLiving mob;
-   private final Predicate<EntityLivingBase> field_179443_c;
-   private final EntityAINearestAttackableTarget.Sorter field_179440_d;
+   private final Predicate<EntityLivingBase> predicate;
+   private final EntityAINearestAttackableTarget.Sorter sorter;
    private EntityLivingBase target;
-   private Class<? extends EntityLivingBase> field_179439_f;
+   private Class<? extends EntityLivingBase> classToCheck;
 
    public EntityAIFindEntityNearest(EntityLiving mobIn, Class<? extends EntityLivingBase> class2) {
       this.mob = mobIn;
-      this.field_179439_f = class2;
+      this.classToCheck = class2;
       if (mobIn instanceof EntityCreature) {
          LOGGER.warn("Use NearestAttackableTargetGoal.class for PathfinerMob mobs!");
       }
 
-      this.field_179443_c = new Predicate<EntityLivingBase>() {
+      this.predicate = new Predicate<EntityLivingBase>() {
          public boolean apply(EntityLivingBase entityLivingBase) {
             double d = EntityAIFindEntityNearest.this.getFollowRange();
             if (entityLivingBase.isSneaking()) {
@@ -43,14 +43,14 @@ public class EntityAIFindEntityNearest extends EntityAIBase {
                );
          }
       };
-      this.field_179440_d = new EntityAINearestAttackableTarget.Sorter(mobIn);
+      this.sorter = new EntityAINearestAttackableTarget.Sorter(mobIn);
    }
 
    @Override
    public boolean shouldExecute() {
       double d = this.getFollowRange();
-      List list = this.mob.worldObj.getEntitiesWithinAABB(this.field_179439_f, this.mob.getEntityBoundingBox().expand(d, 4.0, d), this.field_179443_c);
-      Collections.sort(list, this.field_179440_d);
+      List list = this.mob.worldObj.getEntitiesWithinAABB(this.classToCheck, this.mob.getEntityBoundingBox().expand(d, 4.0, d), this.predicate);
+      Collections.sort(list, this.sorter);
       if (list.isEmpty()) {
          return false;
       }

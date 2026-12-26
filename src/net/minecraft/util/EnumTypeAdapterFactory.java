@@ -23,7 +23,7 @@ public class EnumTypeAdapterFactory implements TypeAdapterFactory {
       final HashMap hashMap = Maps.newHashMap();
 
       for (Object object2 : class2.getEnumConstants()) {
-         hashMap.put(this.func_151232_a(object2), object2);
+         hashMap.put(this.getName(object2), object2);
       }
 
       return new TypeAdapter<T>() {
@@ -32,7 +32,7 @@ public class EnumTypeAdapterFactory implements TypeAdapterFactory {
             if (object == null) {
                jsonWriter.nullValue();
             } else {
-               jsonWriter.value(EnumTypeAdapterFactory.this.func_151232_a(object));
+               jsonWriter.value(EnumTypeAdapterFactory.this.getName(object));
             }
          }
 
@@ -48,7 +48,7 @@ public class EnumTypeAdapterFactory implements TypeAdapterFactory {
       };
    }
 
-   private String func_151232_a(Object object) {
+   private String getName(Object object) {
       return object instanceof Enum ? ((Enum)object).name().toLowerCase(Locale.US) : object.toString().toLowerCase(Locale.US);
    }
 }

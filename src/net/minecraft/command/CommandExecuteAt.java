@@ -125,10 +125,10 @@ public class CommandExecuteAt extends CommandBase {
          ? getListOfStringsMatchingLastWord(args, MinecraftServer.getServer().getAllUsernames())
          : (
             args.length > 1 && args.length <= 4
-               ? func_175771_a(args, 1, pos)
+               ? getTabCompletionCoordinate(args, 1, pos)
                : (
                   args.length > 5 && args.length <= 8 && "detect".equals(args[4])
-                     ? func_175771_a(args, 5, pos)
+                     ? getTabCompletionCoordinate(args, 5, pos)
                      : (args.length == 9 && "detect".equals(args[4]) ? getListOfStringsMatchingLastWord(args, Block.blockRegistry.getKeys()) : null)
                )
          );

@@ -33,11 +33,11 @@ public class RenderMinecart<T extends EntityMinecart> extends Render<T> {
       double e = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * partialTicks;
       double d2 = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * partialTicks;
       double d3 = 0.3F;
-      Vec3 vec3 = entity.func_70489_a(d, e, d2);
+      Vec3 vec3 = entity.getPos(d, e, d2);
       float f2 = entity.prevRotationPitch + (entity.rotationPitch - entity.prevRotationPitch) * partialTicks;
       if (vec3 != null) {
-         Vec3 vec32 = entity.func_70495_a(d, e, d2, d3);
-         Vec3 vec33 = entity.func_70495_a(d, e, d2, -d3);
+         Vec3 vec32 = entity.getPosOffset(d, e, d2, d3);
+         Vec3 vec33 = entity.getPosOffset(d, e, d2, -d3);
          if (vec32 == null) {
             vec32 = vec3;
          }

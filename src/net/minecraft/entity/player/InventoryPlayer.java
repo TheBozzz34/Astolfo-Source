@@ -136,7 +136,7 @@ public class InventoryPlayer implements IInventory, Cloneable {
          if (itemStack2 != null
             && (itemIn == null || itemStack2.getItem() == itemIn)
             && (metadataIn <= -1 || itemStack2.getMetadata() == metadataIn)
-            && (itemNBT == null || NBTUtil.func_181123_a(itemNBT, itemStack2.getTagCompound(), true))) {
+            && (itemNBT == null || NBTUtil.areNBTEquals(itemNBT, itemStack2.getTagCompound(), true))) {
             int k = removeCount <= 0 ? itemStack2.stackSize : Math.min(removeCount - i, itemStack2.stackSize);
             i += k;
             if (removeCount != 0) {
@@ -157,7 +157,7 @@ public class InventoryPlayer implements IInventory, Cloneable {
          if (itemStack3 != null
             && (itemIn == null || itemStack3.getItem() == itemIn)
             && (metadataIn <= -1 || itemStack3.getMetadata() == metadataIn)
-            && (itemNBT == null || NBTUtil.func_181123_a(itemNBT, itemStack3.getTagCompound(), false))) {
+            && (itemNBT == null || NBTUtil.areNBTEquals(itemNBT, itemStack3.getTagCompound(), false))) {
             int m = removeCount <= 0 ? itemStack3.stackSize : Math.min(removeCount - i, itemStack3.stackSize);
             i += m;
             if (removeCount != 0) {
@@ -182,7 +182,7 @@ public class InventoryPlayer implements IInventory, Cloneable {
             return i;
          }
 
-         if (itemNBT != null && !NBTUtil.func_181123_a(itemNBT, this.itemStack.getTagCompound(), false)) {
+         if (itemNBT != null && !NBTUtil.areNBTEquals(itemNBT, this.itemStack.getTagCompound(), false)) {
             return i;
          }
 

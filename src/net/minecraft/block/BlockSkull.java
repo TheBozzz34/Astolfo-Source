@@ -187,7 +187,7 @@ public class BlockSkull extends BlockContainer {
                blockPos2.getX() + 0.5, blockPos2.getY() + 0.55, blockPos2.getZ() + 0.5, patternHelper.getFinger().getAxis() == EnumFacing.Axis.X ? 0.0F : 90.0F, 0.0F
             );
             entityWither.renderYawOffset = patternHelper.getFinger().getAxis() == EnumFacing.Axis.X ? 0.0F : 90.0F;
-            entityWither.func_82206_m();
+            entityWither.ignite();
 
             for (EntityPlayer entityPlayer : worldIn.getEntitiesWithinAABB(EntityPlayer.class, entityWither.getEntityBoundingBox().expand(50.0, 50.0, 50.0))) {
                entityPlayer.triggerAchievement(AchievementList.spawnWither);

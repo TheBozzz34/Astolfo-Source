@@ -27,7 +27,7 @@ public class ItemModelGenerator {
          String string2 = blockModel.resolveTextureName(string);
          hashMap.put(string, string2);
          TextureAtlasSprite textureAtlasSprite = textureMapIn.getAtlasSprite(new ResourceLocation(string2).toString());
-         arrayList.addAll(this.func_178394_a(i, string, textureAtlasSprite));
+         arrayList.addAll(this.getBlockParts(i, string, textureAtlasSprite));
       }
 
       if (arrayList.isEmpty()) {
@@ -38,22 +38,22 @@ public class ItemModelGenerator {
       return new ModelBlock(arrayList, hashMap, false, false, blockModel.getAllTransforms());
    }
 
-   private List<BlockPart> func_178394_a(int i, String string, TextureAtlasSprite textureAtlasSprite) {
+   private List<BlockPart> getBlockParts(int i, String string, TextureAtlasSprite textureAtlasSprite) {
       HashMap hashMap = Maps.newHashMap();
       hashMap.put(EnumFacing.SOUTH, new BlockPartFace((EnumFacing)null, i, string, new BlockFaceUV(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0)));
       hashMap.put(EnumFacing.NORTH, new BlockPartFace((EnumFacing)null, i, string, new BlockFaceUV(new float[]{16.0F, 0.0F, 0.0F, 16.0F}, 0)));
       ArrayList arrayList = Lists.newArrayList();
       arrayList.add(new BlockPart(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), hashMap, (BlockPartRotation)null, true));
-      arrayList.addAll(this.func_178397_a(textureAtlasSprite, string, i));
+      arrayList.addAll(this.getBlockParts(textureAtlasSprite, string, i));
       return arrayList;
    }
 
-   private List<BlockPart> func_178397_a(TextureAtlasSprite textureAtlasSprite, String string, int i) {
+   private List<BlockPart> getBlockParts(TextureAtlasSprite textureAtlasSprite, String string, int i) {
       float f = textureAtlasSprite.getIconWidth();
       float g = textureAtlasSprite.getIconHeight();
       ArrayList arrayList = Lists.newArrayList();
 
-      for (ItemModelGenerator.Span span : this.func_178393_a(textureAtlasSprite)) {
+      for (ItemModelGenerator.Span span : this.getSpans(textureAtlasSprite)) {
          float h = 0.0F;
          float f2 = 0.0F;
          float f3 = 0.0F;
@@ -64,10 +64,10 @@ public class ItemModelGenerator {
          float f8 = 0.0F;
          float f9 = 0.0F;
          float f10 = 0.0F;
-         float f11 = span.func_178385_b();
-         float f12 = span.func_178384_c();
-         float f13 = span.func_178381_d();
-         ItemModelGenerator.SpanFacing spanFacing = span.func_178383_a();
+         float f11 = span.getMin();
+         float f12 = span.getMax();
+         float f13 = span.getAnchor();
+         ItemModelGenerator.SpanFacing spanFacing = span.getFacing();
          switch (spanFacing) {
             case UP:
                f5 = f11;
@@ -146,7 +146,7 @@ public class ItemModelGenerator {
       return arrayList;
    }
 
-   private List<ItemModelGenerator.Span> func_178393_a(TextureAtlasSprite textureAtlasSprite) {
+   private List<ItemModelGenerator.Span> getSpans(TextureAtlasSprite textureAtlasSprite) {
       int i = textureAtlasSprite.getIconWidth();
       int j = textureAtlasSprite.getIconHeight();
       ArrayList arrayList = Lists.newArrayList();
@@ -156,11 +156,11 @@ public class ItemModelGenerator {
 
          for (int l = 0; l < j; l++) {
             for (int m = 0; m < i; m++) {
-               boolean bl = !this.func_178391_a(ints, m, l, i, j);
-               this.func_178396_a(ItemModelGenerator.SpanFacing.UP, arrayList, ints, m, l, i, j, bl);
-               this.func_178396_a(ItemModelGenerator.SpanFacing.DOWN, arrayList, ints, m, l, i, j, bl);
-               this.func_178396_a(ItemModelGenerator.SpanFacing.LEFT, arrayList, ints, m, l, i, j, bl);
-               this.func_178396_a(ItemModelGenerator.SpanFacing.RIGHT, arrayList, ints, m, l, i, j, bl);
+               boolean bl = !this.isTransparent(ints, m, l, i, j);
+               this.checkTransition(ItemModelGenerator.SpanFacing.UP, arrayList, ints, m, l, i, j, bl);
+               this.checkTransition(ItemModelGenerator.SpanFacing.DOWN, arrayList, ints, m, l, i, j, bl);
+               this.checkTransition(ItemModelGenerator.SpanFacing.LEFT, arrayList, ints, m, l, i, j, bl);
+               this.checkTransition(ItemModelGenerator.SpanFacing.RIGHT, arrayList, ints, m, l, i, j, bl);
             }
          }
       }
@@ -168,74 +168,76 @@ public class ItemModelGenerator {
       return arrayList;
    }
 
-   private void func_178396_a(ItemModelGenerator.SpanFacing spanFacing, List<ItemModelGenerator.Span> list, int[] ints, int i, int j, int k, int l, boolean bl) {
-      boolean bl2 = this.func_178391_a(ints, i + spanFacing.func_178372_b(), j + spanFacing.func_178371_c(), k, l) && bl;
+   private void checkTransition(
+      ItemModelGenerator.SpanFacing spanFacing, List<ItemModelGenerator.Span> list, int[] ints, int i, int j, int k, int l, boolean bl
+   ) {
+      boolean bl2 = this.isTransparent(ints, i + spanFacing.getXOffset(), j + spanFacing.getYOffset(), k, l) && bl;
       if (bl2) {
-         this.func_178395_a(list, spanFacing, i, j);
+         this.createOrExpandSpan(list, spanFacing, i, j);
       }
    }
 
-   private void func_178395_a(List<ItemModelGenerator.Span> list, ItemModelGenerator.SpanFacing spanFacing, int i, int j) {
+   private void createOrExpandSpan(List<ItemModelGenerator.Span> list, ItemModelGenerator.SpanFacing spanFacing, int i, int j) {
       ItemModelGenerator.Span span = null;
 
       for (ItemModelGenerator.Span span2 : list) {
-         if (span2.func_178383_a() == spanFacing) {
-            int k = spanFacing.func_178369_d() ? j : i;
-            if (span2.func_178381_d() == k) {
+         if (span2.getFacing() == spanFacing) {
+            int k = spanFacing.isHorizontal() ? j : i;
+            if (span2.getAnchor() == k) {
                span = span2;
                break;
             }
          }
       }
 
-      int l = spanFacing.func_178369_d() ? j : i;
-      int m = spanFacing.func_178369_d() ? i : j;
+      int l = spanFacing.isHorizontal() ? j : i;
+      int m = spanFacing.isHorizontal() ? i : j;
       if (span == null) {
          list.add(new ItemModelGenerator.Span(spanFacing, m, l));
       } else {
-         span.func_178382_a(m);
+         span.expand(m);
       }
    }
 
-   private boolean func_178391_a(int[] ints, int i, int j, int k, int l) {
+   private boolean isTransparent(int[] ints, int i, int j, int k, int l) {
       return i >= 0 && j >= 0 && i < k && j < l ? (ints[j * k + i] >> 24 & 0xFF) == 0 : true;
    }
 
    public static class Span {
       private final ItemModelGenerator.SpanFacing spanFacing;
-      private int field_178387_b;
-      private int field_178388_c;
-      private final int field_178386_d;
+      private int min;
+      private int max;
+      private final int anchor;
 
       public Span(ItemModelGenerator.SpanFacing spanFacingIn, int i, int j) {
          this.spanFacing = spanFacingIn;
-         this.field_178387_b = i;
-         this.field_178388_c = i;
-         this.field_178386_d = j;
+         this.min = i;
+         this.max = i;
+         this.anchor = j;
       }
 
-      public void func_178382_a(int i) {
-         if (i < this.field_178387_b) {
-            this.field_178387_b = i;
-         } else if (i > this.field_178388_c) {
-            this.field_178388_c = i;
+      public void expand(int i) {
+         if (i < this.min) {
+            this.min = i;
+         } else if (i > this.max) {
+            this.max = i;
          }
       }
 
-      public ItemModelGenerator.SpanFacing func_178383_a() {
+      public ItemModelGenerator.SpanFacing getFacing() {
          return this.spanFacing;
       }
 
-      public int func_178385_b() {
-         return this.field_178387_b;
+      public int getMin() {
+         return this.min;
       }
 
-      public int func_178384_c() {
-         return this.field_178388_c;
+      public int getMax() {
+         return this.max;
       }
 
-      public int func_178381_d() {
-         return this.field_178386_d;
+      public int getAnchor() {
+         return this.anchor;
       }
    }
 
@@ -246,28 +248,28 @@ public class ItemModelGenerator {
       RIGHT(EnumFacing.WEST, 1, 0);
 
       private final EnumFacing facing;
-      private final int field_178373_f;
-      private final int field_178374_g;
+      private final int xOffset;
+      private final int yOffset;
 
       SpanFacing(EnumFacing facing, int j, int k) {
          this.facing = facing;
-         this.field_178373_f = j;
-         this.field_178374_g = k;
+         this.xOffset = j;
+         this.yOffset = k;
       }
 
       public EnumFacing getFacing() {
          return this.facing;
       }
 
-      public int func_178372_b() {
-         return this.field_178373_f;
+      public int getXOffset() {
+         return this.xOffset;
       }
 
-      public int func_178371_c() {
-         return this.field_178374_g;
+      public int getYOffset() {
+         return this.yOffset;
       }
 
-      private boolean func_178369_d() {
+      private boolean isHorizontal() {
          return this == DOWN || this == UP;
       }
    }

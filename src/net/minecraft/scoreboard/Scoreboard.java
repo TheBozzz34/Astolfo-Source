@@ -18,7 +18,7 @@ public class Scoreboard {
    private final ScoreObjective[] objectiveDisplaySlots = new ScoreObjective[19];
    private final Map<String, ScorePlayerTeam> teams = Maps.newHashMap();
    private final Map<String, ScorePlayerTeam> teamMemberships = Maps.newHashMap();
-   private static String[] field_178823_g = null;
+   private static String[] displaySlots = null;
 
    public ScoreObjective getObjective(String name) {
       return this.scoreObjectives.get(name);
@@ -108,7 +108,7 @@ public class Scoreboard {
       if (objective == null) {
          Map map = this.entitiesScoreObjectives.remove(name);
          if (map != null) {
-            this.func_96516_a(name);
+            this.broadcastScoreUpdate(name);
          }
       } else {
          Map map2 = this.entitiesScoreObjectives.get(name);
@@ -117,10 +117,10 @@ public class Scoreboard {
             if (map2.size() < 1) {
                Map map3 = this.entitiesScoreObjectives.remove(name);
                if (map3 != null) {
-                  this.func_96516_a(name);
+                  this.broadcastScoreUpdate(name);
                }
             } else if (score != null) {
-               this.func_178820_a(name, objective);
+               this.broadcastScoreUpdate(name, objective);
             }
          }
       }
@@ -206,7 +206,7 @@ public class Scoreboard {
             this.teamMemberships.remove(string);
          }
 
-         this.func_96513_c(scorePlayerTeam);
+         this.broadcastTeamRemove(scorePlayerTeam);
       }
    }
 
@@ -271,13 +271,13 @@ public class Scoreboard {
    public void onScoreObjectiveRemoved(ScoreObjective scoreObjective) {
    }
 
-   public void func_96536_a(Score score) {
+   public void onScoreUpdated(Score score) {
    }
 
-   public void func_96516_a(String string) {
+   public void broadcastScoreUpdate(String string) {
    }
 
-   public void func_178820_a(String string, ScoreObjective scoreObjective) {
+   public void broadcastScoreUpdate(String string, ScoreObjective scoreObjective) {
    }
 
    public void broadcastTeamCreated(ScorePlayerTeam playerTeam) {
@@ -286,7 +286,7 @@ public class Scoreboard {
    public void sendTeamUpdate(ScorePlayerTeam playerTeam) {
    }
 
-   public void func_96513_c(ScorePlayerTeam playerTeam) {
+   public void broadcastTeamRemove(ScorePlayerTeam playerTeam) {
    }
 
    public static String getObjectiveDisplaySlot(int i) {
@@ -299,7 +299,7 @@ public class Scoreboard {
             return "belowName";
          default:
             if (i >= 3 && i <= 18) {
-               EnumChatFormatting enumChatFormatting = EnumChatFormatting.func_175744_a(i - 3);
+               EnumChatFormatting enumChatFormatting = EnumChatFormatting.fromColorIndex(i - 3);
                if (enumChatFormatting != null && enumChatFormatting != EnumChatFormatting.RESET) {
                   return "sidebar.team." + enumChatFormatting.getFriendlyName();
                }
@@ -334,18 +334,18 @@ public class Scoreboard {
    }
 
    public static String[] getDisplaySlotStrings() {
-      if (field_178823_g == null) {
-         field_178823_g = new String[19];
+      if (displaySlots == null) {
+         displaySlots = new String[19];
 
          for (int i = 0; i < 19; i++) {
-            field_178823_g[i] = getObjectiveDisplaySlot(i);
+            displaySlots[i] = getObjectiveDisplaySlot(i);
          }
       }
 
-      return field_178823_g;
+      return displaySlots;
    }
 
-   public void func_181140_a(Entity entity) {
+   public void removeEntity(Entity entity) {
       if (entity != null && !(entity instanceof EntityPlayer) && !entity.isEntityAlive()) {
          String string = entity.getUniqueID().toString();
          this.removeObjectiveFromEntity(string, (ScoreObjective)null);

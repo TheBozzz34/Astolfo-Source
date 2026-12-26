@@ -84,7 +84,7 @@ public final class NBTUtil {
       return tagCompound;
    }
 
-   public static boolean func_181123_a(NBTBase nbtBase, NBTBase nbtBase2, boolean bl) {
+   public static boolean areNBTEquals(NBTBase nbtBase, NBTBase nbtBase2, boolean bl) {
       if (nbtBase == nbtBase2) {
          return true;
       }
@@ -107,7 +107,7 @@ public final class NBTUtil {
 
          for (String string : nbtTagCompound.getKeySet()) {
             NBTBase nbtBase3 = nbtTagCompound.getTag(string);
-            if (!func_181123_a(nbtBase3, nbtTagCompound2.getTag(string), bl)) {
+            if (!areNBTEquals(nbtBase3, nbtTagCompound2.getTag(string), bl)) {
                return false;
             }
          }
@@ -125,7 +125,7 @@ public final class NBTUtil {
             boolean bl2 = false;
 
             for (int j = 0; j < nbtTagList2.tagCount(); j++) {
-               if (func_181123_a(nbtBase4, nbtTagList2.get(j), bl)) {
+               if (areNBTEquals(nbtBase4, nbtTagList2.get(j), bl)) {
                   bl2 = true;
                   break;
                }

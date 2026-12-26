@@ -34,7 +34,7 @@ public class AnvilChunkLoader implements IChunkLoader, IThreadedFileIO {
    private Map<ChunkCoordIntPair, NBTTagCompound> chunksToRemove = new ConcurrentHashMap<>();
    private Set<ChunkCoordIntPair> pendingAnvilChunksCoordinates = Collections.newSetFromMap(new ConcurrentHashMap<>());
    private final File chunkSaveLocation;
-   private boolean field_183014_e = false;
+   private boolean flushing = false;
 
    public AnvilChunkLoader(File chunkSaveLocationIn) {
       this.chunkSaveLocation = chunkSaveLocationIn;
@@ -119,7 +119,7 @@ public class AnvilChunkLoader implements IChunkLoader, IThreadedFileIO {
    @Override
    public boolean writeNextIO() {
       if (this.chunksToRemove.isEmpty()) {
-         if (this.field_183014_e) {
+         if (this.flushing) {
             logger.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", new Object[]{this.chunkSaveLocation.getName()});
          }
 
@@ -133,7 +133,7 @@ public class AnvilChunkLoader implements IChunkLoader, IThreadedFileIO {
             NBTTagCompound nbtTagCompound = this.chunksToRemove.remove(chunkCoordIntPair);
             if (nbtTagCompound != null) {
                try {
-                  this.func_183013_b(chunkCoordIntPair, nbtTagCompound);
+                  this.writeChunkData(chunkCoordIntPair, nbtTagCompound);
                } catch (Exception exception) {
                   logger.error("Failed to save chunk", exception);
                }
@@ -148,7 +148,7 @@ public class AnvilChunkLoader implements IChunkLoader, IThreadedFileIO {
       }
    }
 
-   private void func_183013_b(ChunkCoordIntPair chunkCoordIntPair, NBTTagCompound nbtTagCompound) throws IOException {
+   private void writeChunkData(ChunkCoordIntPair chunkCoordIntPair, NBTTagCompound nbtTagCompound) throws IOException {
       DataOutputStream dataOutputStream = RegionFileCache.getChunkOutputStream(this.chunkSaveLocation, chunkCoordIntPair.chunkXPos, chunkCoordIntPair.chunkZPos);
       CompressedStreamTools.write(nbtTagCompound, dataOutputStream);
       dataOutputStream.close();
@@ -165,14 +165,14 @@ public class AnvilChunkLoader implements IChunkLoader, IThreadedFileIO {
    @Override
    public void saveExtraData() {
       try {
-         this.field_183014_e = true;
+         this.flushing = true;
 
          while (true) {
             if (this.writeNextIO()) {
             }
          }
       } finally {
-         this.field_183014_e = false;
+         this.flushing = false;
       }
    }
 

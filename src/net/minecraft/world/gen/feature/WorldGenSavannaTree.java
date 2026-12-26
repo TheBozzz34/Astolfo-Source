@@ -14,8 +14,8 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.world.World;
 
 public class WorldGenSavannaTree extends WorldGenAbstractTree {
-   private static final IBlockState field_181643_a = Blocks.log2.getDefaultState().withProperty(BlockNewLog.VARIANT, BlockPlanks.EnumType.ACACIA);
-   private static final IBlockState field_181644_b = Blocks.leaves2
+   private static final IBlockState TRUNK = Blocks.log2.getDefaultState().withProperty(BlockNewLog.VARIANT, BlockPlanks.EnumType.ACACIA);
+   private static final IBlockState LEAF = Blocks.leaves2
       .getDefaultState()
       .withProperty(BlockNewLeaf.VARIANT, BlockPlanks.EnumType.ACACIA)
       .withProperty(BlockLeaves.CHECK_DECAY, false);
@@ -45,7 +45,7 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
                for (int l = position.getZ() - b; l <= position.getZ() + b && bl; l++) {
                   if (j < 0 || j >= 256) {
                      bl = false;
-                  } else if (!this.func_150523_a(worldIn.getBlockState(mutableBlockPos.set(k, j, l)).getBlock())) {
+                  } else if (!this.canGrowInto(worldIn.getBlockState(mutableBlockPos.set(k, j, l)).getBlock())) {
                      bl = false;
                   }
                }
@@ -58,7 +58,7 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
 
          Block block = worldIn.getBlockState(position.down()).getBlock();
          if ((block == Blocks.grass || block == Blocks.dirt) && position.getY() < 256 - i - 1) {
-            this.func_175921_a(worldIn, position.down());
+            this.setDirtAt(worldIn, position.down());
             EnumFacing enumFacing = EnumFacing.Plane.HORIZONTAL.random(rand);
             int m = i - rand.nextInt(4) - 1;
             int n = 3 - rand.nextInt(3);
@@ -77,7 +77,7 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
                BlockPos blockPos = new BlockPos(i2, i6, i3);
                Material material = worldIn.getBlockState(blockPos).getBlock().getMaterial();
                if (material == Material.air || material == Material.leaves) {
-                  this.func_181642_b(worldIn, blockPos);
+                  this.placeLogAt(worldIn, blockPos);
                   i4 = i6;
                }
             }
@@ -87,7 +87,7 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
             for (int i7 = -3; i7 <= 3; i7++) {
                for (int i8 = -3; i8 <= 3; i8++) {
                   if (Math.abs(i7) != 3 || Math.abs(i8) != 3) {
-                     this.func_175924_b(worldIn, blockPos2.add(i7, 0, i8));
+                     this.placeLeafAt(worldIn, blockPos2.add(i7, 0, i8));
                   }
                }
             }
@@ -96,14 +96,14 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
 
             for (int i9 = -1; i9 <= 1; i9++) {
                for (int i10 = -1; i10 <= 1; i10++) {
-                  this.func_175924_b(worldIn, blockPos2.add(i9, 0, i10));
+                  this.placeLeafAt(worldIn, blockPos2.add(i9, 0, i10));
                }
             }
 
-            this.func_175924_b(worldIn, blockPos2.east(2));
-            this.func_175924_b(worldIn, blockPos2.west(2));
-            this.func_175924_b(worldIn, blockPos2.south(2));
-            this.func_175924_b(worldIn, blockPos2.north(2));
+            this.placeLeafAt(worldIn, blockPos2.east(2));
+            this.placeLeafAt(worldIn, blockPos2.west(2));
+            this.placeLeafAt(worldIn, blockPos2.south(2));
+            this.placeLeafAt(worldIn, blockPos2.north(2));
             i2 = position.getX();
             i3 = position.getZ();
             EnumFacing enumFacing2 = EnumFacing.Plane.HORIZONTAL.random(rand);
@@ -120,7 +120,7 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
                      BlockPos blockPos3 = new BlockPos(i2, i14, i3);
                      Material material2 = worldIn.getBlockState(blockPos3).getBlock().getMaterial();
                      if (material2 == Material.air || material2 == Material.leaves) {
-                        this.func_181642_b(worldIn, blockPos3);
+                        this.placeLogAt(worldIn, blockPos3);
                         i4 = i14;
                      }
                   }
@@ -134,7 +134,7 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
                   for (int i15 = -2; i15 <= 2; i15++) {
                      for (int i16 = -2; i16 <= 2; i16++) {
                         if (Math.abs(i15) != 2 || Math.abs(i16) != 2) {
-                           this.func_175924_b(worldIn, blockPos4.add(i15, 0, i16));
+                           this.placeLeafAt(worldIn, blockPos4.add(i15, 0, i16));
                         }
                      }
                   }
@@ -143,7 +143,7 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
 
                   for (int i17 = -1; i17 <= 1; i17++) {
                      for (int i18 = -1; i18 <= 1; i18++) {
-                        this.func_175924_b(worldIn, blockPos4.add(i17, 0, i18));
+                        this.placeLeafAt(worldIn, blockPos4.add(i17, 0, i18));
                      }
                   }
                }
@@ -158,14 +158,14 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
       }
    }
 
-   private void func_181642_b(World world, BlockPos blockPos) {
-      this.setBlockAndNotifyAdequately(world, blockPos, field_181643_a);
+   private void placeLogAt(World world, BlockPos blockPos) {
+      this.setBlockAndNotifyAdequately(world, blockPos, TRUNK);
    }
 
-   private void func_175924_b(World worldIn, BlockPos blockPos) {
+   private void placeLeafAt(World worldIn, BlockPos blockPos) {
       Material material = worldIn.getBlockState(blockPos).getBlock().getMaterial();
       if (material == Material.air || material == Material.leaves) {
-         this.setBlockAndNotifyAdequately(worldIn, blockPos, field_181644_b);
+         this.setBlockAndNotifyAdequately(worldIn, blockPos, LEAF);
       }
    }
 }

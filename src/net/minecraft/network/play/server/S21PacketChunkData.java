@@ -13,7 +13,7 @@ public class S21PacketChunkData implements Packet<INetHandlerPlayClient> {
    private int chunkX;
    private int chunkZ;
    private S21PacketChunkData.Extracted extractedData;
-   private boolean field_149279_g;
+   private boolean fullChunk;
 
    public S21PacketChunkData() {
    }
@@ -21,7 +21,7 @@ public class S21PacketChunkData implements Packet<INetHandlerPlayClient> {
    public S21PacketChunkData(Chunk chunkIn, boolean bl, int i) {
       this.chunkX = chunkIn.xPosition;
       this.chunkZ = chunkIn.zPosition;
-      this.field_149279_g = bl;
+      this.fullChunk = bl;
       this.extractedData = getExtractedData(chunkIn, bl, !chunkIn.getWorld().provider.getHasNoSky(), i);
    }
 
@@ -29,7 +29,7 @@ public class S21PacketChunkData implements Packet<INetHandlerPlayClient> {
    public void readPacketData(PacketBuffer buf) throws IOException {
       this.chunkX = buf.readInt();
       this.chunkZ = buf.readInt();
-      this.field_149279_g = buf.readBoolean();
+      this.fullChunk = buf.readBoolean();
       this.extractedData = new S21PacketChunkData.Extracted();
       this.extractedData.dataSize = buf.readShort();
       this.extractedData.data = buf.readByteArray();
@@ -39,7 +39,7 @@ public class S21PacketChunkData implements Packet<INetHandlerPlayClient> {
    public void writePacketData(PacketBuffer buf) throws IOException {
       buf.writeInt(this.chunkX);
       buf.writeInt(this.chunkZ);
-      buf.writeBoolean(this.field_149279_g);
+      buf.writeBoolean(this.fullChunk);
       buf.writeShort((short)(this.extractedData.dataSize & 65535));
       buf.writeByteArray(this.extractedData.data);
    }
@@ -122,8 +122,8 @@ public class S21PacketChunkData implements Packet<INetHandlerPlayClient> {
       return this.extractedData.dataSize;
    }
 
-   public boolean func_149274_i() {
-      return this.field_149279_g;
+   public boolean isFullChunk() {
+      return this.fullChunk;
    }
 
    public static class Extracted {

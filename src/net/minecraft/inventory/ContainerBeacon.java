@@ -36,7 +36,7 @@ public class ContainerBeacon extends Container {
       this.tileBeacon.setField(id, data);
    }
 
-   public IInventory func_180611_e() {
+   public IInventory getTileEntity() {
       return this.tileBeacon;
    }
 

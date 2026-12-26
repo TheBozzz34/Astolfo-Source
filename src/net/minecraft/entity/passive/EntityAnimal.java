@@ -125,7 +125,7 @@ public abstract class EntityAnimal extends EntityAgeable implements IAnimals {
 
          if (this.isChild() && this.isBreedingItem(itemStack)) {
             this.consumeItemFromStack(player, itemStack);
-            this.func_175501_a((int)(-this.getGrowingAge() / 20 * 0.1F), true);
+            this.ageUp((int)(-this.getGrowingAge() / 20 * 0.1F), true);
             return true;
          }
       }

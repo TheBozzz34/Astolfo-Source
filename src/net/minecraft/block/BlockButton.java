@@ -53,13 +53,13 @@ public abstract class BlockButton extends Block {
 
    @Override
    public boolean canPlaceBlockOnSide(World worldIn, BlockPos pos, EnumFacing side) {
-      return func_181088_a(worldIn, pos, side.getOpposite());
+      return canPlaceBlock(worldIn, pos, side.getOpposite());
    }
 
    @Override
    public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
       for (EnumFacing enumFacing : EnumFacing.values()) {
-         if (func_181088_a(worldIn, pos, enumFacing)) {
+         if (canPlaceBlock(worldIn, pos, enumFacing)) {
             return true;
          }
       }
@@ -67,21 +67,21 @@ public abstract class BlockButton extends Block {
       return false;
    }
 
-   public static boolean func_181088_a(World world, BlockPos blockPos, EnumFacing enumFacing) {
+   public static boolean canPlaceBlock(World world, BlockPos blockPos, EnumFacing enumFacing) {
       BlockPos blockPos2 = blockPos.offset(enumFacing);
       return enumFacing == EnumFacing.DOWN ? World.doesBlockHaveSolidTopSurface(world, blockPos2) : world.getBlockState(blockPos2).getBlock().isNormalCube();
    }
 
    @Override
    public IBlockState onBlockPlaced(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-      return func_181088_a(worldIn, pos, facing.getOpposite())
+      return canPlaceBlock(worldIn, pos, facing.getOpposite())
          ? this.getDefaultState().withProperty(FACING, facing).withProperty(POWERED, false)
          : this.getDefaultState().withProperty(FACING, EnumFacing.DOWN).withProperty(POWERED, false);
    }
 
    @Override
    public void onNeighborBlockChange(World worldIn, BlockPos pos, IBlockState state, Block neighborBlock) {
-      if (this.checkForDrop(worldIn, pos, state) && !func_181088_a(worldIn, pos, state.getValue(FACING).getOpposite())) {
+      if (this.checkForDrop(worldIn, pos, state) && !canPlaceBlock(worldIn, pos, state.getValue(FACING).getOpposite())) {
          this.dropBlockAsItem(worldIn, pos, state, 0);
          worldIn.setBlockToAir(pos);
       }

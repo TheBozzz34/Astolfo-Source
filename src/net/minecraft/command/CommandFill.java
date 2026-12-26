@@ -168,10 +168,10 @@ public class CommandFill extends CommandBase {
    @Override
    public List<String> addTabCompletionOptions(ICommandSender sender, String[] args, BlockPos pos) {
       return args.length > 0 && args.length <= 3
-         ? func_175771_a(args, 0, pos)
+         ? getTabCompletionCoordinate(args, 0, pos)
          : (
             args.length > 3 && args.length <= 6
-               ? func_175771_a(args, 3, pos)
+               ? getTabCompletionCoordinate(args, 3, pos)
                : (
                   args.length == 7
                      ? getListOfStringsMatchingLastWord(args, Block.blockRegistry.getKeys())

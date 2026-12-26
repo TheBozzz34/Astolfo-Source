@@ -26,10 +26,10 @@ public class GuiFlatPresets extends GuiScreen {
    private final GuiCreateFlatWorld parentScreen;
    private String presetsTitle;
    private String presetsShare;
-   private String field_146436_r;
-   private GuiFlatPresets.ListSlot field_146435_s;
-   private GuiButton field_146434_t;
-   private GuiTextField field_146433_u;
+   private String listText;
+   private GuiFlatPresets.ListSlot list;
+   private GuiButton btnSelect;
+   private GuiTextField export;
 
    public GuiFlatPresets(GuiCreateFlatWorld guiCreateFlatWorld) {
       this.parentScreen = guiCreateFlatWorld;
@@ -41,21 +41,21 @@ public class GuiFlatPresets extends GuiScreen {
       Keyboard.enableRepeatEvents(true);
       this.presetsTitle = I18n.format("createWorld.customize.presets.title");
       this.presetsShare = I18n.format("createWorld.customize.presets.share");
-      this.field_146436_r = I18n.format("createWorld.customize.presets.list");
-      this.field_146433_u = new GuiTextField(2, this.fontRendererObj, 50, 40, this.width - 100, 20);
-      this.field_146435_s = new GuiFlatPresets.ListSlot();
-      this.field_146433_u.setMaxStringLength(1230);
-      this.field_146433_u.setText(this.parentScreen.func_146384_e());
+      this.listText = I18n.format("createWorld.customize.presets.list");
+      this.export = new GuiTextField(2, this.fontRendererObj, 50, 40, this.width - 100, 20);
+      this.list = new GuiFlatPresets.ListSlot();
+      this.export.setMaxStringLength(1230);
+      this.export.setText(this.parentScreen.getPreset());
       this.buttonList
-         .add(this.field_146434_t = new GuiButton(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.format("createWorld.customize.presets.select")));
+         .add(this.btnSelect = new GuiButton(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.format("createWorld.customize.presets.select")));
       this.buttonList.add(new GuiButton(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.format("gui.cancel")));
-      this.func_146426_g();
+      this.updateButtonValidity();
    }
 
    @Override
    public void handleMouseInput() throws IOException {
       super.handleMouseInput();
-      this.field_146435_s.handleMouseInput();
+      this.list.handleMouseInput();
    }
 
    @Override
@@ -65,21 +65,21 @@ public class GuiFlatPresets extends GuiScreen {
 
    @Override
    public void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
-      this.field_146433_u.mouseClicked(mouseX, mouseY, mouseButton);
+      this.export.mouseClicked(mouseX, mouseY, mouseButton);
       super.mouseClicked(mouseX, mouseY, mouseButton);
    }
 
    @Override
    public void keyTyped(char typedChar, int keyCode) throws IOException {
-      if (!this.field_146433_u.textboxKeyTyped(typedChar, keyCode)) {
+      if (!this.export.textboxKeyTyped(typedChar, keyCode)) {
          super.keyTyped(typedChar, keyCode);
       }
    }
 
    @Override
    public void actionPerformed(GuiButton button) throws IOException {
-      if (button.id == 0 && this.func_146430_p()) {
-         this.parentScreen.func_146383_a(this.field_146433_u.getText());
+      if (button.id == 0 && this.hasValidSelection()) {
+         this.parentScreen.setPreset(this.export.getText());
          this.mc.displayGuiScreen(this.parentScreen);
       } else if (button.id == 1) {
          this.mc.displayGuiScreen(this.parentScreen);
@@ -89,39 +89,38 @@ public class GuiFlatPresets extends GuiScreen {
    @Override
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       this.drawDefaultBackground();
-      this.field_146435_s.drawScreen(mouseX, mouseY, partialTicks);
+      this.list.drawScreen(mouseX, mouseY, partialTicks);
       this.drawCenteredString(this.fontRendererObj, this.presetsTitle, this.width / 2, 8, 16777215);
       this.drawString(this.fontRendererObj, this.presetsShare, 50, 30, 10526880);
-      this.drawString(this.fontRendererObj, this.field_146436_r, 50, 70, 10526880);
-      this.field_146433_u.drawTextBox();
+      this.drawString(this.fontRendererObj, this.listText, 50, 70, 10526880);
+      this.export.drawTextBox();
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 
    @Override
    public void updateScreen() {
-      this.field_146433_u.updateCursorCounter();
+      this.export.updateCursorCounter();
       super.updateScreen();
    }
 
-   public void func_146426_g() {
-      boolean bl = this.func_146430_p();
-      this.field_146434_t.enabled = bl;
+   public void updateButtonValidity() {
+      boolean bl = this.hasValidSelection();
+      this.btnSelect.enabled = bl;
    }
 
-   private boolean func_146430_p() {
-      return this.field_146435_s.field_148175_k > -1 && this.field_146435_s.field_148175_k < FLAT_WORLD_PRESETS.size()
-         || this.field_146433_u.getText().length() > 1;
+   private boolean hasValidSelection() {
+      return this.list.selected > -1 && this.list.selected < FLAT_WORLD_PRESETS.size() || this.export.getText().length() > 1;
    }
 
-   private static void func_146425_a(String string, Item item, BiomeGenBase biomeGenBase, FlatLayerInfo... flatLayerInfos) {
-      func_175354_a(string, item, 0, biomeGenBase, (List<String>)null, flatLayerInfos);
+   private static void registerPreset(String string, Item item, BiomeGenBase biomeGenBase, FlatLayerInfo... flatLayerInfos) {
+      registerPreset(string, item, 0, biomeGenBase, (List<String>)null, flatLayerInfos);
    }
 
-   private static void func_146421_a(String string, Item item, BiomeGenBase biomeGenBase, List<String> list, FlatLayerInfo... flatLayerInfos) {
-      func_175354_a(string, item, 0, biomeGenBase, list, flatLayerInfos);
+   private static void registerPreset(String string, Item item, BiomeGenBase biomeGenBase, List<String> list, FlatLayerInfo... flatLayerInfos) {
+      registerPreset(string, item, 0, biomeGenBase, list, flatLayerInfos);
    }
 
-   private static void func_175354_a(String string, Item item, int i, BiomeGenBase biomeGenBase, List<String> list, FlatLayerInfo... flatLayerInfos) {
+   private static void registerPreset(String string, Item item, int i, BiomeGenBase biomeGenBase, List<String> list, FlatLayerInfo... flatLayerInfos) {
       FlatGeneratorInfo flatGeneratorInfo = new FlatGeneratorInfo();
 
       for (int j = flatLayerInfos.length - 1; j >= 0; j--) {
@@ -129,7 +128,7 @@ public class GuiFlatPresets extends GuiScreen {
       }
 
       flatGeneratorInfo.setBiome(biomeGenBase.biomeID);
-      flatGeneratorInfo.func_82645_d();
+      flatGeneratorInfo.updateLayers();
       if (list != null) {
          for (String string2 : list) {
             flatGeneratorInfo.getWorldFeatures().put(string2, Maps.newHashMap());
@@ -140,7 +139,7 @@ public class GuiFlatPresets extends GuiScreen {
    }
 
    static {
-      func_146421_a(
+      registerPreset(
          "Classic Flat",
          Item.getItemFromBlock(Blocks.grass),
          BiomeGenBase.plains,
@@ -149,7 +148,7 @@ public class GuiFlatPresets extends GuiScreen {
          new FlatLayerInfo(2, Blocks.dirt),
          new FlatLayerInfo(1, Blocks.bedrock)
       );
-      func_146421_a(
+      registerPreset(
          "Tunnelers' Dream",
          Item.getItemFromBlock(Blocks.stone),
          BiomeGenBase.extremeHills,
@@ -159,7 +158,7 @@ public class GuiFlatPresets extends GuiScreen {
          new FlatLayerInfo(230, Blocks.stone),
          new FlatLayerInfo(1, Blocks.bedrock)
       );
-      func_146421_a(
+      registerPreset(
          "Water World",
          Items.water_bucket,
          BiomeGenBase.deepOcean,
@@ -170,7 +169,7 @@ public class GuiFlatPresets extends GuiScreen {
          new FlatLayerInfo(5, Blocks.stone),
          new FlatLayerInfo(1, Blocks.bedrock)
       );
-      func_175354_a(
+      registerPreset(
          "Overworld",
          Item.getItemFromBlock(Blocks.tallgrass),
          BlockTallGrass.EnumType.GRASS.getMeta(),
@@ -181,7 +180,7 @@ public class GuiFlatPresets extends GuiScreen {
          new FlatLayerInfo(59, Blocks.stone),
          new FlatLayerInfo(1, Blocks.bedrock)
       );
-      func_146421_a(
+      registerPreset(
          "Snowy Kingdom",
          Item.getItemFromBlock(Blocks.snow_layer),
          BiomeGenBase.icePlains,
@@ -192,7 +191,7 @@ public class GuiFlatPresets extends GuiScreen {
          new FlatLayerInfo(59, Blocks.stone),
          new FlatLayerInfo(1, Blocks.bedrock)
       );
-      func_146421_a(
+      registerPreset(
          "Bottomless Pit",
          Items.feather,
          BiomeGenBase.plains,
@@ -201,7 +200,7 @@ public class GuiFlatPresets extends GuiScreen {
          new FlatLayerInfo(3, Blocks.dirt),
          new FlatLayerInfo(2, Blocks.cobblestone)
       );
-      func_146421_a(
+      registerPreset(
          "Desert",
          Item.getItemFromBlock(Blocks.sand),
          BiomeGenBase.desert,
@@ -211,7 +210,7 @@ public class GuiFlatPresets extends GuiScreen {
          new FlatLayerInfo(3, Blocks.stone),
          new FlatLayerInfo(1, Blocks.bedrock)
       );
-      func_146425_a(
+      registerPreset(
          "Redstone Ready",
          Items.redstone,
          BiomeGenBase.desert,
@@ -222,28 +221,28 @@ public class GuiFlatPresets extends GuiScreen {
    }
 
    public static class LayerItem {
-      public Item field_148234_a;
-      public int field_179037_b;
-      public String field_148232_b;
-      public String field_148233_c;
+      public Item icon;
+      public int iconMetadata;
+      public String name;
+      public String generatorInfo;
 
       public LayerItem(Item item, int i, String string, String string2) {
-         this.field_148234_a = item;
-         this.field_179037_b = i;
-         this.field_148232_b = string;
-         this.field_148233_c = string2;
+         this.icon = item;
+         this.iconMetadata = i;
+         this.name = string;
+         this.generatorInfo = string2;
       }
    }
 
    public class ListSlot extends GuiSlot {
-      public int field_148175_k = -1;
+      public int selected = -1;
 
       public ListSlot() {
          super(GuiFlatPresets.this.mc, GuiFlatPresets.this.width, GuiFlatPresets.this.height, 80, GuiFlatPresets.this.height - 37, 24);
       }
 
-      private void func_178054_a(int i, int j, Item item, int k) {
-         this.func_148173_e(i + 1, j + 1);
+      private void renderIcon(int i, int j, Item item, int k) {
+         this.blitSlotBg(i + 1, j + 1);
          GlStateManager.enableRescaleNormal();
          RenderHelper.enableGUIStandardItemLighting();
          GuiFlatPresets.this.itemRender.renderItemIntoGUI(new ItemStack(item, 1, k), i + 2, j + 2);
@@ -251,11 +250,11 @@ public class GuiFlatPresets extends GuiScreen {
          GlStateManager.disableRescaleNormal();
       }
 
-      private void func_148173_e(int i, int j) {
-         this.func_148171_c(i, j, 0, 0);
+      private void blitSlotBg(int i, int j) {
+         this.blitSlotIcon(i, j, 0, 0);
       }
 
-      private void func_148171_c(int i, int j, int k, int l) {
+      private void blitSlotIcon(int i, int j, int k, int l) {
          GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
          this.mc.getTextureManager().bindTexture(Gui.statIcons);
          Tessellator tessellator = Tessellator.getInstance();
@@ -275,14 +274,14 @@ public class GuiFlatPresets extends GuiScreen {
 
       @Override
       public void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
-         this.field_148175_k = slotIndex;
-         GuiFlatPresets.this.func_146426_g();
-         GuiFlatPresets.this.field_146433_u.setText(GuiFlatPresets.FLAT_WORLD_PRESETS.get(GuiFlatPresets.this.field_146435_s.field_148175_k).field_148233_c);
+         this.selected = slotIndex;
+         GuiFlatPresets.this.updateButtonValidity();
+         GuiFlatPresets.this.export.setText(GuiFlatPresets.FLAT_WORLD_PRESETS.get(GuiFlatPresets.this.list.selected).generatorInfo);
       }
 
       @Override
       public boolean isSelected(int slotIndex) {
-         return slotIndex == this.field_148175_k;
+         return slotIndex == this.selected;
       }
 
       @Override
@@ -292,8 +291,8 @@ public class GuiFlatPresets extends GuiScreen {
       @Override
       public void drawSlot(int entryID, int i, int j, int k, int mouseXIn, int mouseYIn) {
          GuiFlatPresets.LayerItem layerItem = GuiFlatPresets.FLAT_WORLD_PRESETS.get(entryID);
-         this.func_178054_a(i, j, layerItem.field_148234_a, layerItem.field_179037_b);
-         GuiFlatPresets.this.fontRendererObj.drawStringNoShadow(layerItem.field_148232_b, i + 18 + 5, j + 6, 16777215);
+         this.renderIcon(i, j, layerItem.icon, layerItem.iconMetadata);
+         GuiFlatPresets.this.fontRendererObj.drawStringNoShadow(layerItem.name, i + 18 + 5, j + 6, 16777215);
       }
    }
 }

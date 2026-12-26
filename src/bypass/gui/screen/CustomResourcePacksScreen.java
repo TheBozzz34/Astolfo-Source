@@ -208,8 +208,8 @@ public class CustomResourcePacksScreen extends GuiScreenResourcePacks {
       for (ResourcePackListEntry resourcePackListEntry : this.selectedEntries) {
          if (resourcePackListEntry instanceof ResourcePackListEntryFound) {
             ResourcePackListEntryFound resourcePackListEntryFound = (ResourcePackListEntryFound)resourcePackListEntry;
-            if (resourcePackListEntryFound.func_148318_i() != null) {
-               arrayList.add(resourcePackListEntryFound.func_148318_i());
+            if (resourcePackListEntryFound.getResourcePackEntry() != null) {
+               arrayList.add(resourcePackListEntryFound.getResourcePackEntry());
             }
          }
       }
@@ -318,7 +318,7 @@ public class CustomResourcePacksScreen extends GuiScreenResourcePacks {
       }
 
       List list = resourcePackRepository.getRepositoryEntries();
-      arrayList.removeIf(object -> ((net.minecraft.client.resources.ResourcePackListEntryFound)object).func_148318_i() != null && list.contains(((net.minecraft.client.resources.ResourcePackListEntryFound)object).func_148318_i()));
+      arrayList.removeIf(object -> ((net.minecraft.client.resources.ResourcePackListEntryFound)object).getResourcePackEntry() != null && list.contains(((net.minecraft.client.resources.ResourcePackListEntryFound)object).getResourcePackEntry()));
       return arrayList;
    }
 

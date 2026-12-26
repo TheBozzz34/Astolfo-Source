@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public class BlockPressurePlateWeighted extends BlockBasePressurePlate {
    public static final PropertyInteger POWER = PropertyInteger.create("power", 0, 15);
-   private final int field_150068_a;
+   private final int maxWeight;
 
    public BlockPressurePlateWeighted(Material material, int i) {
       this(material, i, material.getMaterialMapColor());
@@ -21,14 +21,14 @@ public class BlockPressurePlateWeighted extends BlockBasePressurePlate {
    public BlockPressurePlateWeighted(Material material, int i, MapColor mapColor) {
       super(material, mapColor);
       this.setDefaultState(this.blockState.getBaseState().withProperty(POWER, 0));
-      this.field_150068_a = i;
+      this.maxWeight = i;
    }
 
    @Override
    public int computeRedstoneStrength(World worldIn, BlockPos pos) {
-      int i = Math.min(worldIn.getEntitiesWithinAABB(Entity.class, this.getSensitiveAABB(pos)).size(), this.field_150068_a);
+      int i = Math.min(worldIn.getEntitiesWithinAABB(Entity.class, this.getSensitiveAABB(pos)).size(), this.maxWeight);
       if (i > 0) {
-         float f = (float)Math.min(this.field_150068_a, i) / this.field_150068_a;
+         float f = (float)Math.min(this.maxWeight, i) / this.maxWeight;
          return MathHelper.ceiling_float_int(f * 15.0F);
       } else {
          return 0;

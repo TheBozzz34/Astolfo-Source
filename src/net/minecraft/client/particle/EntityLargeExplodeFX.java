@@ -14,24 +14,24 @@ import net.minecraft.world.World;
 
 public class EntityLargeExplodeFX extends EntityFX {
    private static final ResourceLocation EXPLOSION_TEXTURE = new ResourceLocation("textures/entity/explosion.png");
-   private static final VertexFormat field_181549_az = new VertexFormat()
+   private static final VertexFormat VERTEX_FORMAT = new VertexFormat()
       .addElement(DefaultVertexFormats.POSITION_3F)
       .addElement(DefaultVertexFormats.TEX_2F)
       .addElement(DefaultVertexFormats.COLOR_4UB)
       .addElement(DefaultVertexFormats.TEX_2S)
       .addElement(DefaultVertexFormats.NORMAL_3B)
       .addElement(DefaultVertexFormats.PADDING_1B);
-   private int field_70581_a;
-   private int field_70584_aq;
+   private int life;
+   private int lifeTime;
    private TextureManager theRenderEngine;
-   private float field_70582_as;
+   private float size;
 
    public EntityLargeExplodeFX(TextureManager renderEngine, World worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double d, double e, double d2) {
       super(worldIn, xCoordIn, yCoordIn, zCoordIn, 0.0, 0.0, 0.0);
       this.theRenderEngine = renderEngine;
-      this.field_70584_aq = 6 + this.rand.nextInt(4);
+      this.lifeTime = 6 + this.rand.nextInt(4);
       this.particleRed = this.particleGreen = this.particleBlue = this.rand.nextFloat() * 0.6F + 0.4F;
-      this.field_70582_as = 1.0F - (float)d * 0.5F;
+      this.size = 1.0F - (float)d * 0.5F;
    }
 
    @Override
@@ -45,21 +45,21 @@ public class EntityLargeExplodeFX extends EntityFX {
       float rotationXY,
       float rotationXZ
    ) {
-      int i = (int)((this.field_70581_a + partialTicks) * 15.0F / this.field_70584_aq);
+      int i = (int)((this.life + partialTicks) * 15.0F / this.lifeTime);
       if (i <= 15) {
          this.theRenderEngine.bindTexture(EXPLOSION_TEXTURE);
          float f = i % 4 / 4.0F;
          float g = f + 0.24975F;
          float h = i / 4 / 4.0F;
          float f2 = h + 0.24975F;
-         float f3 = 2.0F * this.field_70582_as;
+         float f3 = 2.0F * this.size;
          float f4 = (float)(this.prevPosX + (this.posX - this.prevPosX) * partialTicks - interpPosX);
          float f5 = (float)(this.prevPosY + (this.posY - this.prevPosY) * partialTicks - interpPosY);
          float f6 = (float)(this.prevPosZ + (this.posZ - this.prevPosZ) * partialTicks - interpPosZ);
          GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
          GlStateManager.disableLighting();
          RenderHelper.disableStandardItemLighting();
-         worldRendererIn.begin(7, field_181549_az);
+         worldRendererIn.begin(7, VERTEX_FORMAT);
          worldRendererIn.pos(f4 - rotationX * f3 - rotationXY * f3, f5 - rotationZ * f3, f6 - rotationYZ * f3 - rotationXZ * f3)
             .tex(g, f2)
             .color(this.particleRed, this.particleGreen, this.particleBlue, 1.0F)
@@ -99,8 +99,8 @@ public class EntityLargeExplodeFX extends EntityFX {
       this.prevPosX = this.posX;
       this.prevPosY = this.posY;
       this.prevPosZ = this.posZ;
-      this.field_70581_a++;
-      if (this.field_70581_a == this.field_70584_aq) {
+      this.life++;
+      if (this.life == this.lifeTime) {
          this.setDead();
       }
    }

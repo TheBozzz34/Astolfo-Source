@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 public class TileEntityMobSpawner extends TileEntity implements ITickable {
    private final MobSpawnerBaseLogic spawnerLogic = new MobSpawnerBaseLogic() {
       @Override
-      public void func_98267_a(int id) {
+      public void broadcastEvent(int id) {
          TileEntityMobSpawner.this.worldObj.addBlockEvent(TileEntityMobSpawner.this.pos, Blocks.mob_spawner, id, 0);
       }
 
@@ -65,7 +65,7 @@ public class TileEntityMobSpawner extends TileEntity implements ITickable {
    }
 
    @Override
-   public boolean func_183000_F() {
+   public boolean onlyOpsCanSetNbt() {
       return true;
    }
 

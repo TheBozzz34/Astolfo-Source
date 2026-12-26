@@ -53,7 +53,7 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
    }
 
    @Override
-   public Collection<AttributeModifier> func_111122_c() {
+   public Collection<AttributeModifier> getModifiers() {
       HashSet hashSet = Sets.newHashSet();
 
       for (int i = 0; i < 3; i++) {
@@ -93,7 +93,7 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
 
    public void flagForUpdate() {
       this.needsUpdate = true;
-      this.attributeMap.func_180794_a(this);
+      this.attributeMap.onAttributeModified(this);
    }
 
    @Override
@@ -117,7 +117,7 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
 
    @Override
    public void removeAllModifiers() {
-      Collection collection = this.func_111122_c();
+      Collection collection = this.getModifiers();
       if (collection != null) {
          for (Object object : Lists.newArrayList(collection)) {
             AttributeModifier attributeModifier = (AttributeModifier)object;
@@ -139,27 +139,27 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
    private double computeValue() {
       double d = this.getBaseValue();
 
-      for (AttributeModifier attributeModifier : this.func_180375_b(0)) {
+      for (AttributeModifier attributeModifier : this.getAppliedModifiers(0)) {
          d += attributeModifier.getAmount();
       }
 
       double e = d;
 
-      for (AttributeModifier attributeModifier2 : this.func_180375_b(1)) {
+      for (AttributeModifier attributeModifier2 : this.getAppliedModifiers(1)) {
          e += d * attributeModifier2.getAmount();
       }
 
-      for (AttributeModifier attributeModifier3 : this.func_180375_b(2)) {
+      for (AttributeModifier attributeModifier3 : this.getAppliedModifiers(2)) {
          e *= 1.0 + attributeModifier3.getAmount();
       }
 
       return this.genericAttribute.clampValue(e);
    }
 
-   private Collection<AttributeModifier> func_180375_b(int operation) {
+   private Collection<AttributeModifier> getAppliedModifiers(int operation) {
       HashSet hashSet = Sets.newHashSet(this.getModifiersByOperation(operation));
 
-      for (IAttribute iAttribute = this.genericAttribute.func_180372_d(); iAttribute != null; iAttribute = iAttribute.func_180372_d()) {
+      for (IAttribute iAttribute = this.genericAttribute.getParent(); iAttribute != null; iAttribute = iAttribute.getParent()) {
          IAttributeInstance iAttributeInstance = this.attributeMap.getAttributeInstance(iAttribute);
          if (iAttributeInstance != null) {
             hashSet.addAll(iAttributeInstance.getModifiersByOperation(operation));

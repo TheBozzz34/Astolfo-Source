@@ -148,7 +148,7 @@ public class CommandReplaceItem extends CommandBase {
                ? getListOfStringsMatchingLastWord(args, this.getUsernames())
                : (
                   args.length >= 2 && args.length <= 4 && args[0].equals("block")
-                     ? func_175771_a(args, 1, pos)
+                     ? getTabCompletionCoordinate(args, 1, pos)
                      : (
                         (args.length != 3 || !args[0].equals("entity")) && (args.length != 5 || !args[0].equals("block"))
                            ? (

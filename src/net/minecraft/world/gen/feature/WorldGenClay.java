@@ -8,7 +8,7 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 
 public class WorldGenClay extends WorldGenerator {
-   private Block field_150546_a = Blocks.clay;
+   private Block block = Blocks.clay;
    private int numberOfBlocks;
 
    public WorldGenClay(int i) {
@@ -31,9 +31,9 @@ public class WorldGenClay extends WorldGenerator {
             if (l * l + m * m <= i * i) {
                for (int n = position.getY() - b; n <= position.getY() + b; n++) {
                   BlockPos blockPos = new BlockPos(j, n, k);
-                  Block block = worldIn.getBlockState(blockPos).getBlock();
-                  if (block == Blocks.dirt || block == Blocks.clay) {
-                     worldIn.setBlockState(blockPos, this.field_150546_a.getDefaultState(), 2);
+                  Block block2 = worldIn.getBlockState(blockPos).getBlock();
+                  if (block2 == Blocks.dirt || block2 == Blocks.clay) {
+                     worldIn.setBlockState(blockPos, this.block.getDefaultState(), 2);
                   }
                }
             }

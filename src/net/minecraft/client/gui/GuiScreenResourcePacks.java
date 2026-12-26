@@ -131,7 +131,7 @@ public class GuiScreenResourcePacks extends GuiScreen {
 
                for (ResourcePackListEntry resourcePackListEntry : this.selectedResourcePacks) {
                   if (resourcePackListEntry instanceof ResourcePackListEntryFound) {
-                     arrayList.add(((ResourcePackListEntryFound)resourcePackListEntry).func_148318_i());
+                     arrayList.add(((ResourcePackListEntryFound)resourcePackListEntry).getResourcePackEntry());
                   }
                }
 
@@ -143,7 +143,7 @@ public class GuiScreenResourcePacks extends GuiScreen {
                for (Object object2 : arrayList) {
                   ResourcePackRepository.Entry entry = (ResourcePackRepository.Entry)object2;
                   this.mc.gameSettings.resourcePacks.add(entry.getResourcePackName());
-                  if (entry.func_183027_f() != 1) {
+                  if (entry.getPackFormat() != 1) {
                      this.mc.gameSettings.incompatibleResourcePacks.add(entry.getResourcePackName());
                   }
                }

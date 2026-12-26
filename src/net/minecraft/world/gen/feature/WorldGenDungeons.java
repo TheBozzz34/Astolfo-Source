@@ -17,7 +17,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class WorldGenDungeons extends WorldGenerator {
-   private static final Logger field_175918_a = LogManager.getLogger();
+   private static final Logger LOGGER = LogManager.getLogger();
    private static final String[] SPAWNERTYPES = new String[]{"Skeleton", "Zombie", "Zombie", "Spider"};
    private static final List<WeightedRandomChestContent> CHESTCONTENT = Lists.newArrayList(
       new WeightedRandomChestContent(Items.saddle, 0, 1, 1, 10),
@@ -126,7 +126,7 @@ public class WorldGenDungeons extends WorldGenerator {
          if (tileEntity2 instanceof TileEntityMobSpawner) {
             ((TileEntityMobSpawner)tileEntity2).getSpawnerBaseLogic().setEntityName(this.pickMobSpawner(rand));
          } else {
-            field_175918_a.error("Failed to fetch mob spawner entity at (" + position.getX() + ", " + position.getY() + ", " + position.getZ() + ")");
+            LOGGER.error("Failed to fetch mob spawner entity at (" + position.getX() + ", " + position.getY() + ", " + position.getZ() + ")");
          }
 
          return true;

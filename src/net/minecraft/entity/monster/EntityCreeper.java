@@ -26,7 +26,7 @@ public class EntityCreeper extends EntityMob {
    private int timeSinceIgnited;
    private int fuseTime = 30;
    private int explosionRadius = 3;
-   private int field_175494_bm = 0;
+   private int droppedSkulls = 0;
 
    public EntityCreeper(World worldIn) {
       super(worldIn);
@@ -147,7 +147,7 @@ public class EntityCreeper extends EntityMob {
          && cause.getEntity() != this
          && ((EntityCreeper)cause.getEntity()).getPowered()
          && ((EntityCreeper)cause.getEntity()).isAIEnabled()) {
-         ((EntityCreeper)cause.getEntity()).func_175493_co();
+         ((EntityCreeper)cause.getEntity()).incrementDroppedSkulls();
          this.entityDropItem(new ItemStack(Items.skull, 1, 4), 0.0F);
       }
    }
@@ -218,10 +218,10 @@ public class EntityCreeper extends EntityMob {
    }
 
    public boolean isAIEnabled() {
-      return this.field_175494_bm < 1 && this.worldObj.getGameRules().getBoolean("doMobLoot");
+      return this.droppedSkulls < 1 && this.worldObj.getGameRules().getBoolean("doMobLoot");
    }
 
-   public void func_175493_co() {
-      this.field_175494_bm++;
+   public void incrementDroppedSkulls() {
+      this.droppedSkulls++;
    }
 }

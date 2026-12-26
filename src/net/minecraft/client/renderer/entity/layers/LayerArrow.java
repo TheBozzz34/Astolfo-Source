@@ -11,10 +11,10 @@ import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.util.MathHelper;
 
 public class LayerArrow implements LayerRenderer<EntityLivingBase> {
-   private final RendererLivingEntity field_177168_a;
+   private final RendererLivingEntity renderer;
 
    public LayerArrow(RendererLivingEntity rendererLivingEntity) {
-      this.field_177168_a = rendererLivingEntity;
+      this.renderer = rendererLivingEntity;
    }
 
    @Override
@@ -27,7 +27,7 @@ public class LayerArrow implements LayerRenderer<EntityLivingBase> {
 
          for (int j = 0; j < i; j++) {
             GlStateManager.pushMatrix();
-            ModelRenderer modelRenderer = this.field_177168_a.getMainModel().getRandomModelBox(random);
+            ModelRenderer modelRenderer = this.renderer.getMainModel().getRandomModelBox(random);
             ModelBox modelBox = modelRenderer.cubeList.get(random.nextInt(modelRenderer.cubeList.size()));
             modelRenderer.postRender(0.0625F);
             float f4 = random.nextFloat();
@@ -49,7 +49,7 @@ public class LayerArrow implements LayerRenderer<EntityLivingBase> {
             double d = 0.0;
             double e = 0.0;
             double d2 = 0.0;
-            this.field_177168_a.getRenderManager().renderEntityWithPosYaw(entityArrow, d, e, d2, 0.0F, partialTicks);
+            this.renderer.getRenderManager().renderEntityWithPosYaw(entityArrow, d, e, d2, 0.0F, partialTicks);
             GlStateManager.popMatrix();
          }
 
