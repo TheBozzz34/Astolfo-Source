@@ -30,8 +30,24 @@ this source by hand. Change the tools in astolfo-decomp, then make the source ag
 - All classes, methods and fields of the client have names.
 - The names of the client are not the original names. The original names are not in the release.
   The tools give each name from what the code does.
-- The client starts and shows a login screen. The login screen needs the authentication server of
-  the original client. See [Known limits](#8-known-limits).
+- The client starts and goes to the main menu. It does not need the authentication server of
+  the original client. See [Login and authentication](#login-and-authentication).
+
+### Login and authentication
+
+The last release of the client came out when the client shut down. In this release, the
+authentication is already off:
+
+- `LoginScreen.updateScreen` opens the main menu immediately. Thus, the login screen does not
+  stay on the display.
+- `LoginScreen.submitLogin` is empty. Thus, the client does not connect to the authentication
+  server.
+- `ModulesStage` sets the values that the server sent at login. The values are in a fixed string,
+  for example `positionDivisor` (32.0), `modelViewMatrixMode` (5888) and `authClearMask` (16640).
+  Thus, the client shows entities and the world correctly without a login.
+
+NOTE: The authentication code is still in the source (`bypass.auth`, `LoginResponseHandler`).
+The authentication server does not operate.
 
 ## 2. Repository layout
 
@@ -188,9 +204,12 @@ the hardware ID of the computer. The function works only when the **Unsafe Funct
 is on. The code is in `bypass.lua.HttpLibrary.LoadUrlFunction`. Do not turn on this setting for
 scripts that you do not trust.
 
-CAUTION: The client sends the hardware ID of the computer to the authentication server. It also
-sends the MD5 hash of the game jar to `security.astolfo.lgbt`. The code is in `bypass.auth` and
+CAUTION: The client sends the MD5 hash of the game jar to `security.astolfo.lgbt`. The code is in
 `bypass.loader.IntegrityCheck`.
+
+NOTE: The code that sends the hardware ID of the computer to the authentication server is in
+`bypass.auth`. The release does not use this code. See
+[Login and authentication](#login-and-authentication).
 
 CAUTION: At start-up, the client examines the computer. It looks for virtual machines, debug
 options of the JVM, Java agents and some programs (for example Wireshark and Process Hacker). The
@@ -198,13 +217,6 @@ code is in `bypass.loader.check`.
 
 ## 8. Known limits
 
-- The client needs the authentication server of the original client. The address of the server
-  is in `bypass.auth.AddressParts`. This repository does not include a server.
-- Some values are wrong until the authentication server sends the correct values at login.
-  Thus, without a login, the client does not show entity positions and the world correctly. The
-  values are in `bypass.module.ModuleManager` (`positionDivisor`, `modelViewMatrixMode`) and in
-  `net.minecraft.client.renderer.EntityRenderer` (`authFovMultiplier`, `authClearMask`,
-  `authMatrixParam`).
 - About 1,440 Minecraft methods and fields have names like `func_178603_a` and `field_147431_j`.
   These are the SRG names. The last MCP release for Minecraft 1.8.9 does not give them other names.
 - About 60 enum constants of the client keep their obfuscated names, for example
