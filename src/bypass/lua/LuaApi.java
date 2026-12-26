@@ -332,7 +332,7 @@ public class LuaApi implements ClientAccess {
    }
 
    @ScriptName("wgytw")
-   public boolean W_boolean(int i) {
+   public boolean canEntityBeSeen(int i) {
       if (mc.thePlayer == null) {
          return false;
       }

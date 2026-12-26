@@ -7,7 +7,7 @@ import net.minecraft.entity.passive.EntityPig;
 
 public class ProcessCheck {
    private final StringListHolder processListHolder;
-   private boolean flag1;
+   private boolean checkStarted;
 
    public ProcessCheck(StringListHolder stringListHolder) {
       this.processListHolder = stringListHolder;
@@ -30,7 +30,7 @@ public class ProcessCheck {
    public Holder checkProcesses() {
       Holder holder = new Holder();
       holder.value = new EntityPig(2147483646);
-      this.setFlag1(true);
+      this.setCheckStarted(true);
 
       for (String string : this.processListHolder.getStringContainer().getOwnedContainer().getValue()) {
          try {
@@ -43,11 +43,11 @@ public class ProcessCheck {
       return holder;
    }
 
-   public void setFlag1(boolean bl) {
-      this.flag1 = bl;
+   public void setCheckStarted(boolean bl) {
+      this.checkStarted = bl;
    }
 
-   public boolean isFlag1() {
-      return this.flag1;
+   public boolean isCheckStarted() {
+      return this.checkStarted;
    }
 }

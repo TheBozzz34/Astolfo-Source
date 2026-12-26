@@ -221,7 +221,8 @@ code is in `bypass.loader.check`.
 - About 60 enum constants of the client keep their obfuscated names, for example
   `AstolfoUserStatus.A`. The GUI shows these names and the configuration files keep them. A new
   name would change the behavior of the client.
-- Some names of the client are guesses. In the mapping file of astolfo-decomp
+- About 110 names of the client are guesses. Most of these members are never read, thus the code
+  does not show their purpose. In the mapping file of astolfo-decomp
   (`tools/client-remap/names.txt`), the evidence of a guess starts with `?`.
 
 ## 9. How the source was made

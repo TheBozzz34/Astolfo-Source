@@ -10,11 +10,11 @@ public class VirtualMachineCheck {
    private static final ShapedMap<String, String> vmSignatures = new ShapedMap<>();
    private static String[] vmNames;
    private final FileListHolder fileListHolder;
-   private boolean flag1;
+   private boolean vmDetected;
    private boolean flag2;
-   private boolean flag3;
+   private boolean checkStarted;
    private boolean flag4 = true;
-   private boolean flag5;
+   private boolean checkPassed;
    private boolean flag6;
 
    public VirtualMachineCheck(FileListHolder fileListHolder) {
@@ -48,17 +48,17 @@ public class VirtualMachineCheck {
    public Holder checkVirtualMachine() {
       Holder holder = new Holder();
       holder.value = new NullPointerException("1");
-      this.setFlag3(true);
+      this.setCheckStarted(true);
 
       for (File file : this.fileListHolder.getFileContainer().getOwnedContainer().getValue()) {
-         this.setFlag4(!this.flag3);
+         this.setFlag4(!this.checkStarted);
          if ((file.exists() || !detectVirtualMachine().isEmpty()) && (holder.value = new NullPointerException("123")) != null) {
-            this.setFlag1(!this.flag4);
+            this.setVmDetected(!this.flag4);
             return holder;
          }
       }
 
-      this.setFlag5(true);
+      this.setCheckPassed(true);
       return holder;
    }
 
@@ -82,48 +82,48 @@ public class VirtualMachineCheck {
       return "Microsoft Corporation".equals(string4) && "Virtual Machine".equals(string2) ? "Microsoft Hyper-V" : "";
    }
 
-   public void setFlag1(boolean bl) {
-      this.flag1 = bl;
+   public void setVmDetected(boolean bl) {
+      this.vmDetected = bl;
    }
 
    public void setFlag2(boolean bl) {
       this.flag2 = bl;
    }
 
-   public void setFlag3(boolean bl) {
-      this.flag3 = bl;
+   public void setCheckStarted(boolean bl) {
+      this.checkStarted = bl;
    }
 
    public void setFlag4(boolean bl) {
       this.flag4 = bl;
    }
 
-   public void setFlag5(boolean bl) {
-      this.flag5 = bl;
+   public void setCheckPassed(boolean bl) {
+      this.checkPassed = bl;
    }
 
    public void setFlag6(boolean bl) {
       this.flag6 = bl;
    }
 
-   public boolean isFlag1() {
-      return this.flag1;
+   public boolean isVmDetected() {
+      return this.vmDetected;
    }
 
    public boolean isFlag2() {
       return this.flag2;
    }
 
-   public boolean isFlag3() {
-      return this.flag3;
+   public boolean isCheckStarted() {
+      return this.checkStarted;
    }
 
    public boolean isFlag4() {
       return this.flag4;
    }
 
-   public boolean isFlag5() {
-      return this.flag5;
+   public boolean isCheckPassed() {
+      return this.checkPassed;
    }
 
    public boolean isFlag6() {
